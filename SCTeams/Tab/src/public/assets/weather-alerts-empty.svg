@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+  <circle cx="100" cy="100" r="88" fill="#F3F4F6"/>
+  <!-- Sun (peeking from behind cloud) -->
+  <circle cx="122" cy="82" r="26" fill="#FACC15"/>
+  <!-- Five short rays on the upper half -->
+  <g stroke="#FACC15" stroke-width="3.5" stroke-linecap="round">
+    <line x1="122" y1="42" x2="122" y2="52"/>
+    <line x1="95" y1="52" x2="102" y2="59"/>
+    <line x1="149" y1="52" x2="142" y2="59"/>
+    <line x1="84" y1="78" x2="94" y2="78"/>
+    <line x1="160" y1="78" x2="150" y2="78"/>
+  </g>
+  <!-- Soft flat cloud in front -->
+  <path
+    fill="#E5E7EB"
+    d="M58 128c0-14 11-25 25-25 3.2 0 6.2.6 9 1.7C96.5 92.5 108 84 122 84c16.6 0 30 12.3 30.9 28.5 1.4-.3 2.8-.5 4.1-.5 12.7 0 23 10.3 23 23s-10.3 23-23 23H83c-13.8 0-25-11.2-25-25z"
+  />
+</svg>

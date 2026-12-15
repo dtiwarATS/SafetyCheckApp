@@ -1,0 +1,56 @@
+{
+  "name": "@slack/areyousafe",
+  "version": "2.0.0",
+  "private": false,
+  "description": "This is a safety bot developed for Slack",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "debug": "node index.js"
+  },
+  "author": "Devesh Tiwari <dtiwari@ats360.com>",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^3.19.0",
+    "eslint-config-airbnb-base": "^11.2.0",
+    "eslint-plugin-import": "^2.2.0",
+    "xml2js": "^0.4.19"
+  },
+  "dependencies": {
+    "@ladjs/graceful": "^1.0.5",
+    "@sinch/sdk-core": "^1.2.0",
+    "@slack/client": "^5.0.2",
+    "@slack/events-api": "^2.3.4",
+    "@slack/interactive-messages": "^1.7.1",
+    "@slack/web-api": "^5.15.0",
+    "axios": "^0.21.1",
+    "body-parser": "^1.20.3",
+    "bree": "^9.1.3",
+    "cors": "^2.8.5",
+    "cron-parser": "^3.3.0",
+    "dotenv": "^4.0.0",
+    "exceljs": "^4.4.0",
+    "express": "^4.17.1",
+    "form-data": "^4.0.2",
+    "json-easy-filter": "^0.3.1",
+    "lodash.where": "^3.1.0",
+    "moment": "^2.29.1",
+    "moment-timezone": "^0.5.33",
+    "mongodb": "^3.1.10",
+    "mssql": "^10.0.1",
+    "node-xlsx": "^0.23.0",
+    "nodemailer": "^6.6.1",
+    "normalize-port": "^1.0.0",
+    "p-map": "^4.0.0",
+    "replace-string": "^3.0.0",
+    "request": "^2.88.2",
+    "twilio": "^5.0.3"
+  },
+  "nodemonConfig": {
+    "ignore": [
+      "lib/Data/*"
+    ],
+    "delay": "2500"
+  }
+}

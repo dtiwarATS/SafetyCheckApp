@@ -1,0 +1,27 @@
+# do not include the node modules in Git
+node_modules
+
+# do not include the package in Git
+package
+
+# do not include the local environment files
+.env
+
+# do not include the Connectors Json Db file
+connectors.json
+
+# do not include dist files
+dist
+temp/manifest.json
+src/manifest/manifest.json
+temp/manifest.json
+temp/manifest.json
+yarn.lock
+src/client/areYouSafeTab/tabConfig.tsx
+webpack.config.js
+src/client/areYouSafeTab/tabConfig.tsx
+src/client/areYouSafeTab/tabConfig.tsx
+
+# per-environment settings files (contain secrets); only the example is committed
+.env.*
+!.env.example

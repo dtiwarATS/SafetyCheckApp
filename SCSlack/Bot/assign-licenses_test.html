@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Assign Licenses</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f6f8fa;
+        margin: 0;
+        padding: 0;
+      }
+      .container {
+        max-width: 95vw;
+        margin: 20px auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
+        padding: 20px 24px 24px 24px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .logo {
+        height: 40px;
+        width: auto;
+      }
+      .product-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1976d2;
+        margin: 0;
+      }
+      h2 {
+        margin-top: 0;
+        font-weight: 600;
+        color: #1976d2;
+        letter-spacing: 1px;
+      }
+      .search-bar {
+        width: 100%;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+      }
+      .summary-section {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8fafc;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+      }
+      .summary-item {
+        flex: 1;
+        padding: 12px;
+        background: white;
+        border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+      .summary-label {
+        font-size: 0.9rem;
+        color: #64748b;
+        margin-bottom: 4px;
+      }
+      .summary-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1976d2;
+      }
+      #search {
+        flex: 1;
+        padding: 10px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 1rem;
+        outline: none;
+        transition: border 0.2s;
+        background: #f9fafb;
+      }
+      #search:focus {
+        border-color: #1976d2;
+        background: #fff;
+      }
+      .table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+      }
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+      thead {
+        background: #f3f4f6;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      th,
+      td {
+        padding: 12px 10px;
+        text-align: left;
+        font-size: 1rem;
+      }
+      th {
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 1px solid #e5e7eb;
+        background: #f3f4f6;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      td {
+        color: #444;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tbody {
+        display: block;
+        max-height: 43vh;
+        overflow-y: auto;
+        width: 100%;
+      }
+      thead,
+      tbody tr {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+      }
+      tr:hover td {
+        background: #f1f5f9;
+        transition: background 0.2s;
+      }
+      th:first-child,
+      td:first-child {
+        width: 48px;
+        text-align: center;
+      }
+      .actions {
+        margin-top: 24px;
+        text-align: right;
+      }
+      .btn {
+        background: #1976d2;
+        color: #fff;
+        border: none;
+        padding: 10px 28px;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: #1251a3;
+      }
+      @media (max-width: 600px) {
+        .container {
+          padding: 12px 4px;
+        }
+        th,
+        td {
+          font-size: 0.95rem;
+          padding: 8px 4px;
+        }
+        .btn {
+          width: 100%;
+          padding: 10px 0;
+        }
+        .actions {
+          text-align: center;
+        }
+      }
+      .user-checkbox:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+      .license-warning {
+        color: #dc2626;
+        font-size: 0.9rem;
+        margin-top: 4px;
+        display: none;
+      }
+      .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        background: #f8fafc;
+        border-top: 1px solid #e5e7eb;
+      }
+      .btn-secondary {
+        background: #f3f4f6;
+        color: #374151;
+        border: 1px solid #d1d5db;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-secondary:hover {
+        background: #e5e7eb;
+      }
+      .btn-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      #pageInfo {
+        color: #374151;
+        font-size: 0.9rem;
+      }
+      .loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(255, 255, 255, 0.9);
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <<<<<<< HEAD
+        <img src="img/logo.png" alt="AreYouSafe Logo" class="logo" />
+        <h1 class="product-name">AreYouSafe?</h1>
+        =======
+        <img src="img/logo.png" alt="Safety Check Logo" class="logo" />
+        <h1 class="product-name">Safety Check</h1>
+        >>>>>>> Safety-check-text-changes
+      </div>
+      <h2>Assign Licenses</h2>
+      <div class="summary-section">
+        <div class="summary-item">
+          <div class="summary-label">Total Users</div>
+          <div class="summary-value" id="totalUsers">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Licenses Purchased</div>
+          <div class="summary-value" id="licensesPurchased">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Available Licenses</div>
+          <div class="summary-value" id="availableLicenses">0</div>
+          <div class="license-warning" id="licenseWarning">
+            No licenses available
+          </div>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input
+          type="text"
+          id="search"
+          placeholder="Search by name"
+          oninput="filterUsers()"
+        />
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                <input
+                  type="checkbox"
+                  id="selectAll"
+                  onclick="toggleAll(this)"
+                />
+              </th>
+              <th>Name</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody">
+            <!-- User rows will be inserted here -->
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="handleAssignment()">Assign</button>
+      </div>
+    </div>
+    <script>
+            let users = [];
+            let filteredUsers = [];
+            let userCount = 0;
+            let isLoading = false;
+
+            function getTeamIdFromUrl() {
+              const urlParams = new URLSearchParams(window.location.search);
+              return urlParams.get('teamId');
+            }
+
+            async function getTeamMembers(teamId) {
+              try {
+                isLoading = true;
+                showLoading();
+                var requestOptions = {
+                  method: "GET",
+                  redirect: "follow",
+                };
+
+                const response = await fetch(
+                  `https://areyousafeslackappdevelopment.azurewebsites.net/user?teamId=${teamId}`,
+                  requestOptions
+                );
+
+                const result = await response.text();
+                const data = JSON.parse(result);
+                isLoading = false;
+                hideLoading();
+                return data;
+              } catch (error) {
+                console.log("get team members error:", error);
+                isLoading = false;
+                hideLoading();
+                return { teamMembers: [], userCount: 0 };
+              }
+            }
+
+            function showLoading() {
+              const loadingDiv = document.createElement('div');
+              loadingDiv.className = 'loading';
+              loadingDiv.innerHTML = 'Loading users...';
+              document.body.appendChild(loadingDiv);
+            }
+
+            function hideLoading() {
+              const loadingDiv = document.querySelector('.loading');
+              if (loadingDiv) {
+                loadingDiv.remove();
+              }
+            }
+
+            async function loadUsers() {
+              const teamId = getTeamIdFromUrl();
+              if (!teamId) {
+                alert('Team ID is required in the URL. Please add ?teamId=YOUR_TEAM_ID to the URL.');
+                return;
+              }
+
+              const data = await getTeamMembers(teamId);
+      <<<<<<< HEAD
+              data.teamMembers = data.teamMembers.filter(user => user.isDeleted !== true);
+      =======
+      >>>>>>> Safety-check-text-changes
+              users = data;
+              filteredUsers = users.teamMembers;
+              userCount = users.userCount;
+
+              renderTable();
+              updateSummary();
+            }
+
+            function joinAddress(...parts) {
+              return parts.filter(Boolean).join(", ");
+            }
+
+            function renderTable() {
+              const tbody = document.getElementById("userTableBody");
+              tbody.innerHTML = "";
+              if (!filteredUsers || filteredUsers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;color:#888;">No users found.</td></tr>`;
+                return;
+              }
+
+              // Create a document fragment to batch DOM updates
+              const fragment = document.createDocumentFragment();
+              const checkedCount = document.querySelectorAll('.user-checkbox:checked').length;
+              const availableLicenses = userCount - checkedCount;
+
+              // Create a template element for row cloning
+              const template = document.createElement('template');
+              template.innerHTML = `
+                <tr>
+                  <td><input type="checkbox" class="user-checkbox"></td>
+                  <td></td>
+                </tr>
+              `;
+
+              // Batch process users
+              const rows = filteredUsers.map(user => {
+                const isChecked = user.haS_LICENSE && user.haS_LICENSE.toLowerCase() === "true";
+                const shouldDisable = (!isChecked && availableLicenses === 0) || (isChecked && checkedCount === 1);
+
+                // Clone the template
+                const row = template.content.cloneNode(true);
+                const checkbox = row.querySelector('.user-checkbox');
+                const nameCell = row.querySelector('td:last-child');
+
+                // Set attributes and content
+                checkbox.dataset.id = user.userId;
+                checkbox.checked = isChecked;
+                checkbox.disabled = shouldDisable;
+                nameCell.textContent = user.userName;
+
+                return row;
+              });
+
+              // Append all rows at once
+              fragment.append(...rows);
+              tbody.appendChild(fragment);
+
+              // Add event listeners in batch
+              const checkboxes = tbody.querySelectorAll('.user-checkbox');
+              checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', handleCheckboxChange);
+              });
+            }
+
+            function toggleAll(source) {
+              const availableLicenses = userCount - document.querySelectorAll('.user-checkbox:checked').length;
+              if (!source.checked || availableLicenses >= filteredUsers.length) {
+                document.querySelectorAll(".user-checkbox").forEach((cb) => {
+                  cb.checked = source.checked;
+                });
+                updateAvailableLicenses();
+              } else {
+                source.checked = false;
+                alert("Not enough licenses available to select all users");
+              }
+            }
+
+            function updateAvailableLicenses() {
+              const checkedCount = document.querySelectorAll('.user-checkbox:checked').length;
+              const availableLicenses = userCount - checkedCount;
+              document.getElementById('availableLicenses').textContent = availableLicenses;
+
+              // Show/hide warning message
+              const warningElement = document.getElementById('licenseWarning');
+              warningElement.style.display = availableLicenses === 0 ? 'block' : 'none';
+
+              // Update checkbox states
+              const checkedBoxes = document.querySelectorAll('.user-checkbox:checked');
+              document.querySelectorAll('.user-checkbox').forEach(checkbox => {
+                if (!checkbox.checked) {
+                  checkbox.disabled = availableLicenses === 0;
+                } else {
+                  // Disable the checkbox if it's the only one checked
+                  checkbox.disabled = checkedBoxes.length === 1;
+                }
+              });
+            }
+
+            function handleCheckboxChange(event) {
+              updateAvailableLicenses();
+            }
+
+            function updateSummary() {
+              const totalUsers = users.teamMembers.length;
+              document.getElementById('totalUsers').textContent = totalUsers;
+              document.getElementById('licensesPurchased').textContent = userCount;
+              updateAvailableLicenses();
+            }
+
+            function filterUsers() {
+              const query = document.getElementById("search").value.toLowerCase();
+              filteredUsers = users.teamMembers.filter(
+                (user) => user.userName.toLowerCase().includes(query)
+              );
+              renderTable();
+              updateSummary();
+            }
+
+            function handleAssignment() {
+              const checkedIds = Array.from(
+                document.querySelectorAll(".user-checkbox")
+              )
+                .filter((cb) => cb.checked)
+                .map((cb) => cb.getAttribute("data-id"));
+              assignLicenses(checkedIds);
+            }
+
+            async function assignLicenses(userIds) {
+              try {
+                var requestOptions = {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ UserIds: userIds, TeamId : getTeamIdFromUrl() }),
+                  redirect: "follow",
+                };
+                var data = [];
+                var req = await fetch(
+                  "https://areyousafeslackappdevelopment.azurewebsites.net/assignLicense",
+                  requestOptions
+                )
+                  .then((response) => response.text())
+                  .then((result) => {
+                    alert("Licenses assigned successfully!");
+                  })
+                  .catch((error) => {
+                    console.log("assign licenses error:" + error);
+                    alert("Error assigning licenses.");
+                  });
+              } catch (error) {
+                console.log("assign licenses error:" + error);
+                alert("Error assigning licenses.");
+              }
+              return data;
+            }
+
+            window.onload = loadUsers;
+    </script>
+  </body>
+</html>

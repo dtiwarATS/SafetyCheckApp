@@ -1,0 +1,567 @@
+{
+  "type": "modal",
+  "callback_id": "createRecurrEvent",
+  "title": {
+    "type": "plain_text",
+    "text": "Create Recurring event",
+    "emoji": true
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Continue",
+    "emoji": true
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel",
+    "emoji": true
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "incidentType_block",
+      "dispatch_action": true,
+      "element": {
+        "type": "static_select",
+        "action_id": "incidentType_action",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select Type",
+          "emoji": true
+        },
+        "initial_option": {
+          "text": {
+            "type": "plain_text",
+            "text": "Safety check",
+            "emoji": true
+          },
+          "value": "1"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Safety check",
+              "emoji": true
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Safety Alert",
+              "emoji": true
+            },
+            "value": "2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Important Bulletin",
+              "emoji": true
+            },
+            "value": "3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Travel Advisory",
+              "emoji": true
+            },
+            "value": "4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Stakeholder Notice",
+              "emoji": true
+            },
+            "value": "5"
+          }
+        ]
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Type",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "plain_text",
+        "text": "Select Template",
+        "emoji": true
+      }
+    },
+    {
+      "type": "actions",
+      "block_id": "template_block",
+      "elements": [
+        {
+          "action_id": "templateChange",
+          "type": "static_select",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Select Template"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "None",
+                "emoji": true
+              },
+              "value": "none"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Delete",
+            "emoji": true
+          },
+          "value": "click_me_123",
+          "action_id": "delete_template"
+        }
+      ]
+    },
+    {
+      "type": "input",
+      "block_id": "eventName_block",
+      "element": {
+        "type": "plain_text_input",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Enter the Incident Name",
+          "emoji": true
+        },
+        "action_id": "eventName_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Name of Incident",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "fileInput_block",
+      "label": {
+        "type": "plain_text",
+        "text": "Attach Files"
+      },
+      "element": {
+        "type": "file_input",
+        "action_id": "file_input_action",
+        "filetypes": ["jpg", "png"],
+        "max_files": 5
+      },
+      "optional": true
+    },
+    {
+      "type": "input",
+      "block_id": "guidance_block",
+      "optional": true,
+      "element": {
+        "type": "plain_text_input",
+        "multiline": true,
+        "action_id": "guidance_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Guidance",
+        "emoji": true
+      }
+    },
+    {
+      "type": "actions",
+      "block_id": "recurrence",
+      "elements": [
+        {
+          "type": "radio_buttons",
+          "initial_option": {
+            "value": "recurrence",
+            "text": {
+              "type": "plain_text",
+              "text": "Recurring"
+            }
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "One time",
+                "emoji": true
+              },
+              "value": "oneTime"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Recurring",
+                "emoji": true
+              },
+              "value": "recurrence"
+            }
+          ],
+          "action_id": "recurrence_radio_btn_action"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "block_id": "eventDays_block",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Occurs Every*"
+      },
+      "accessory": {
+        "action_id": "eventDays_select_action",
+        "type": "multi_static_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select items"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Sun"
+            },
+            "value": "0"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Mon"
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Tue"
+            },
+            "value": "2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Wed"
+            },
+            "value": "3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Thur"
+            },
+            "value": "4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Fri"
+            },
+            "value": "5"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Sat"
+            },
+            "value": "6"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Mon"
+            },
+            "value": "1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Tue"
+            },
+            "value": "2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Wed"
+            },
+            "value": "3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Thur"
+            },
+            "value": "4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Fri"
+            },
+            "value": "5"
+          }
+        ]
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Range of Recurrence*"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Start Date and Time"
+      }
+    },
+    {
+      "type": "actions",
+      "block_id": "startDate_block",
+      "elements": [
+        {
+          "type": "datepicker",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Select a date",
+            "emoji": true
+          },
+          "action_id": "startDate_action"
+        },
+        {
+          "type": "timepicker",
+          "initial_time": "10:00",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Select time",
+            "emoji": true
+          },
+          "action_id": "startDateTime_action"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "End Date and Time"
+      }
+    },
+    {
+      "type": "actions",
+      "block_id": "endDate_block",
+      "elements": [
+        {
+          "type": "datepicker",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Select a date",
+            "emoji": true
+          },
+          "action_id": "endDate_action"
+        },
+        {
+          "type": "timepicker",
+          "initial_time": "10:00",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "Select time",
+            "emoji": true
+          },
+          "action_id": "endDateTime_action"
+        }
+      ]
+    },
+    {
+      "type": "input",
+      "block_id": "selectChannel_block",
+      "dispatch_action": true,
+      "optional": true,
+      "element": {
+        "type": "multi_conversations_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select channels",
+          "emoji": true
+        },
+        "filter": {
+          "include": ["public", "private"],
+          "exclude_bot_users": true
+        },
+        "initial_conversations": [],
+        "action_id": "channel_select_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Send the Incident notification to members of these channels",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":information_source: Ignore this field to send event notification to *all workspace members*"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "allowGuestUser_block",
+      "elements": [
+        {
+          "type": "checkboxes",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Check if you want guest users to receive the incident messages"
+              },
+              "value": "1"
+            }
+          ],
+          "action_id": "allowGuestUser_action"
+        }
+      ]
+    },
+    {
+      "type": "input",
+      "block_id": "selectUsers_block",
+      "dispatch_action": true,
+      "optional": true,
+      "element": {
+        "type": "multi_conversations_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select users",
+          "emoji": true
+        },
+        "filter": {
+          "include": ["im"],
+          "exclude_bot_users": true
+        },
+        "initial_conversations": [],
+        "action_id": "users_select_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Send the incident notification to these members",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":information_source: Ignore this field to send incident notification to *all workspace members*"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "input",
+      "block_id": "selectChannelIncResponse_block",
+      "dispatch_action": true,
+      "optional": true,
+      "element": {
+        "type": "multi_conversations_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select channels",
+          "emoji": true
+        },
+        "filter": {
+          "include": ["public", "private"],
+          "exclude_bot_users": true
+        },
+        "initial_conversations": [],
+        "action_id": "channel_select_action_inc_response"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Select channels where the Incident response should be sent",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":information_source: Safety check responses will be sent to these channels"
+        }
+      ]
+    },
+    {
+      "type": "input",
+      "block_id": "selectUsersIncResponse_block",
+      "dispatch_action": true,
+      "optional": true,
+      "element": {
+        "type": "multi_conversations_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select users",
+          "emoji": true
+        },
+        "filter": {
+          "include": ["im"],
+          "exclude_bot_users": true
+        },
+        "initial_conversations": [],
+        "action_id": "users_select_action_inc_response"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Select users to whom the Incident response should be sent",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": ":information_source: Safety check responses will be sent to these members"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "saveAsTemplate",
+      "elements": [
+        {
+          "type": "checkboxes",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Save as template"
+              },
+              "value": "saveAsTemplate"
+            }
+          ],
+          "action_id": "save_as_template"
+        }
+      ]
+    }
+  ]
+}

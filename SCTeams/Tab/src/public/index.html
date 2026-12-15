@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Safety Check</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- inject:css -->
+    <!-- endinject -->
+    <!-- inject:css -->
+    <!-- endinject -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script type="text/javascript">
+      // const tabURL = "https://stagingteamtab.safetycheck.in";
+      //const tabURL = "http://localhost:3007/";
+      const tabURL = "https://AreYouSafeTeamsTabApp.azurewebsites.net";
+      $(document).ready(function () {
+        $("iframe").attr(
+          "src",
+          `${tabURL}/areYouSafeTab/index.html?site=` +
+            window.location.hash.replace("#", ""),
+        );
+      });
+    </script>
+  </head>
+
+  <body>
+    <iframe
+      scrolling="no"
+      style="width: 100vw; min-height: 99vh; height: auto"
+      src=""
+      allowTransparency="true"
+      frameborder="0"
+    ></iframe>
+  </body>
+</html>

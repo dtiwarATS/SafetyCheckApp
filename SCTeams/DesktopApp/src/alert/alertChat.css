@@ -1,0 +1,684 @@
+.alert-chat-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  background: #ffffff;
+  position: relative;
+}
+
+.alert-chat-shell-embedded {
+  height: 100%;
+  background: #ffffff;
+}
+
+.alert-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 48px 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.alert-chat-shell-clickable {
+  cursor: pointer;
+}
+
+.alert-chat-header .companion-header {
+  margin-bottom: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.alert-close-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #4b5563;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.alert-close-button:hover {
+  background: #f9fafb;
+  color: #111827;
+}
+
+.alert-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Compact toast padding (overrides .sos-chat-messages 16px). */
+.alert-chat-shell:not(.alert-chat-shell-embedded) > .alert-chat-messages {
+  padding: 8px 12px 10px;
+  background: #ffffff;
+}
+
+/* Arrival toast: no scrollbar; card-only body under header. */
+.alert-chat-shell-toast > .alert-chat-messages {
+  overflow: hidden !important;
+  overflow-y: hidden !important;
+  padding: 10px 12px 12px;
+  background: #ffffff;
+}
+
+.alert-toast-card-wrap {
+  width: 100%;
+}
+
+.alert-toast-card-wrap .alert-adaptive-card {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 2px 8px;
+}
+
+.alert-toast-card-wrap .alert-adaptive-card-critical {
+  border: none;
+  border-left: 3px solid #dc2626;
+  padding-left: 10px;
+}
+
+.alert-chat-shell-toast .alert-chat-header {
+  padding: 8px 44px 8px 12px;
+}
+
+.alert-chat-shell-embedded .alert-chat-messages {
+  padding: 12px 12px 16px;
+}
+
+.alert-chat-messages .sos-chat-row.bot {
+  align-items: flex-start;
+}
+
+.alert-chat-messages .sos-chat-row.bot > div:last-child {
+  max-width: calc(100% - 40px);
+  min-width: 0;
+  width: auto;
+}
+
+/* Arrival toast is already narrow — use full toast width. */
+.alert-chat-shell-toast .sos-chat-row.bot > div:last-child,
+.alert-chat-shell-toast
+  .sos-chat-row.bot:has(.alert-adaptive-card)
+  > div:last-child {
+  max-width: 100%;
+  width: 100%;
+}
+
+.alert-chat-messages .sos-chat-bubble.bot {
+  max-width: 95%;
+}
+
+.alert-chat-messages .sos-chat-row.bot:has(.alert-comment-card) > div:last-child,
+.alert-chat-messages .sos-chat-row.bot:has(.alert-followup-card) > div:last-child,
+.alert-chat-messages .sos-chat-row.bot:has(.alert-adaptive-card) > div:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  width: auto;
+  max-width: calc(100% - 40px);
+}
+
+.alert-chat-messages
+  .sos-chat-row.bot
+  .sos-chat-bubble.bot:has(.alert-adaptive-card),
+.alert-chat-messages
+  .sos-chat-row.bot
+  .sos-chat-bubble.bot:has(.alert-comment-card),
+.alert-chat-messages
+  .sos-chat-row.bot
+  .sos-chat-bubble.bot:has(.alert-followup-card) {
+  width: auto;
+  max-width: 100%;
+  background: transparent;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Maximized agent: bot cards/bubbles cap at half the chat width. */
+.alert-chat-shell-maximized .alert-chat-messages .sos-chat-row.bot > div:last-child,
+.alert-chat-shell-maximized
+  .alert-chat-messages
+  .sos-chat-row.bot:has(.alert-comment-card)
+  > div:last-child,
+.alert-chat-shell-maximized
+  .alert-chat-messages
+  .sos-chat-row.bot:has(.alert-followup-card)
+  > div:last-child,
+.alert-chat-shell-maximized
+  .alert-chat-messages
+  .sos-chat-row.bot:has(.alert-adaptive-card)
+  > div:last-child {
+  max-width: 50%;
+}
+
+.alert-chat-shell-maximized .alert-chat-messages .sos-chat-bubble.bot {
+  max-width: 50%;
+}
+
+.alert-adaptive-card {
+  background: #f5f5f5;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 0;
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  vertical-align: top;
+}
+
+.alert-adaptive-card-critical {
+  border-left: 4px solid #dc2626;
+}
+
+.alert-adaptive-card-critical .alert-card-hello {
+  color: #991b1b;
+}
+
+.alert-card-hello {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+}
+
+.alert-card-title {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+}
+
+.alert-card-body {
+  margin: 0 0 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  forced-color-adjust: none;
+  line-height: 20px;
+  color: #374151;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.alert-card-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+  width: auto;
+}
+
+/* Beat legacy alert.css `.alert-response-button { width: 100% }` */
+.alert-card-actions .alert-response-button,
+.alert-adaptive-card .alert-response-button {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+  white-space: nowrap;
+}
+
+.alert-response-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.alert-response-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.alert-comment-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #f5f5f5;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.alert-followup-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #f5f5f5;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.alert-followup-confirmation {
+  margin: 0 0 14px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  forced-color-adjust: none;
+  line-height: 20px;
+  color: #111827;
+}
+
+.alert-bot-text-block {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #111827;
+}
+
+.alert-additional-comments {
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #111827;
+}
+
+.alert-additional-comments strong {
+  font-weight: 700;
+}
+
+.alert-comment-section {
+  width: 100%;
+}
+
+.alert-comment-card-label {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.alert-comment-card-textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: #111827;
+  resize: vertical;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+}
+
+.alert-comment-card-textarea:focus {
+  outline: 2px solid #4f52b2;
+  border-color: #4f52b2;
+}
+
+.alert-comment-card-textarea:disabled {
+  background: #f9fafb;
+  color: #6b7280;
+}
+
+.alert-comment-card-send {
+  padding: 8px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111827;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alert-comment-card-send:hover:not(:disabled) {
+  background: #f9fafb;
+}
+
+.alert-comment-card-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.alert-creator-link {
+  color: #4f52b2;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.alert-creator-link:hover {
+  text-decoration: underline;
+}
+
+.alert-chat-error {
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.alert-chat-messages
+  .sos-chat-row.bot
+  .sos-chat-bubble.bot:has(.chat-typing-bubble) {
+  background: #f5f5f5;
+  padding: 12px 20px;
+  min-width: 64px;
+}
+
+.chat-typing-bubble {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 8px;
+}
+
+.chat-typing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6264a7;
+  animation: chatTypingBounce 1.2s infinite ease-in-out;
+}
+
+.chat-typing-dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.chat-typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.chat-typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes chatTypingBounce {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.alert-incident-section + .alert-incident-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.alert-unified-loading,
+.alert-unified-empty {
+  margin: 24px 16px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.victim-sos-block {
+  margin-bottom: 12px;
+}
+
+.victim-sos-error {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.victim-sos-retry-btn {
+  margin-left: 16px;
+  border: none;
+  border-radius: 8px;
+  background: #4f52b2;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.victim-sos-retry-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.officer-sos-name {
+  color: #5b5fc7;
+  font-weight: 700;
+}
+
+.officer-sos-name-link {
+  color: #5b5fc7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.officer-sos-name-link:hover {
+  text-decoration: underline;
+}
+
+/* Content-sized SOS cards (modal + Home Chat) — full chat width when normal */
+.alert-chat-messages
+  .officer-sos-section
+  .sos-chat-row.bot:has(.alert-adaptive-card)
+  > div:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 40px);
+  width: auto;
+}
+
+.alert-chat-messages
+  .officer-sos-section
+  .sos-chat-row.bot
+  .sos-chat-bubble.bot:has(.alert-adaptive-card) {
+  width: auto;
+  max-width: 100%;
+  background: transparent;
+  padding: 0;
+}
+
+.officer-sos-section .officer-sos-card,
+.officer-sos-section .officer-sos-ack-card {
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Maximized: officer SOS column/card at half chat width (same as SC cards). */
+.alert-chat-shell-maximized
+  .alert-chat-messages
+  .officer-sos-section
+  .sos-chat-row.bot:has(.alert-adaptive-card)
+  > div:last-child {
+  max-width: 50%;
+}
+
+.alert-chat-shell-maximized .officer-sos-section .officer-sos-card,
+.alert-chat-shell-maximized .officer-sos-section .officer-sos-ack-card {
+  max-width: 100%;
+}
+
+.officer-sos-card-actions,
+.officer-sos-ack-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.officer-sos-card .alert-card-body {
+  margin-bottom: 12px;
+}
+
+.officer-sos-accept-button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid #c8c6c4;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #242424;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.officer-sos-accept-button:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.officer-sos-accept-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.officer-sos-accept-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.officer-sos-accept-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #c8c6c4;
+  border-top-color: #5b5fc7;
+  border-radius: 50%;
+  animation: officerSosSpin 0.7s linear infinite;
+}
+
+@keyframes officerSosSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.officer-sos-status {
+  margin: 10px 0 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  forced-color-adjust: none;
+  line-height: 20px;
+}
+
+.officer-sos-status-ok {
+  color: #166534;
+}
+
+.officer-sos-status-warn {
+  color: #92400e;
+}
+
+.officer-sos-ack-card {
+  margin-top: 0;
+}
+
+.officer-sos-ack-title,
+.officer-sos-ack-detail {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  forced-color-adjust: none;
+  line-height: 20px;
+  color: #242424;
+}
+
+.officer-sos-ack-title {
+  margin-bottom: 8px;
+}
+
+.officer-sos-section .sos-chat-row + .sos-chat-row {
+  margin-top: 12px;
+}
+
+.chat-last-read {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 20px;
+  width: 100%;
+}
+
+.chat-last-read-line {
+  flex: 1;
+  height: 1px;
+  background: #c5b6e4;
+}
+
+.chat-last-read-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.chat-last-read-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5b4b8a;
+  line-height: 1.2;
+}
+
+.chat-last-read-day {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  line-height: 1.2;
+}
+
+.officer-sos-section + .alert-incident-section,
+.alert-incident-section + .officer-sos-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+}

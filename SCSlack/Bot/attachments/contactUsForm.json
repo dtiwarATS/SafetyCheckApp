@@ -1,0 +1,47 @@
+{
+  "type": "modal",
+  "callback_id": "contactUsForm:xxxx",
+  "title": {
+    "type": "plain_text",
+    "text": "Contact Us"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Submit"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "email_input_block",
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "email_input_action",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Enter your email"
+        }
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Email Address"
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "comment_section_block",
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "comment_section_action",
+        "multiline": true,
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Please enter your comment or question"
+        }
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Comment/Question"
+      }
+    }
+  ]
+}

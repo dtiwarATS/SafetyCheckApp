@@ -1,0 +1,86 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Safety Check",
+  "version": "0.2.0",
+  "identifier": "com.ais.sos-desktop-agent",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Safety Check",
+        "width": 560,
+        "height": 560,
+        "resizable": false,
+        "visible": false,
+        "decorations": true,
+        "center": true,
+        "skipTaskbar": false
+      },
+      {
+        "label": "incident-alert",
+        "title": "Safety Check",
+        "url": "index.html?window=alert",
+        "width": 760,
+        "height": 620,
+        "resizable": false,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "center": true,
+        "skipTaskbar": false
+      },
+      {
+        "label": "emergency-overlay",
+        "title": "Safety Check",
+        "url": "index.html?window=emergency",
+        "width": 460,
+        "height": 300,
+        "resizable": false,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "center": true,
+        "skipTaskbar": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "nsis"],
+    "publisher": "Avista Information Systems",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "wix": {
+        "language": "en-US",
+        "fragmentPaths": ["./windows/autolaunch.wxs"],
+        "componentRefs": ["AutoLaunchAnchor"]
+      },
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "active": false,
+      "endpoints": [],
+      "dialog": false,
+      "pubkey": ""
+    }
+  }
+}

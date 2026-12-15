@@ -1,0 +1,18 @@
+{
+  "type": "modal",
+  "callback_id": "test",
+  "title": {
+    "type": "plain_text",
+    "text": "Create Incident",
+    "emoji": true
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": ":man-biking:  Loading..."
+      }
+    }
+  ]
+}

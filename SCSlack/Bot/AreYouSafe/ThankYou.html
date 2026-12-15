@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Safety Check</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicons -->
+    <link href="./AreYouSafe//img/AreYouSafe__logo.png" rel="icon">
+    <link href="./AreYouSafe//img/apple-touch-icon.png" rel="apple-touch-icon">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,700,700i|Raleway:300,400,500,700,800|Montserrat:300,400,700" rel="stylesheet">
+
+    <!-- Bootstrap CSS File -->
+    <link href="./AreYouSafe/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Libraries CSS Files -->
+    <link href="./AreYouSafe//lib/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    <link href="./AreYouSafe//lib/animate/animate.min.css" rel="stylesheet">
+    <link href="./AreYouSafe//lib/ionicons/css/ionicons.min.css" rel="stylesheet">
+    <link href="./AreYouSafe//lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="./AreYouSafe//lib/magnific-popup/magnific-popup.css" rel="stylesheet">
+    <link href="./AreYouSafe//lib/ionicons/css/ionicons.min.css" rel="stylesheet">
+
+    <!-- Main Stylesheet File -->
+    <link href="./AreYouSafe/css/style.css" rel="stylesheet">
+
+    <!-- =======================================================
+      Theme Name: Reveal
+      Theme URL: https://bootstrapmade.com/reveal-bootstrap-corporate-template/
+      Author: BootstrapMade.com
+      License: https://bootstrapmade.com/license/
+    ======================================================= -->
+</head>
+
+<body id="body" onload="addContinueBtn()">
+
+    <script>
+        function addContinueBtn(){
+            if(document.cookie != null && document.cookie.length > 0){
+                const cookieArr = document.cookie.split('; ');
+                const app = cookieArr.find(row => row.startsWith('app=')).split('=')[1];
+                const team = cookieArr.find(row => row.startsWith('team=')).split('=')[1];
+                // const hrefElement = document.createElement("a");
+                // hrefElement.className = "btn btn-light";
+                // hrefElement.text = "Continue to slack";
+                // document.getElementById("divContinue").href = `https://slack.com/app_redirect?app=${app}&team=${team}&tab=message'>Continue to slack</a>`;
+                document.getElementById("btnContinue").href = `https://slack.com/app_redirect?app=${app}&team=${team}&tab=message`;
+                setTimeout(() => {
+                    window.location.href = `https://slack.com/app_redirect?app=${app}&team=${team}&tab=message`;
+                }, 10000);
+            }
+        }
+    </script>
+    <!--==========================
+      Top Bar
+    ============================-->
+    <!--==========================
+      Header
+    ============================-->
+    <header id="header">
+        <div class="container">
+
+            <div id="logo" class="pull-left">
+                <h1><img src="./AreYouSafe/img/AreYouSafe__logo.png" style="max-width:85px" /><a href="#body" style="padding-left:10px" class="scrollto">Are You <span>Safe?</span></a></h1>
+                <!-- Uncomment below if you prefer to use an image logo -->
+                <!-- <a href="#body"><img src="img/logo.png" alt="" title="" /></a>-->
+            </div>
+
+            <nav id="nav-menu-container">
+                <ul class="nav-menu"></ul>
+            </nav><!-- #nav-menu-container -->			
+        </div>		
+	</header><!-- #header -->
+
+
+    <main id="main" style="font-col">
+
+        <!--==========================
+          About Section
+        ============================-->
+        <section id="about" class="wow fadeInUp">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12 headerClass">
+                        <center><h1><strong>Thanks for installing. Please switch back to your slack app to start using the bot...</strong></h1></center>
+                    </div>
+                    <div id="divContinue" class="col-lg-12" style="margin-bottom:20px;">
+                        <a id="btnContinue" class="btn btn-success">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-slack" viewBox="0 0 16 16">
+                                <path d="M3.362 10.11c0 .926-.756 1.681-1.681 1.681S0 11.036 0 10.111C0 9.186.756 8.43 1.68 8.43h1.682v1.68zm.846 0c0-.924.756-1.68 1.681-1.68s1.681.756 1.681 1.68v4.21c0 .924-.756 1.68-1.68 1.68a1.685 1.685 0 0 1-1.682-1.68v-4.21zM5.89 3.362c-.926 0-1.682-.756-1.682-1.681S4.964 0 5.89 0s1.68.756 1.68 1.68v1.682H5.89zm0 .846c.924 0 1.68.756 1.68 1.681S6.814 7.57 5.89 7.57H1.68C.757 7.57 0 6.814 0 5.89c0-.926.756-1.682 1.68-1.682h4.21zm6.749 1.682c0-.926.755-1.682 1.68-1.682.925 0 1.681.756 1.681 1.681s-.756 1.681-1.68 1.681h-1.681V5.89zm-.848 0c0 .924-.755 1.68-1.68 1.68A1.685 1.685 0 0 1 8.43 5.89V1.68C8.43.757 9.186 0 10.11 0c.926 0 1.681.756 1.681 1.68v4.21zm-1.681 6.748c.926 0 1.682.756 1.682 1.681S11.036 16 10.11 16s-1.681-.756-1.681-1.68v-1.682h1.68zm0-.847c-.924 0-1.68-.755-1.68-1.68 0-.925.756-1.681 1.68-1.681h4.21c.924 0 1.68.756 1.68 1.68 0 .926-.756 1.681-1.68 1.681h-4.21z"></path>
+                              </svg>
+                            Continue to slack
+                        </a>
+                    </div>
+                    <div class="col-lg-3">                        
+                        <p>
+                            <strong class="headerClass">Questions?</strong>
+                            <br />
+                            <br />
+                            Please contact us at <strong>help@safetycheck.in</strong> if you have any questions about our Privacy Policy.
+
+                        </p>
+                    </div>
+                    <div class="col-lg-9">
+                        <p>&nbsp;</p>     
+						
+                    </div>
+                </div>
+            </div>
+        </section><!-- #about -->
+
+    </main>
+
+    <!--==========================
+      Footer
+    ============================-->
+    <footer id="footer">
+        <div class="container">
+            <div class="copyright">
+                &copy; Copyright <strong>Safety Check</strong>. All Rights Reserved
+            </div>
+            <div class="credits">
+                <!--
+                  All the links in the footer should remain intact.
+                  You can delete the links only if you purchased the pro version.
+                  Licensing information: https://bootstrapmade.com/license/
+                  Purchase the pro version with working PHP/AJAX contact form: https://bootstrapmade.com/buy/?theme=Reveal
+                -->
+                Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
+            </div>
+        </div>
+    </footer><!-- #footer -->
+
+    <a href="#" class="back-to-top"><i class="fa fa-chevron-up"></i></a>
+
+    <!-- JavaScript Libraries -->
+    <script src="./AreYouSafe/lib/jquery/jquery.min.js"></script>
+    <script src="./AreYouSafe/lib/jquery/jquery-migrate.min.js"></script>
+    <script src="./AreYouSafe/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    
+        <script src="./AreYouSafe//lib/sticky/sticky.js"></script>
+    
+    <!-- Template Main Javascript File -->
+    <script src="./AreYouSafe/js/main.js?v=1"></script>
+	
+<style>
+#footer {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;  
+  text-align: center;
+}
+</style>
+</body>
+</html>

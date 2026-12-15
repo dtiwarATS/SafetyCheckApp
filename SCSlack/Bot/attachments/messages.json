@@ -1,0 +1,77 @@
+{
+  "callback_id": "MessagesForm:xxx",
+  "title": {
+    "type": "plain_text",
+    "text": "Messages",
+    "emoji": true
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Submit",
+    "emoji": true
+  },
+  "type": "modal",
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel",
+    "emoji": true
+  },
+  "blocks": [
+    {
+      "type": "divider"
+    },
+    {
+      "type": "input",
+      "block_id": "safetyCheckMsg_block",
+      "element": {
+        "type": "plain_text_input",
+        "multiline": true,
+        "action_id": "safetyCheckMsg_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Safety Check Message",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "positiveResponseMsg_block",
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "positiveResponseMsg_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Message Text for positive response",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "negativeResponseMsg_block",
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "negativeResponseMsg_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Message Text for negative response",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "commentsResponse_block",
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "commentsResponse_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Message Text for comments",
+        "emoji": true
+      }
+    }
+  ]
+}

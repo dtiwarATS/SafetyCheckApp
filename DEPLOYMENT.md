@@ -1,0 +1,91 @@
+# Safety Check: deployment
+
+All deployments are **manual**: GitHub → **Actions** → pick the workflow for the app **and environment** (each test/prod has its own file, e.g. `teams-botapi-test.yml` / `teams-botapi-prod.yml`) → **Run workflow**.
+Nothing deploys on push.
+
+Each workflow deploys to a **GitHub Environment** (Settings → Environments). The environment holds:
+
+| Kind | Name | Value |
+|---|---|---|
+| Variable | `AZURE_WEBAPP_NAME` | the Azure App Service name |
+| Secret | `AZURE_WEBAPP_PUBLISH_PROFILE` | the publish profile XML (Azure Portal → App Service → Overview → *Download publish profile*) |
+
+Tip: on every `*-prod` environment add **Required reviewers**, so prod deploys need approval.
+
+**Runtime configuration (DB, keys, tokens) is never in the repo or in the build.** It lives in
+Azure Portal → App Service → *Configuration / Environment variables*. Each app's `.env.example` /
+`.env.sample` lists the keys (the .NET API has `SCSlack/API/AreYouSafeAPI/.env.example`; .NET does not load it, it is the key list).
+
+---
+
+## Workflows and environments
+
+| Workflow (`.github/workflows/`) | App folder | Environments | Known App Service names (confirm before first run) |
+|---|---|---|---|
+| `teams-botapi-test.yml`<br>`teams-botapi-prod.yml` | `SCTeams/BOTAPI` | `teams-api-test`, `teams-api-prod` | not recorded; hostnames seen in code: `stagingareyousafeteam`, `prodareyousafeteamsapi` (prod domain `api-teams.safetycheck.in`) |
+| `teams-tab-test.yml`<br>`teams-tab-prod.yml` | `SCTeams/Tab` | `teams-tab-test`, `teams-tab-prod` | test `StagingSafetyCheckTeamTabApp`, prod `AreYouSafeTeamsTabApp` |
+| `teams-subscription-test.yml`<br>`teams-subscription-prod.yml` | `SCTeams/SubscriptionManagement` | `subscription-test`, `subscription-prod` | prod `SafetyCheckTeamsMySubscriptionPage` |
+| `receiver-api-test.yml`<br>`receiver-api-prod.yml` | `NotificaitionReceiverAPI` | `receiver-test`, `receiver-prod` | prod `SafetyCheckReceiverAPI` |
+| `slack-bot-test.yml`<br>`slack-bot-prod.yml`<br>`slack-bot-spotify.yml` | `SCSlack/Bot` | `slack-bot-test`, `slack-bot-prod`, `slack-bot-spotify` | hostnames seen in code: `testareyousafeslackbotservice`, `areyousafeslackapp`, `spotifyslackareyousafebotprod` |
+| `slack-api-dotnet-test.yml`<br>`slack-api-dotnet-prod.yml`<br>`slack-api-dotnet-spotify.yml` | `SCSlack/API` (.NET 6) | `slack-api-test`, `slack-api-prod`, `slack-api-spotify` | from the old publish profiles: `TestSlackAreYouSafeAPI`, `AreYouSafeSlackAppDevelopment`, `ProdAreYouSafeSlackAPI`, `AreYouSafeSlackAppProductionAPI`, `SpotifyAreYouSafeProductionAPI` (pick the live ones) |
+| `teams-desktop-test.yml`<br>`teams-desktop-prod.yml` | `SCTeams/DesktopApp` | `desktop-test`, `desktop-prod` | no App Service: builds the MSI/EXE installer as a run artifact |
+| `teams-mobile-android.yml` | `SCTeams/MobileApp` | `mobile-android` | no App Service: builds a signed AAB/APK as a run artifact |
+
+### Desktop agent (`desktop-test` / `desktop-prod`): variables, not secrets
+These are compiled into the app (public values):
+`VITE_APP_ENV`, `VITE_API_BASE_URL` (required), `VITE_SOCKET_PATH`, `VITE_SOCKET_NAMESPACE`,
+`VITE_DASHBOARD_URL`, `VITE_LOG_LEVEL`, `VITE_AGENT_VERSION`.
+After a build, upload the installer wherever the Tab's `SC_DESKTOP_MSI_URL` points.
+
+### Mobile (`mobile-android`): secrets
+| Secret | Value |
+|---|---|
+| `GOOGLE_SERVICES_JSON` | full contents of `android/app/google-services.json` |
+| `ANDROID_KEYSTORE_BASE64` | release keystore, base64 (`base64 -w0 release.keystore`) |
+| `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD` | release key details |
+
+Bump `versionCode` / `versionName` in `android/app/build.gradle` before a Play Store upload.
+
+---
+
+## App Service settings added by the secret clean-up
+These values were hard-coded and now come from settings. **Add them in Azure before deploying the
+new code, or the feature stops working.**
+
+| App | New setting(s) | Used for |
+|---|---|---|
+| Teams Bot/API | `GOOGLE_MAPS_API_KEY` | map image in SOS location card |
+| Teams Bot/API | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | travel weather advisories (`server/travelServices/weather-advisory-feed.js`) |
+| Teams Tab | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | weather alerts route (`src/server/travelServices/weather-alert-routes.js`; was placeholder text, so it never worked) |
+| Teams Bot/API | `WHATSAPP_VERIFY_TOKEN` | Meta webhook verification (`GET /whatsapp`) |
+| Teams Bot/API | `DEVICE_SIMULATOR_USER`, `DEVICE_SIMULATOR_PASSWORD` | device simulator only (test) |
+| Receiver API | `WHATSAPP_VERIFY_TOKEN` | Meta webhook verification |
+| Slack Bot | `SLACK_USER_TOKEN` | `team.accessLogs` call in `commands.js` |
+| Slack Bot | `SLACK_SPECIAL_WORKSPACE_BOT_TOKEN` | the one workspace that skips the full member fetch in `lib/bot.js` (if unset, that workspace just takes the normal, slower path) |
+| Slack Bot | `WORKDAY_USERNAME`, `WORKDAY_PASSWORD` | Workday integration job |
+| Slack .NET API | `DB_SERVER`, `DB_NAME`, `DB_USR_NAME`, `DB_PASSWORD` | database (were in `appsettings.json`) |
+| Slack .NET API | `ERROR_EMAIL_SMTP_HOST`, `ERROR_EMAIL_SMTP_USER`, `ERROR_EMAIL_SMTP_PASSWORD` | error-alert emails (`AreYouSafe.Common/Email/SendErrorEmailEx.cs`, port 587) |
+
+For local runs put the same keys in the app's `.env` (ignored by git). For the .NET API use
+environment variables or `dotnet user-secrets`.
+
+## Rotate these (they are in the old repos' history)
+- Slack user token (`xoxp-…`) and the special-workspace bot token (`xoxb-…`)
+- Workday integration password
+- Google Maps API key
+- Azure Maps subscription key (`weather-advisory-feed.js`)
+- Teams bot app password (was hard-coded in two test helpers in `server/bot/bot.js`; they now use `MicrosoftAppId`/`MicrosoftAppPassword`)
+- Firebase service-account private key (was in `MobileApp/src/config/serviceAccountKey.json`, now deleted)
+- Slack .NET API SQL password
+- SMTP password used by the Slack .NET API error emails (`AreYouSafe.Common`)
+- WhatsApp verify token (if it is reused anywhere else)
+
+---
+
+## Known gaps
+- **Slack .NET API source of truth is TFS.** `SCSlack/API` is a copy of the TFS workspace
+  (`AreYouSafeAPISlack`, including `AreYouSafe.Common`). When re-copying, keep `appsettings.json` DB values
+  and the SMTP credentials in `SendErrorEmailEx.cs` out of the repo (TFS still has them hard-coded).
+- The .NET API targets **net6.0**, which is out of support. Plan a move to net8.0.
+- `SCTeams/MobileApp/android/android/` is a stray nested copy of the Android project. It is not used by
+  the build and can be deleted.

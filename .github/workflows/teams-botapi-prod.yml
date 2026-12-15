@@ -1,0 +1,51 @@
+# Safety Check for Teams: bot + API (SCTeams/BOTAPI) -> Azure App Service
+# Manual only. Deploys to PROD. Uses the GitHub Environment holding:
+#   vars.AZURE_WEBAPP_NAME            (App Service name)
+#   secrets.AZURE_WEBAPP_PUBLISH_PROFILE (publish profile XML)
+# Runtime settings (DB, bot id/password, Twilio, ...) live in App Service > Configuration.
+name: "Teams Bot/API: deploy [PROD]"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teams-botapi-prod
+  cancel-in-progress: false
+
+env:
+  APP_DIR: SCTeams/BOTAPI
+  NODE_VERSION: "20.x"
+
+jobs:
+  deploy:
+    name: Build and deploy (prod)
+    runs-on: ubuntu-latest
+    environment: teams-api-prod
+    defaults:
+      run:
+        working-directory: ${{ env.APP_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+
+      - name: Install production dependencies
+        run: npm ci --omit=dev --ignore-scripts
+
+      - name: Check required settings
+        run: |
+          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment teams-api-prod"; exit 1; }
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ${{ env.APP_DIR }}

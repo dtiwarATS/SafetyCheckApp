@@ -1,0 +1,5107 @@
+{
+  "settingsTitle": {
+    "AttributeName": "settingsTitle",
+    "TranslatedAttribute": "Settings",
+    "Language": "English"
+  },
+  "selectLanguage": {
+    "AttributeName": "selectLanguage",
+    "TranslatedAttribute": "Choose your language preference",
+    "Language": "English"
+  },
+  "selectLanguageTooltip": {
+    "AttributeName": "selectLanguageTooltip",
+    "TranslatedAttribute": "Select the language for safety check messages",
+    "Language": "English"
+  },
+  "english": {
+    "AttributeName": "english",
+    "TranslatedAttribute": "English",
+    "Language": "English"
+  },
+  "french": {
+    "AttributeName": "french",
+    "TranslatedAttribute": "French",
+    "Language": "English"
+  },
+  "whereDoYouWantToUseSafetyCheck": {
+    "AttributeName": "whereDoYouWantToUseSafetyCheck",
+    "TranslatedAttribute": "Where do you want to use Safety Check?",
+    "Language": "English"
+  },
+  "thisTeam": {
+    "AttributeName": "thisTeam",
+    "TranslatedAttribute": "This Team",
+    "Language": "English"
+  },
+  "entireOrganization": {
+    "AttributeName": "entireOrganization",
+    "TranslatedAttribute": "Entire Organization",
+    "Language": "English"
+  },
+  "onlyPeopleInThisTeamCanUseTheApp": {
+    "AttributeName": "onlyPeopleInThisTeamCanUseTheApp",
+    "TranslatedAttribute": "Only people in this team can use the app",
+    "Language": "English"
+  },
+  "everyoneInYourCompanyCanUseTheApp": {
+    "AttributeName": "everyoneInYourCompanyCanUseTheApp",
+    "TranslatedAttribute": "Everyone in your company can use the app. Requires manual setup",
+    "Language": "English"
+  },
+  "guideToSetUpForEveryone": {
+    "AttributeName": "guideToSetUpForEveryone",
+    "TranslatedAttribute": "Guide to set up for everyone",
+    "Language": "English"
+  },
+  "selectTeam": {
+    "AttributeName": "selectTeam",
+    "TranslatedAttribute": "Select team",
+    "Language": "English"
+  },
+  "selectUsersWhoCanCreateIncident": {
+    "AttributeName": "selectUsersWhoCanCreateIncident",
+    "TranslatedAttribute": "Select users who can create incidents",
+    "Language": "English"
+  },
+  "selectUsersWhoCanCreateIncidentTooltip": {
+    "AttributeName": "selectUsersWhoCanCreateIncidentTooltip",
+    "TranslatedAttribute": "Select users who can create incidents",
+    "Language": "English"
+  },
+  "selectUsersWhoCanManageSafetyCheckSettings": {
+    "AttributeName": "selectUsersWhoCanManageSafetyCheckSettings",
+    "TranslatedAttribute": "Select users who can manage Safety Check settings",
+    "Language": "English"
+  },
+  "selectUsersWhoCanManageSafetyCheckSettingsTooltip": {
+    "AttributeName": "selectUsersWhoCanManageSafetyCheckSettingsTooltip",
+    "TranslatedAttribute": "Choose which team members can access and modify Safety Check app settings",
+    "Language": "English"
+  },
+  "atLeastOneAdminMustBeSelected": {
+    "AttributeName": "atLeastOneAdminMustBeSelected",
+    "TranslatedAttribute": "At least one user must be selected as admin.",
+    "Language": "English"
+  },
+  "auditTrail": {
+    "AttributeName": "auditTrail",
+    "TranslatedAttribute": "Audit trail",
+    "Language": "English"
+  },
+  "auditTrailField": {
+    "AttributeName": "auditTrailField",
+    "TranslatedAttribute": "Field",
+    "Language": "English"
+  },
+  "auditTrailFrom": {
+    "AttributeName": "auditTrailFrom",
+    "TranslatedAttribute": "From",
+    "Language": "English"
+  },
+  "auditTrailTo": {
+    "AttributeName": "auditTrailTo",
+    "TranslatedAttribute": "To",
+    "Language": "English"
+  },
+  "auditTrailUpdatedBy": {
+    "AttributeName": "auditTrailUpdatedBy",
+    "TranslatedAttribute": "Updated by",
+    "Language": "English"
+  },
+  "auditTrailUpdatedOn": {
+    "AttributeName": "auditTrailUpdatedOn",
+    "TranslatedAttribute": "Updated on",
+    "Language": "English"
+  },
+  "auditTrailEmpty": {
+    "AttributeName": "auditTrailEmpty",
+    "TranslatedAttribute": "No audit trail entries for this team.",
+    "Language": "English"
+  },
+  "whoCanCreateEditDeleteIncidents": {
+    "AttributeName": "whoCanCreateEditDeleteIncidents",
+    "TranslatedAttribute": "Who can create/edit/delete incidents",
+    "Language": "English"
+  },
+  "whoCanCreateEditDeleteIncidentsTooltip": {
+    "AttributeName": "whoCanCreateEditDeleteIncidentsTooltip",
+    "TranslatedAttribute": "Choose users who can create and manage incidents",
+    "Language": "English"
+  },
+  "enableOffice365Integration": {
+    "AttributeName": "enableOffice365Integration",
+    "TranslatedAttribute": "Enable Office 365 Integration",
+    "Language": "English"
+  },
+  "turningThisOnAllowsTheAppToConnectWithOffice365": {
+    "AttributeName": "turningThisOnAllowsTheAppToConnectWithOffice365",
+    "TranslatedAttribute": "Turning this on allows the app to connect with Office 365 and use directory fields like country, city, and department to enable advanced filters on the user list",
+    "Language": "English"
+  },
+  "locationUnavailable": {
+    "AttributeName": "locationUnavailable",
+    "TranslatedAttribute": "Location unavailable",
+    "Language": "English"
+  },
+  "locationNotSet": {
+    "AttributeName": "locationNotSet",
+    "TranslatedAttribute": "Location not set",
+    "Language": "English"
+  },
+  "locationSearchPlaceholder": {
+    "AttributeName": "locationSearchPlaceholder",
+    "TranslatedAttribute": "Search city or country...",
+    "Language": "English"
+  },
+  "locationUnavailableHelp": {
+    "AttributeName": "locationUnavailableHelp",
+    "TranslatedAttribute": "Turn on \"Enable Office 365 integration\" in app settings to show your Office 365 profile location here (City, Country).",
+    "Language": "English"
+  },
+  "locationNotFoundHelp": {
+    "AttributeName": "locationNotFoundHelp",
+    "TranslatedAttribute": "No location found in your Office 365 profile. Add City and Country to your profile and it will appear here automatically.",
+    "Language": "English"
+  },
+  "selectTheUsersWhoWillBeNotifiedWhenSOSButtonIsClicked": {
+    "AttributeName": "selectTheUsersWhoWillBeNotifiedWhenSOSButtonIsClicked",
+    "TranslatedAttribute": "Select users to be notified when the SOS button is clicked",
+    "Language": "English"
+  },
+  "selectTheIndividualsYouWantToNotifyInAnEmergency": {
+    "AttributeName": "selectTheIndividualsYouWantToNotifyInAnEmergency",
+    "TranslatedAttribute": "Select the individuals you want to notify in an emergency",
+    "Language": "English"
+  },
+  "selectEmergencyContacts": {
+    "AttributeName": "selectEmergencyContacts",
+    "TranslatedAttribute": "Select emergency contacts",
+    "Language": "English"
+  },
+  "selectTeamWhereNeedAssistanceMessagesShouldBeSent": {
+    "AttributeName": "selectTeamWhereNeedAssistanceMessagesShouldBeSent",
+    "TranslatedAttribute": "Select team where the need assistance messages should be sent",
+    "Language": "English"
+  },
+  "sendSOSAlertsVia": {
+    "AttributeName": "sendSOSAlertsVia",
+    "TranslatedAttribute": "Send SOS alerts via",
+    "Language": "English"
+  },
+  "sendSOSAlertsViaTooltip": {
+    "AttributeName": "sendSOSAlertsViaTooltip",
+    "TranslatedAttribute": "Select where SOS alerts will be delivered",
+    "Language": "English"
+  },
+  "selectChannelsForSOSAlerts": {
+    "AttributeName": "selectChannelsForSOSAlerts",
+    "TranslatedAttribute": "Select channels for SOS alerts",
+    "Language": "English"
+  },
+  "sendIncidentMessagesVia": {
+    "AttributeName": "sendIncidentMessagesVia",
+    "TranslatedAttribute": "Send incident messages via",
+    "Language": "English"
+  },
+  "sendIncidentMessagesViaTooltip": {
+    "AttributeName": "sendIncidentMessagesViaTooltip",
+    "TranslatedAttribute": "Select channels (Teams, SMS, Email, WhatsApp) for delivering incident and safety check messages",
+    "Language": "English"
+  },
+  "sendFollowUpIncidentMessagesVia": {
+    "AttributeName": "sendFollowUpIncidentMessagesVia",
+    "TranslatedAttribute": "Send follow-up incident messages via",
+    "Language": "English"
+  },
+  "sendFollowUpsForSOS": {
+    "AttributeName": "sendFollowUpsForSOS",
+    "TranslatedAttribute": "Send follow-ups for SOS",
+    "Language": "English"
+  },
+  "sendFollowUpsForSOSTooltip": {
+    "AttributeName": "sendFollowUpsForSOSTooltip",
+    "TranslatedAttribute": "Automatically send reminders until the SOS is acknowledged",
+    "Language": "English"
+  },
+  "sendFollowUpsXTimesEveryYMinutes": {
+    "AttributeName": "sendFollowUpsXTimesEveryYMinutes",
+    "TranslatedAttribute": "Send follow-ups",
+    "Language": "English"
+  },
+  "timesEvery": {
+    "AttributeName": "timesEvery",
+    "TranslatedAttribute": "times every",
+    "Language": "English"
+  },
+  "minutesToAllSOSResponders": {
+    "AttributeName": "minutesToAllSOSResponders",
+    "TranslatedAttribute": "minutes to all SOS responders",
+    "Language": "English"
+  },
+  "ifNoOneRespondsAfterFollowUpsNotifyInitiator": {
+    "AttributeName": "ifNoOneRespondsAfterFollowUpsNotifyInitiator",
+    "TranslatedAttribute": "Notify initiator if no one responds",
+    "Language": "English"
+  },
+  "ifNoOneRespondsAfterFollowUpsNotifyInitiatorTooltip": {
+    "AttributeName": "ifNoOneRespondsAfterFollowUpsNotifyInitiatorTooltip",
+    "TranslatedAttribute": "Notify the person who triggered the SOS if no one responds",
+    "Language": "English"
+  },
+  "messageToSOSInitiator": {
+    "AttributeName": "messageToSOSInitiator",
+    "TranslatedAttribute": "Message to SOS initiator",
+    "Language": "English"
+  },
+  "enterMessageForSOSInitiator": {
+    "AttributeName": "enterMessageForSOSInitiator",
+    "TranslatedAttribute": "Enter the message that needs to be sent to the SOS initiator",
+    "Language": "English"
+  },
+  "section1BeforeSOSAcknowledged": {
+    "AttributeName": "section1BeforeSOSAcknowledged",
+    "TranslatedAttribute": "Send follow-ups after SOS is requested",
+    "Language": "English"
+  },
+  "section1BeforeSOSAcknowledgedTooltip": {
+    "AttributeName": "section1BeforeSOSAcknowledgedTooltip",
+    "TranslatedAttribute": "Send reminder alerts to responders until someone acknowledges the SOS",
+    "Language": "English"
+  },
+  "section2AfterSOSAcknowledged": {
+    "AttributeName": "section2AfterSOSAcknowledged",
+    "TranslatedAttribute": "Send follow-ups after SOS is accepted",
+    "Language": "English"
+  },
+  "section2AfterSOSAcknowledgedTooltip": {
+    "AttributeName": "section2AfterSOSAcknowledgedTooltip",
+    "TranslatedAttribute": "Send follow-up alerts to the initiator and responder",
+    "Language": "English"
+  },
+  "sendFollowUpsXTimesEveryYMinutesSection2": {
+    "AttributeName": "sendFollowUpsXTimesEveryYMinutesSection2",
+    "TranslatedAttribute": "Send follow-ups",
+    "Language": "English"
+  },
+  "minutesToSOSInitiatorAndFirstResponder": {
+    "AttributeName": "minutesToSOSInitiatorAndFirstResponder",
+    "TranslatedAttribute": "minutes to the SOS initiator and first responder",
+    "Language": "English"
+  },
+  "ifSOSInitiatorAndResponderDoNotRespondNotifyAllResponders": {
+    "AttributeName": "ifSOSInitiatorAndResponderDoNotRespondNotifyAllResponders",
+    "TranslatedAttribute": "Notify all responders if no one responds",
+    "Language": "English"
+  },
+  "ifSOSInitiatorAndResponderDoNotRespondNotifyAllRespondersTooltip": {
+    "AttributeName": "ifSOSInitiatorAndResponderDoNotRespondNotifyAllRespondersTooltip",
+    "TranslatedAttribute": "Alert all responders if there is no response.",
+    "Language": "English"
+  },
+  "messageToAllResponders": {
+    "AttributeName": "messageToAllResponders",
+    "TranslatedAttribute": "Message to all responders",
+    "Language": "English"
+  },
+  "enterMessageForAllResponders": {
+    "AttributeName": "enterMessageForAllResponders",
+    "TranslatedAttribute": "Enter the message that needs to be sent to all responders",
+    "Language": "English"
+  },
+  "selectChannels": {
+    "AttributeName": "selectChannels",
+    "TranslatedAttribute": "Select channels",
+    "Language": "English"
+  },
+  "teams": {
+    "AttributeName": "teams",
+    "TranslatedAttribute": "Teams",
+    "Language": "English"
+  },
+  "sms": {
+    "AttributeName": "sms",
+    "TranslatedAttribute": "SMS",
+    "Language": "English"
+  },
+  "whatsapp": {
+    "AttributeName": "whatsapp",
+    "TranslatedAttribute": "WhatsApp",
+    "Language": "English"
+  },
+  "voiceCall": {
+    "AttributeName": "voiceCall",
+    "TranslatedAttribute": "Voice call",
+    "Language": "English"
+  },
+  "sendSafetyCheckMessagesViaSMS": {
+    "AttributeName": "sendSafetyCheckMessagesViaSMS",
+    "TranslatedAttribute": "Send safety check messages via SMS",
+    "Language": "English"
+  },
+  "sendSafetyCheckMessagesViaSMSTooltip": {
+    "AttributeName": "sendSafetyCheckMessagesViaSMSTooltip",
+    "TranslatedAttribute": "Deliver safety checks via SMS",
+    "Language": "English"
+  },
+  "sendSafetyCheckMessagesViaEmail": {
+    "AttributeName": "sendSafetyCheckMessagesViaEmail",
+    "TranslatedAttribute": "Send safety check messages via Email",
+    "Language": "English"
+  },
+  "sendSafetyCheckMessagesViaEmailTooltip": {
+    "AttributeName": "sendSafetyCheckMessagesViaEmailTooltip",
+    "TranslatedAttribute": "Deliver safety checks via email",
+    "Language": "English"
+  },
+  "sendSafetyCheckMessagesViaWhatsapp": {
+    "AttributeName": "sendSafetyCheckMessagesViaWhatsapp",
+    "TranslatedAttribute": "Send safety check messages via WhatsApp",
+    "Language": "English"
+  },
+  "sendSafetyCheckMessagesViaWhatsappTooltip": {
+    "AttributeName": "sendSafetyCheckMessagesViaWhatsappTooltip",
+    "TranslatedAttribute": "Deliver safety checks via WhatsApp",
+    "Language": "English"
+  },
+  "thisFeatureIsOnlyAvailableForEnterpriseVersion": {
+    "AttributeName": "thisFeatureIsOnlyAvailableForEnterpriseVersion",
+    "TranslatedAttribute": "This feature is only available for the enterprise version",
+    "Language": "English"
+  },
+  "selectThePreferredNumberForSMS": {
+    "AttributeName": "selectThePreferredNumberForSMS",
+    "TranslatedAttribute": "Select the preferred number for SMS",
+    "Language": "English"
+  },
+  "businessPhone": {
+    "AttributeName": "businessPhone",
+    "TranslatedAttribute": "Business phone",
+    "Language": "English"
+  },
+  "mobilePhone": {
+    "AttributeName": "mobilePhone",
+    "TranslatedAttribute": "Mobile phone",
+    "Language": "English"
+  },
+  "howToShowDetailsInSMS": {
+    "AttributeName": "howToShowDetailsInSMS",
+    "TranslatedAttribute": "How to show details in SMS",
+    "Language": "English"
+  },
+  "chooseWhetherSMSNotificationsIncludeSeeMoreLink": {
+    "AttributeName": "chooseWhetherSMSNotificationsIncludeSeeMoreLink",
+    "TranslatedAttribute": "Choose whether SMS notifications include a 'See more' link or show the full incident details directly (for all incident types except Safety Check).",
+    "Language": "English"
+  },
+  "includeHyperlink": {
+    "AttributeName": "includeHyperlink",
+    "TranslatedAttribute": "Include a link to view details",
+    "Language": "English"
+  },
+  "displayFullMessage": {
+    "AttributeName": "displayFullMessage",
+    "TranslatedAttribute": "Show complete message",
+    "Language": "English"
+  },
+  "sendFollowUpQuestionsAfterInitialSafetyCheck": {
+    "AttributeName": "sendFollowUpQuestionsAfterInitialSafetyCheck",
+    "TranslatedAttribute": "Send follow-up questions after the initial safety check",
+    "Language": "English"
+  },
+  "sendFollowUpQuestionsAfterInitialSafetyCheckTooltip": {
+    "AttributeName": "sendFollowUpQuestionsAfterInitialSafetyCheckTooltip",
+    "TranslatedAttribute": "Send additional questions if users don't respond",
+    "Language": "English"
+  },
+  "doYouHaveAnyVisitorsOnSite": {
+    "AttributeName": "doYouHaveAnyVisitorsOnSite",
+    "TranslatedAttribute": "Do you have any visitors on-site?",
+    "Language": "English"
+  },
+  "areAllYourVisitorsSafe": {
+    "AttributeName": "areAllYourVisitorsSafe",
+    "TranslatedAttribute": "Are all your visitors safe?",
+    "Language": "English"
+  },
+  "howCanIHelp": {
+    "AttributeName": "howCanIHelp",
+    "TranslatedAttribute": "How can I help?",
+    "Language": "English"
+  },
+  "yes": {
+    "AttributeName": "yes",
+    "TranslatedAttribute": "Yes",
+    "Language": "English"
+  },
+  "no": {
+    "AttributeName": "no",
+    "TranslatedAttribute": "No",
+    "Language": "English"
+  },
+  "userWillHaveTheAbilityToEnterTextInThisBox": {
+    "AttributeName": "userWillHaveTheAbilityToEnterTextInThisBox",
+    "TranslatedAttribute": "User will have the ability to enter text in this box.",
+    "Language": "English"
+  },
+  "cancel": {
+    "AttributeName": "cancel",
+    "TranslatedAttribute": "Cancel",
+    "Language": "English"
+  },
+  "submit": {
+    "AttributeName": "submit",
+    "TranslatedAttribute": "Submit",
+    "Language": "English"
+  },
+  "checkingPermissions": {
+    "AttributeName": "checkingPermissions",
+    "TranslatedAttribute": "Checking permissions...",
+    "Language": "English"
+  },
+  "loadingSettings": {
+    "AttributeName": "loadingSettings",
+    "TranslatedAttribute": "Loading settings...",
+    "Language": "English"
+  },
+  "youDontHavePermissionToAccessSettings": {
+    "AttributeName": "youDontHavePermissionToAccessSettings",
+    "TranslatedAttribute": "You don't have permission to access settings",
+    "Language": "English"
+  },
+  "youDontHavePermissionToAccessSettingsForThisTeam": {
+    "AttributeName": "youDontHavePermissionToAccessSettingsForThisTeam",
+    "TranslatedAttribute": "You don't have permission to access settings for this team",
+    "Language": "English"
+  },
+  "forThisTeam": {
+    "AttributeName": "forThisTeam",
+    "TranslatedAttribute": "for this team",
+    "Language": "English"
+  },
+  "mappingSAdded": {
+    "AttributeName": "mappingSAdded",
+    "TranslatedAttribute": "mappings added",
+    "Language": "English"
+  },
+  "enableOffice365IntegrationDialog": {
+    "AttributeName": "enableOffice365IntegrationDialog",
+    "TranslatedAttribute": "Enable Office 365 integration",
+    "Language": "English"
+  },
+  "safetyCheckNeedsPermissionToReadTeamMembersPhoneNumbers": {
+    "AttributeName": "safetyCheckNeedsPermissionToReadTeamMembersPhoneNumbers",
+    "TranslatedAttribute": "Safety Check needs permission to read team members' phone numbers, country, city, and department from Office 365. This lets the app send SMS/WhatsApp messages and integrate with your org's directory. You can enable or disable specific features anytime—no extra permissions needed.",
+    "Language": "English"
+  },
+  "continue": {
+    "AttributeName": "continue",
+    "TranslatedAttribute": "Continue",
+    "Language": "English"
+  },
+  "youWillBeRedirectedToAnExternalWebpageToGrantPermissions": {
+    "AttributeName": "youWillBeRedirectedToAnExternalWebpageToGrantPermissions",
+    "TranslatedAttribute": "You will be redirected to an external webpage to grant permissions",
+    "Language": "English"
+  },
+  "installationGuide": {
+    "AttributeName": "installationGuide",
+    "TranslatedAttribute": "Installation Guide",
+    "Language": "English"
+  },
+  "tip": {
+    "AttributeName": "tip",
+    "TranslatedAttribute": "Tip:",
+    "Language": "English"
+  },
+  "useTheAdminStepsToRollOutTheAppToEveryone": {
+    "AttributeName": "useTheAdminStepsToRollOutTheAppToEveryone",
+    "TranslatedAttribute": "Use the Admin steps to roll out the app to everyone.",
+    "Language": "English"
+  },
+  "personalScopeInstallationForUsers": {
+    "AttributeName": "personalScopeInstallationForUsers",
+    "TranslatedAttribute": "Personal Scope Installation (For Users)",
+    "Language": "English"
+  },
+  "openMicrosoftTeams": {
+    "AttributeName": "openMicrosoftTeams",
+    "TranslatedAttribute": "Open Microsoft",
+    "Language": "English"
+  },
+  "goToAppsInTheSidebar": {
+    "AttributeName": "goToAppsInTheSidebar",
+    "TranslatedAttribute": "Go to Apps in the sidebar.",
+    "Language": "English"
+  },
+  "searchFor": {
+    "AttributeName": "searchFor",
+    "TranslatedAttribute": "Search for",
+    "Language": "English"
+  },
+  "selectThe": {
+    "AttributeName": "selectThe",
+    "TranslatedAttribute": "Select the",
+    "Language": "English"
+  },
+  "installationGuideSelectTheAppSuffix": {
+    "AttributeName": "installationGuideSelectTheAppSuffix",
+    "TranslatedAttribute": " app.",
+    "Language": "English"
+  },
+  "searchForSafetyCheck": {
+    "AttributeName": "searchForSafetyCheck",
+    "TranslatedAttribute": "Search for Safety Check.",
+    "Language": "English"
+  },
+  "selectTheSafetyCheckApp": {
+    "AttributeName": "selectTheSafetyCheckApp",
+    "TranslatedAttribute": "Select the Safety Check app.",
+    "Language": "English"
+  },
+  "clickAddAndThenOpen": {
+    "AttributeName": "clickAddAndThenOpen",
+    "TranslatedAttribute": "Click Add and then Open.",
+    "Language": "English"
+  },
+  "adminCenterDeploymentForAdmins": {
+    "AttributeName": "adminCenterDeploymentForAdmins",
+    "TranslatedAttribute": "Admin Center Deployment (For Admins)",
+    "Language": "English"
+  },
+  "openMicrosoft365AdminCenter": {
+    "AttributeName": "openMicrosoft365AdminCenter",
+    "TranslatedAttribute": "Microsoft 365 Admin Center",
+    "Language": "English"
+  },
+  "navigateToTeamsApps": {
+    "AttributeName": "navigateToTeamsApps",
+    "TranslatedAttribute": "Navigate to Teams apps",
+    "Language": "English"
+  },
+  "clickOnManageApps": {
+    "AttributeName": "clickOnManageApps",
+    "TranslatedAttribute": "Click on Manage Apps",
+    "Language": "English"
+  },
+  "clickOnInstallForEveryoneAndThenClickOnInstall": {
+    "AttributeName": "clickOnInstallForEveryoneAndThenClickOnInstall",
+    "TranslatedAttribute": "Click on Install for everyone and then click on Install.",
+    "Language": "English"
+  },
+  "clickOnDone": {
+    "AttributeName": "clickOnDone",
+    "TranslatedAttribute": "Click Done to complete the installation.",
+    "Language": "English"
+  },
+  "close": {
+    "AttributeName": "close",
+    "TranslatedAttribute": "Close",
+    "Language": "English"
+  },
+  "backToIncidents": {
+    "AttributeName": "backToIncidents",
+    "TranslatedAttribute": "Back to Incidents",
+    "Language": "English"
+  },
+  "viewSOSRequests": {
+    "AttributeName": "viewSOSRequests",
+    "TranslatedAttribute": "View SOS Requests",
+    "Language": "English"
+  },
+  "openInBrowser": {
+    "AttributeName": "openInBrowser",
+    "TranslatedAttribute": "Open in Browser",
+    "Language": "English"
+  },
+  "clearCacheAndReload": {
+    "AttributeName": "clearCacheAndReload",
+    "TranslatedAttribute": "Refresh",
+    "Language": "English"
+  },
+  "help": {
+    "AttributeName": "help",
+    "TranslatedAttribute": "Help",
+    "Language": "English"
+  },
+  "subscription": {
+    "AttributeName": "subscription",
+    "TranslatedAttribute": "Subscription",
+    "Language": "English"
+  },
+  "licenses": {
+    "AttributeName": "licenses",
+    "TranslatedAttribute": "Licenses assigned",
+    "Language": "English"
+  },
+  "additionalLicensesRequired": {
+    "AttributeName": "additionalLicensesRequired",
+    "TranslatedAttribute": "License limit reached.",
+    "Language": "English"
+  },
+  "licenseAlertUserSingular": {
+    "AttributeName": "licenseAlertUserSingular",
+    "TranslatedAttribute": "1 user",
+    "Language": "English"
+  },
+  "licenseAlertUserPlural": {
+    "AttributeName": "licenseAlertUserPlural",
+    "TranslatedAttribute": "{count} users",
+    "Language": "English"
+  },
+  "licenseAlertCannotAssignPrefix": {
+    "AttributeName": "licenseAlertCannotAssignPrefix",
+    "TranslatedAttribute": "require a license because all",
+    "Language": "English"
+  },
+  "licenseAlertCannotAssignSuffix": {
+    "AttributeName": "licenseAlertCannotAssignSuffix",
+    "TranslatedAttribute": "licenses are currently in use.",
+    "Language": "English"
+  },
+  "buyMoreLicenses": {
+    "AttributeName": "buyMoreLicenses",
+    "TranslatedAttribute": "Buy more licenses",
+    "Language": "English"
+  },
+  "manageLicenses": {
+    "AttributeName": "manageLicenses",
+    "TranslatedAttribute": "Manage licenses",
+    "Language": "English"
+  },
+  "manageSubscription": {
+    "AttributeName": "manageSubscription",
+    "TranslatedAttribute": "Manage Subscription",
+    "Language": "English"
+  },
+  "smsUsage": {
+    "AttributeName": "smsUsage",
+    "TranslatedAttribute": "SMS segments used",
+    "Language": "English"
+  },
+  "segmentsUsed": {
+    "AttributeName": "segmentsUsed",
+    "TranslatedAttribute": "Segments Used",
+    "Language": "English"
+  },
+  "messagesSent": {
+    "AttributeName": "messagesSent",
+    "TranslatedAttribute": "Messages Sent",
+    "Language": "English"
+  },
+  "expiresOn": {
+    "AttributeName": "expiresOn",
+    "TranslatedAttribute": "Expires On",
+    "Language": "English"
+  },
+  "trialBannerMessage": {
+    "AttributeName": "trialBannerMessage",
+    "TranslatedAttribute": "There are {days} days remaining in your free trial.",
+    "Language": "English"
+  },
+  "trialBannerExpired": {
+    "AttributeName": "trialBannerExpired",
+    "TranslatedAttribute": "Your free trial has expired.",
+    "Language": "English"
+  },
+  "trialBannerSubscribe": {
+    "AttributeName": "trialBannerSubscribe",
+    "TranslatedAttribute": "Subscribe now",
+    "Language": "English"
+  },
+  "renewalBannerMessage": {
+    "AttributeName": "renewalBannerMessage",
+    "TranslatedAttribute": "Your subscription expires in {days} days.",
+    "Language": "English"
+  },
+  "renewalBannerExpired": {
+    "AttributeName": "renewalBannerExpired",
+    "TranslatedAttribute": "Your subscription has expired",
+    "Language": "English"
+  },
+  "renewalBannerRenew": {
+    "AttributeName": "renewalBannerRenew",
+    "TranslatedAttribute": "Renew now",
+    "Language": "English"
+  },
+  "noSmsPack": {
+    "AttributeName": "noSmsPack",
+    "TranslatedAttribute": "No SMS Pack",
+    "Language": "English"
+  },
+  "smsBillingHelper": {
+    "AttributeName": "smsBillingHelper",
+    "TranslatedAttribute": "SMS is billed per segment. One message may use multiple segments based on length.",
+    "Language": "English"
+  },
+  "smsNotEnabledForAccount": {
+    "AttributeName": "smsNotEnabledForAccount",
+    "TranslatedAttribute": "This feature is not enabled for your team.",
+    "Language": "English"
+  },
+  "done": {
+    "AttributeName": "done",
+    "TranslatedAttribute": "Done",
+    "Language": "English"
+  },
+  "general": {
+    "AttributeName": "general",
+    "TranslatedAttribute": "General",
+    "Language": "English"
+  },
+  "security": {
+    "AttributeName": "security",
+    "TranslatedAttribute": "Security",
+    "Language": "English"
+  },
+  "integrations": {
+    "AttributeName": "integrations",
+    "TranslatedAttribute": "Integrations",
+    "Language": "English"
+  },
+  "sosINeedAssistance": {
+    "AttributeName": "sosINeedAssistance",
+    "TranslatedAttribute": "SOS - I need assistance",
+    "Language": "English"
+  },
+  "sendSOSAlerts": {
+    "AttributeName": "sendSOSAlerts",
+    "TranslatedAttribute": "Send SOS alerts",
+    "Language": "English"
+  },
+  "insertEmoji": {
+    "AttributeName": "insertEmoji",
+    "TranslatedAttribute": "Insert emoji",
+    "Language": "English"
+  },
+  "attachFilesToIncidentMessage": {
+    "AttributeName": "attachFilesToIncidentMessage",
+    "TranslatedAttribute": "Attach files to this incident message",
+    "Language": "English"
+  },
+  "createIncident": {
+    "AttributeName": "createIncident",
+    "TranslatedAttribute": "Create Incident",
+    "Language": "English"
+  },
+  "reportANewIncident": {
+    "AttributeName": "reportANewIncident",
+    "TranslatedAttribute": "Report a new incident",
+    "Language": "English"
+  },
+  "newIncident": {
+    "AttributeName": "newIncident",
+    "TranslatedAttribute": "New Incident",
+    "Language": "English"
+  },
+  "loading": {
+    "AttributeName": "loading",
+    "TranslatedAttribute": "Loading...",
+    "Language": "English"
+  },
+  "loadingIncidents": {
+    "AttributeName": "loadingIncidents",
+    "TranslatedAttribute": "Loading incidents...",
+    "Language": "English"
+  },
+  "loadingSOSRequests": {
+    "AttributeName": "loadingSOSRequests",
+    "TranslatedAttribute": "Loading SOS requests...",
+    "Language": "English"
+  },
+  "incidents": {
+    "AttributeName": "incidents",
+    "TranslatedAttribute": "Incidents",
+    "Language": "English"
+  },
+  "drafts": {
+    "AttributeName": "drafts",
+    "TranslatedAttribute": "Drafts",
+    "Language": "English"
+  },
+  "sosRequests": {
+    "AttributeName": "sosRequests",
+    "TranslatedAttribute": "SOS Requests",
+    "Language": "English"
+  },
+  "allowUsersToSendSosRequest": {
+    "AttributeName": "allowUsersToSendSosRequest",
+    "TranslatedAttribute": "Allow users to send SOS request",
+    "Language": "English"
+  },
+  "allowUsersToSendSosRequestTooltip": {
+    "AttributeName": "allowUsersToSendSosRequestTooltip",
+    "TranslatedAttribute": "When turned off, users will not see the SOS button or SOS Requests tab",
+    "Language": "English"
+  },
+  "sosRequestsNotEnabled": {
+    "AttributeName": "sosRequestsNotEnabled",
+    "TranslatedAttribute": "SOS feature is currently disabled for your organization.",
+    "Language": "English"
+  },
+  "reports": {
+    "AttributeName": "reports",
+    "TranslatedAttribute": "Reports",
+    "Language": "English"
+  },
+  "alerts": {
+    "AttributeName": "alerts",
+    "TranslatedAttribute": "Alerts",
+    "Language": "English"
+  },
+  "travelAlerts": {
+    "AttributeName": "travelAlerts",
+    "TranslatedAttribute": "Travel Alerts",
+    "Language": "English"
+  },
+  "weatherAlerts": {
+    "AttributeName": "weatherAlerts",
+    "TranslatedAttribute": "Weather Alerts",
+    "Language": "English"
+  },
+  "noWeatherAlertsAvailable": {
+    "AttributeName": "noWeatherAlertsAvailable",
+    "TranslatedAttribute": "No weather alerts available.",
+    "Language": "English"
+  },
+  "noActiveWeatherAlertsForSelectedLocations": {
+    "AttributeName": "noActiveWeatherAlertsForSelectedLocations",
+    "TranslatedAttribute": "No active weather alerts for your selected locations.",
+    "Language": "English"
+  },
+  "noActiveWeatherAlertsForSelectedLocation": {
+    "AttributeName": "noActiveWeatherAlertsForSelectedLocation",
+    "TranslatedAttribute": "No active weather alerts for your selected location.",
+    "Language": "English"
+  },
+  "noAlertsMatchFilter": {
+    "AttributeName": "noAlertsMatchFilter",
+    "TranslatedAttribute": "No alerts match your filter.",
+    "Language": "English"
+  },
+  "filterByCountry": {
+    "AttributeName": "filterByCountry",
+    "TranslatedAttribute": "Filter by Country",
+    "Language": "English"
+  },
+  "apply": {
+    "AttributeName": "apply",
+    "TranslatedAttribute": "Apply",
+    "Language": "English"
+  },
+  "clear": {
+    "AttributeName": "clear",
+    "TranslatedAttribute": "Clear",
+    "Language": "English"
+  },
+  "clearSearch": {
+    "AttributeName": "clearSearch",
+    "TranslatedAttribute": "Clear search",
+    "Language": "English"
+  },
+  "areaLabel": {
+    "AttributeName": "areaLabel",
+    "TranslatedAttribute": "Area:",
+    "Language": "English"
+  },
+  "sourceLabel": {
+    "AttributeName": "sourceLabel",
+    "TranslatedAttribute": "Source:",
+    "Language": "English"
+  },
+  "activeLabel": {
+    "AttributeName": "activeLabel",
+    "TranslatedAttribute": "Active:",
+    "Language": "English"
+  },
+  "noLocationsSelected": {
+    "AttributeName": "noLocationsSelected",
+    "TranslatedAttribute": "No locations selected.",
+    "Language": "English"
+  },
+  "searchForACity": {
+    "AttributeName": "searchForACity",
+    "TranslatedAttribute": "Search for a location",
+    "Language": "English"
+  },
+  "searchForACountryOrCity": {
+    "AttributeName": "searchForACountryOrCity",
+    "TranslatedAttribute": "Search for a country or city",
+    "Language": "English"
+  },
+  "typeAtLeast3CharsToSearchLocations": {
+    "AttributeName": "typeAtLeast3CharsToSearchLocations",
+    "TranslatedAttribute": "Type at least 3 characters to search for countries or cities",
+    "Language": "English"
+  },
+  "noMatchingLocations": {
+    "AttributeName": "noMatchingLocations",
+    "TranslatedAttribute": "No matching countries or cities found",
+    "Language": "English"
+  },
+  "searchAndAddLocationsForTravelAlerts": {
+    "AttributeName": "searchAndAddLocationsForTravelAlerts",
+    "TranslatedAttribute": "Search and add countries or cities to receive travel alerts.",
+    "Language": "English"
+  },
+  "noAdvisoriesForSelectedLocations": {
+    "AttributeName": "noAdvisoriesForSelectedLocations",
+    "TranslatedAttribute": "No active travel alerts for your selected locations.",
+    "Language": "English"
+  },
+  "added": {
+    "AttributeName": "added",
+    "TranslatedAttribute": "Added",
+    "Language": "English"
+  },
+  "noLocationsAddedYet": {
+    "AttributeName": "noLocationsAddedYet",
+    "TranslatedAttribute": "No locations added yet",
+    "Language": "English"
+  },
+  "searchAndAddLocationsForAlerts": {
+    "AttributeName": "searchAndAddLocationsForAlerts",
+    "TranslatedAttribute": "Search and add locations to receive weather alerts.",
+    "Language": "English"
+  },
+  "noMatchingCities": {
+    "AttributeName": "noMatchingCities",
+    "TranslatedAttribute": "No matching cities found",
+    "Language": "English"
+  },
+  "locationAlreadySelected": {
+    "AttributeName": "locationAlreadySelected",
+    "TranslatedAttribute": "Location is already selected.",
+    "Language": "English"
+  },
+  "checkingAlerts": {
+    "AttributeName": "checkingAlerts",
+    "TranslatedAttribute": "Checking alerts...",
+    "Language": "English"
+  },
+  "noWeatherAlertsForLocation": {
+    "AttributeName": "noWeatherAlertsForLocation",
+    "TranslatedAttribute": "No weather alerts found for this location.",
+    "Language": "English"
+  },
+  "savedLocations": {
+    "AttributeName": "savedLocations",
+    "TranslatedAttribute": "Saved locations",
+    "Language": "English"
+  },
+  "expandAll": {
+    "AttributeName": "expandAll",
+    "TranslatedAttribute": "Expand all",
+    "Language": "English"
+  },
+  "collapseAll": {
+    "AttributeName": "collapseAll",
+    "TranslatedAttribute": "Collapse all",
+    "Language": "English"
+  },
+  "createSafetyCheck": {
+    "AttributeName": "createSafetyCheck",
+    "TranslatedAttribute": "Create Safety Check",
+    "Language": "English"
+  },
+  "severity": {
+    "AttributeName": "severity",
+    "TranslatedAttribute": "Severity",
+    "Language": "English"
+  },
+  "lastUpdated": {
+    "AttributeName": "lastUpdated",
+    "TranslatedAttribute": "Last Update",
+    "Language": "English"
+  },
+  "lastRefreshed": {
+    "AttributeName": "lastRefreshed",
+    "TranslatedAttribute": "Last Update",
+    "Language": "English"
+  },
+  "recommendedActions": {
+    "AttributeName": "recommendedActions",
+    "TranslatedAttribute": "Recommended Actions",
+    "Language": "English"
+  },
+  "more": {
+    "AttributeName": "more",
+    "TranslatedAttribute": "more",
+    "Language": "English"
+  },
+  "selectOneOrMoreLocationsToMonitor": {
+    "AttributeName": "selectOneOrMoreLocationsToMonitor",
+    "TranslatedAttribute": "Select one or more locations to monitor.",
+    "Language": "English"
+  },
+  "clickManageLocationsToChoose": {
+    "AttributeName": "clickManageLocationsToChoose",
+    "TranslatedAttribute": "Click Manage Locations to choose the countries you want to monitor",
+    "Language": "English"
+  },
+  "monitored": {
+    "AttributeName": "monitored",
+    "TranslatedAttribute": "Monitored:",
+    "Language": "English"
+  },
+  "manageLocations": {
+    "AttributeName": "manageLocations",
+    "TranslatedAttribute": "Manage Locations",
+    "Language": "English"
+  },
+  "selectedToMonitor": {
+    "AttributeName": "selectedToMonitor",
+    "TranslatedAttribute": "Selected to monitor",
+    "Language": "English"
+  },
+  "selectLocationsToSeeAdvisories": {
+    "AttributeName": "selectLocationsToSeeAdvisories",
+    "TranslatedAttribute": "Select locations to see travel advisories",
+    "Language": "English"
+  },
+  "viewDetails": {
+    "AttributeName": "viewDetails",
+    "TranslatedAttribute": "View Details",
+    "Language": "English"
+  },
+  "alertDetails": {
+    "AttributeName": "alertDetails",
+    "TranslatedAttribute": "Alert Details",
+    "Language": "English"
+  },
+  "monitoredCountries": {
+    "AttributeName": "monitoredCountries",
+    "TranslatedAttribute": "Monitored countries",
+    "Language": "English"
+  },
+  "travelAdvisoryTitle": {
+    "AttributeName": "travelAdvisoryTitle",
+    "TranslatedAttribute": "Travel Advisory:",
+    "Language": "English"
+  },
+  "countryLabel": {
+    "AttributeName": "countryLabel",
+    "TranslatedAttribute": "Country:",
+    "Language": "English"
+  },
+  "dateLabel": {
+    "AttributeName": "dateLabel",
+    "TranslatedAttribute": "Date:",
+    "Language": "English"
+  },
+  "selectCountriesToMonitor": {
+    "AttributeName": "selectCountriesToMonitor",
+    "TranslatedAttribute": "Select countries to monitor",
+    "Language": "English"
+  },
+  "selectCountriesAndCitiesToMonitor": {
+    "AttributeName": "selectCountriesAndCitiesToMonitor",
+    "TranslatedAttribute": "Select locations to monitor",
+    "Language": "English"
+  },
+  "selectLocationsToMonitor": {
+    "AttributeName": "selectLocationsToMonitor",
+    "TranslatedAttribute": "Weather Alert locations",
+    "Language": "English"
+  },
+  "weatherAlertLocations": {
+    "AttributeName": "weatherAlertLocations",
+    "TranslatedAttribute": "Weather Alert locations",
+    "Language": "English"
+  },
+  "selectedLocations": {
+    "AttributeName": "selectedLocations",
+    "TranslatedAttribute": "Selected locations",
+    "Language": "English"
+  },
+  "searchCountryOrCity": {
+    "AttributeName": "searchCountryOrCity",
+    "TranslatedAttribute": "Search country or city",
+    "Language": "English"
+  },
+  "filters": {
+    "AttributeName": "filters",
+    "TranslatedAttribute": "Filters",
+    "Language": "English"
+  },
+  "sortByCountryAsc": {
+    "AttributeName": "sortByCountryAsc",
+    "TranslatedAttribute": "Sort by Country (A-Z)",
+    "Language": "English"
+  },
+  "sortByCountryDesc": {
+    "AttributeName": "sortByCountryDesc",
+    "TranslatedAttribute": "Sort by Country (Z-A)",
+    "Language": "English"
+  },
+  "sortByCityAsc": {
+    "AttributeName": "sortByCityAsc",
+    "TranslatedAttribute": "Sort by City (A-Z)",
+    "Language": "English"
+  },
+  "sortByCityDesc": {
+    "AttributeName": "sortByCityDesc",
+    "TranslatedAttribute": "Sort by City (Z-A)",
+    "Language": "English"
+  },
+  "showingLocations": {
+    "AttributeName": "showingLocations",
+    "TranslatedAttribute": "{from} - {to} of {total} locations",
+    "Language": "English"
+  },
+  "locationsPerPage": {
+    "AttributeName": "locationsPerPage",
+    "TranslatedAttribute": "locations per page",
+    "Language": "English"
+  },
+  "ofTotalPages": {
+    "AttributeName": "ofTotalPages",
+    "TranslatedAttribute": "of {total}",
+    "Language": "English"
+  },
+  "firstPage": {
+    "AttributeName": "firstPage",
+    "TranslatedAttribute": "First page",
+    "Language": "English"
+  },
+  "lastPage": {
+    "AttributeName": "lastPage",
+    "TranslatedAttribute": "Last page",
+    "Language": "English"
+  },
+  "perPage": {
+    "AttributeName": "perPage",
+    "TranslatedAttribute": "per page",
+    "Language": "English"
+  },
+  "office365LocationsBanner": {
+    "AttributeName": "office365LocationsBanner",
+    "TranslatedAttribute": "Office 365 integration is turned on. You will only see the countries and cities available for your team",
+    "Language": "English"
+  },
+  "settingsLocationsBanner": {
+    "AttributeName": "settingsLocationsBanner",
+    "TranslatedAttribute": "You will only see the countries and cities added under Settings > Locations",
+    "Language": "English"
+  },
+  "noWeatherSupportedLocations": {
+    "AttributeName": "noWeatherSupportedLocations",
+    "TranslatedAttribute": "No weather-supported countries or cities found.",
+    "Language": "English"
+  },
+  "typeAtLeast3CharsToSearchCities": {
+    "AttributeName": "typeAtLeast3CharsToSearchCities",
+    "TranslatedAttribute": "Type at least 3 characters to search for a location.",
+    "Language": "English"
+  },
+  "itemAlreadySelected": {
+    "AttributeName": "itemAlreadySelected",
+    "TranslatedAttribute": "Selected city already exists.",
+    "Language": "English"
+  },
+  "someSelectedCitiesAlreadyExist": {
+    "AttributeName": "someSelectedCitiesAlreadyExist",
+    "TranslatedAttribute": "Some of the selected cities already exist and were not added.",
+    "Language": "English"
+  },
+  "weatherAlertsNotCurrentlySupported": {
+    "AttributeName": "weatherAlertsNotCurrentlySupported",
+    "TranslatedAttribute": "Weather alerts are currently not supported",
+    "Language": "English"
+  },
+  "weatherAlertsNotAvailable": {
+    "AttributeName": "weatherAlertsNotAvailable",
+    "TranslatedAttribute": "Weather alerts currently not available",
+    "Language": "English"
+  },
+  "searchCountriesPlaceholder": {
+    "AttributeName": "searchCountriesPlaceholder",
+    "TranslatedAttribute": "Search countries...",
+    "Language": "English"
+  },
+  "noAdvisoriesForSelectedCountries": {
+    "AttributeName": "noAdvisoriesForSelectedCountries",
+    "TranslatedAttribute": "No travel advisories found for the selected countries.",
+    "Language": "English"
+  },
+  "viewFullAdvisory": {
+    "AttributeName": "viewFullAdvisory",
+    "TranslatedAttribute": "View Source",
+    "Language": "English"
+  },
+  "status": {
+    "AttributeName": "status",
+    "TranslatedAttribute": "Status",
+    "Language": "English"
+  },
+  "team": {
+    "AttributeName": "team",
+    "TranslatedAttribute": "Team",
+    "Language": "English"
+  },
+  "createdBy": {
+    "AttributeName": "createdBy",
+    "TranslatedAttribute": "Created by",
+    "Language": "English"
+  },
+  "startedOn": {
+    "AttributeName": "startedOn",
+    "TranslatedAttribute": "Started on",
+    "Language": "English"
+  },
+  "createdOn": {
+    "AttributeName": "createdOn",
+    "TranslatedAttribute": "Created on",
+    "Language": "English"
+  },
+  "updatedOn": {
+    "AttributeName": "updatedOn",
+    "TranslatedAttribute": "Updated on",
+    "Language": "English"
+  },
+  "duration": {
+    "AttributeName": "duration",
+    "TranslatedAttribute": "Duration",
+    "Language": "English"
+  },
+  "responseRate": {
+    "AttributeName": "responseRate",
+    "TranslatedAttribute": "Response rate",
+    "Language": "English"
+  },
+  "deliveryRate": {
+    "AttributeName": "deliveryRate",
+    "TranslatedAttribute": "Delivery rate",
+    "Language": "English"
+  },
+  "draft": {
+    "AttributeName": "draft",
+    "TranslatedAttribute": "Draft",
+    "Language": "English"
+  },
+  "template": {
+    "AttributeName": "template",
+    "TranslatedAttribute": "Template",
+    "Language": "English"
+  },
+  "inProgress": {
+    "AttributeName": "inProgress",
+    "TranslatedAttribute": "In Progress",
+    "Language": "English"
+  },
+  "ongoing": {
+    "AttributeName": "ongoing",
+    "TranslatedAttribute": "Ongoing",
+    "Language": "English"
+  },
+  "incidentCurrentlyInProgress": {
+    "AttributeName": "incidentCurrentlyInProgress",
+    "TranslatedAttribute": "Incident currently in progress",
+    "Language": "English"
+  },
+  "incidentClosed": {
+    "AttributeName": "incidentClosed",
+    "TranslatedAttribute": "Incident closed",
+    "Language": "English"
+  },
+  "closed": {
+    "AttributeName": "closed",
+    "TranslatedAttribute": "Closed",
+    "Language": "English"
+  },
+  "notResponded": {
+    "AttributeName": "notResponded",
+    "TranslatedAttribute": "Not responded",
+    "Language": "English"
+  },
+  "iAmSafe": {
+    "AttributeName": "iAmSafe",
+    "TranslatedAttribute": "I am safe",
+    "Language": "English"
+  },
+  "iNeedAssistance": {
+    "AttributeName": "iNeedAssistance",
+    "TranslatedAttribute": "I need assistance",
+    "Language": "English"
+  },
+  "acknowledged": {
+    "AttributeName": "acknowledged",
+    "TranslatedAttribute": "Acknowledged",
+    "Language": "English"
+  },
+  "VerifyTeamsAppInstallation(byADGroup)": {
+    "AttributeName": "VerifyTeamsAppInstallation(byADGroup)",
+    "TranslatedAttribute": "Verify Teams app installation using AD group",
+    "Language": "English"
+  },
+  "VerifyTeamsAppInstallationTooltip": {
+    "AttributeName": "VerifyTeamsAppInstallationTooltip",
+    "TranslatedAttribute": "Check if the Teams app is installed for selected users",
+    "Language": "English"
+  },
+  "frequentlyAskedQuestions": {
+    "AttributeName": "frequentlyAskedQuestions",
+    "TranslatedAttribute": "Frequently asked questions",
+    "Language": "English"
+  },
+  "contactUs": {
+    "AttributeName": "contactUs",
+    "TranslatedAttribute": "Contact us",
+    "Language": "English"
+  },
+  "liveChat": {
+    "AttributeName": "liveChat",
+    "TranslatedAttribute": "Live chat",
+    "Language": "English"
+  },
+  "enterYourEmailAddress": {
+    "AttributeName": "enterYourEmailAddress",
+    "TranslatedAttribute": "Enter your email address",
+    "Language": "English"
+  },
+  "pleaseEnterAValidEmailAddress": {
+    "AttributeName": "pleaseEnterAValidEmailAddress",
+    "TranslatedAttribute": "Please enter a valid email address.",
+    "Language": "English"
+  },
+  "message": {
+    "AttributeName": "message",
+    "TranslatedAttribute": "Message",
+    "Language": "English"
+  },
+  "pleaseEnterMessage": {
+    "AttributeName": "pleaseEnterMessage",
+    "TranslatedAttribute": "Please enter message.",
+    "Language": "English"
+  },
+  "yourFeedbackHasBeenSubmittedSuccessfully": {
+    "AttributeName": "yourFeedbackHasBeenSubmittedSuccessfully",
+    "TranslatedAttribute": "Your feedback has been submitted successfully.",
+    "Language": "English"
+  },
+  "safetyCheck": {
+    "AttributeName": "safetyCheck",
+    "TranslatedAttribute": "Safety Check",
+    "Language": "English"
+  },
+  "safetyCheckLabel": {
+    "AttributeName": "safetyCheckLabel",
+    "TranslatedAttribute": "Safety Check",
+    "Language": "English"
+  },
+  "safetyCheckUpdatesBannerIntro": {
+    "AttributeName": "safetyCheckUpdatesBannerIntro",
+    "TranslatedAttribute": "We've made some improvements to Safety Check.",
+    "Language": "English"
+  },
+  "safetyCheckUpdatesBannerClickHere": {
+    "AttributeName": "safetyCheckUpdatesBannerClickHere",
+    "TranslatedAttribute": "See what's new",
+    "Language": "English"
+  },
+  "safetyCheckUpdatesDismiss": {
+    "AttributeName": "safetyCheckUpdatesDismiss",
+    "TranslatedAttribute": "Dismiss banner",
+    "Language": "English"
+  },
+  "safetyCheckUpdatesDontShowAgain": {
+    "AttributeName": "safetyCheckUpdatesDontShowAgain",
+    "TranslatedAttribute": "Do not show again",
+    "Language": "English"
+  },
+  "safetyCheckUpdatesModalTitle": {
+    "AttributeName": "safetyCheckUpdatesModalTitle",
+    "TranslatedAttribute": "What's new in Safety Check",
+    "Language": "English"
+  },
+  "safetyCheckUpdateVoiceCallSupport": {
+    "AttributeName": "safetyCheckUpdateVoiceCallSupport",
+    "TranslatedAttribute": "Voice call alerts: Send Safety Check incidents and alerts through automated voice calls in addition to Teams, SMS, WhatsApp, and email.",
+    "Language": "English"
+  },
+  "safetyCheckUpdateAiMessageGeneration": {
+    "AttributeName": "safetyCheckUpdateAiMessageGeneration",
+    "TranslatedAttribute": "AI-assisted message drafting: Generate clear incident titles and safety check messages faster using AI when creating an incident.",
+    "Language": "English"
+  },
+  "safetyCheckUpdateIncidentReports": {
+    "AttributeName": "safetyCheckUpdateIncidentReports",
+    "TranslatedAttribute": "Incident reports: View and export Summary and Detail reports in Excel and PDF formats directly from the Reports tab.",
+    "Language": "English"
+  },
+  "safetyCheckUpdateMultiChannelAlerts": {
+    "AttributeName": "safetyCheckUpdateMultiChannelAlerts",
+    "TranslatedAttribute": "Multi-channel alert delivery: Configure and manage Teams, Email, SMS, WhatsApp, Voice Call, and external device integrations from Settings.",
+    "Language": "English"
+  },
+  "safetyCheckUpdateTravelAndWeather": {
+    "AttributeName": "safetyCheckUpdateTravelAndWeather",
+    "TranslatedAttribute": "Travel and weather alerts: Monitor real-time travel advisories and severe weather alerts for your selected locations and launch Safety Checks directly from an alert.",
+    "Language": "English"
+  },
+  "safetyCheckUpdateRecipientsByLocationOrDepartment": {
+    "AttributeName": "safetyCheckUpdateRecipientsByLocationOrDepartment",
+    "TranslatedAttribute": "Filter recipients by location or department: Target incidents and alerts to specific countries, cities, or departments synced from Microsoft 365 or configured manually.",
+    "Language": "English"
+  },
+  "safetyCheckUpdateSosContactsByLocation": {
+    "AttributeName": "safetyCheckUpdateSosContactsByLocation",
+    "TranslatedAttribute": "Location-based SOS contacts: Assign different emergency contacts and responders by country or city so SOS requests reach the right local team.",
+    "Language": "English"
+  },
+  "needMoreHelp": {
+    "AttributeName": "needMoreHelp",
+    "TranslatedAttribute": "Need more help?",
+    "Language": "English"
+  },
+  "whatsNew": {
+    "AttributeName": "whatsNew",
+    "TranslatedAttribute": "What's new",
+    "Language": "English"
+  },
+  "email": {
+    "AttributeName": "email",
+    "TranslatedAttribute": "Email",
+    "Language": "English"
+  },
+  "chat": {
+    "AttributeName": "chat",
+    "TranslatedAttribute": "Chat",
+    "Language": "English"
+  },
+  "scheduleCall": {
+    "AttributeName": "scheduleCall",
+    "TranslatedAttribute": "Schedule call",
+    "Language": "English"
+  },
+  "displayResponsesAs": {
+    "AttributeName": "displayResponsesAs",
+    "TranslatedAttribute": "Display responses as:",
+    "Language": "English"
+  },
+  "buttons": {
+    "AttributeName": "buttons",
+    "TranslatedAttribute": "Buttons",
+    "Language": "English"
+  },
+  "dropdown": {
+    "AttributeName": "dropdown",
+    "TranslatedAttribute": "Dropdown",
+    "Language": "English"
+  },
+  "add": {
+    "AttributeName": "add",
+    "TranslatedAttribute": "Add",
+    "Language": "English"
+  },
+  "responseText": {
+    "AttributeName": "responseText",
+    "TranslatedAttribute": "Response text",
+    "Language": "English"
+  },
+  "color": {
+    "AttributeName": "color",
+    "TranslatedAttribute": "Color",
+    "Language": "English"
+  },
+  "delete": {
+    "AttributeName": "delete",
+    "TranslatedAttribute": "Delete",
+    "Language": "English"
+  },
+  "enterResponseText": {
+    "AttributeName": "enterResponseText",
+    "TranslatedAttribute": "Enter response text",
+    "Language": "English"
+  },
+  "responseTextIsRequired": {
+    "AttributeName": "responseTextIsRequired",
+    "TranslatedAttribute": "* Response text is required.",
+    "Language": "English"
+  },
+  "saveAndClose": {
+    "AttributeName": "saveAndClose",
+    "TranslatedAttribute": "Save and Close",
+    "Language": "English"
+  },
+  "hello": {
+    "AttributeName": "hello",
+    "TranslatedAttribute": "Hello!",
+    "Language": "English"
+  },
+  "doYouWantToSendThisMessageToAllSelectedUsers": {
+    "AttributeName": "doYouWantToSendThisMessageToAllSelectedUsers",
+    "TranslatedAttribute": "Do you want to send this {messageType} message to all the {count} selected users?",
+    "Language": "English"
+  },
+  "send": {
+    "AttributeName": "send",
+    "TranslatedAttribute": "Send",
+    "Language": "English"
+  },
+  "sending": {
+    "AttributeName": "sending",
+    "TranslatedAttribute": "Sending",
+    "Language": "English"
+  },
+  "initiatedBy": {
+    "AttributeName": "initiatedBy",
+    "TranslatedAttribute": "Initiated By",
+    "Language": "English"
+  },
+  "initiatedBySentence": {
+    "AttributeName": "initiatedBySentence",
+    "TranslatedAttribute": "Initiated by",
+    "Language": "English"
+  },
+  "initiatedOn": {
+    "AttributeName": "initiatedOn",
+    "TranslatedAttribute": "Initiated On",
+    "Language": "English"
+  },
+  "country": {
+    "AttributeName": "country",
+    "TranslatedAttribute": "Country",
+    "Language": "English"
+  },
+  "city": {
+    "AttributeName": "city",
+    "TranslatedAttribute": "City",
+    "Language": "English"
+  },
+  "department": {
+    "AttributeName": "department",
+    "TranslatedAttribute": "Department",
+    "Language": "English"
+  },
+  "noCountryAvailable": {
+    "AttributeName": "noCountryAvailable",
+    "TranslatedAttribute": "No country available",
+    "Language": "English"
+  },
+  "noCityAvailable": {
+    "AttributeName": "noCityAvailable",
+    "TranslatedAttribute": "No city available",
+    "Language": "English"
+  },
+  "noDepartmentAvailable": {
+    "AttributeName": "noDepartmentAvailable",
+    "TranslatedAttribute": "No department available",
+    "Language": "English"
+  },
+  "sentVia": {
+    "AttributeName": "sentVia",
+    "TranslatedAttribute": "Sent via",
+    "Language": "English"
+  },
+  "history": {
+    "AttributeName": "history",
+    "TranslatedAttribute": "History",
+    "Language": "English"
+  },
+  "sentTo": {
+    "AttributeName": "sentTo",
+    "TranslatedAttribute": "Sent To",
+    "Language": "English"
+  },
+  "messageSentOn": {
+    "AttributeName": "messageSentOn",
+    "TranslatedAttribute": "Message Sent On",
+    "Language": "English"
+  },
+  "closedQuestion": {
+    "AttributeName": "closedQuestion",
+    "TranslatedAttribute": "Closed?",
+    "Language": "English"
+  },
+  "closedBy": {
+    "AttributeName": "closedBy",
+    "TranslatedAttribute": "Closed By",
+    "Language": "English"
+  },
+  "closedOn": {
+    "AttributeName": "closedOn",
+    "TranslatedAttribute": "Closed On",
+    "Language": "English"
+  },
+  "weArePreparingYourFile": {
+    "AttributeName": "weArePreparingYourFile",
+    "TranslatedAttribute": "We are preparing your file. You can continue doing other things in the meantime.",
+    "Language": "English"
+  },
+  "app": {
+    "AttributeName": "app",
+    "TranslatedAttribute": "app",
+    "Language": "English"
+  },
+  "open": {
+    "AttributeName": "open",
+    "TranslatedAttribute": "Open",
+    "Language": "English"
+  },
+  "safetyAlert": {
+    "AttributeName": "safetyAlert",
+    "TranslatedAttribute": "Safety Alert",
+    "Language": "English"
+  },
+  "importantBulletin": {
+    "AttributeName": "importantBulletin",
+    "TranslatedAttribute": "Important Bulletin",
+    "Language": "English"
+  },
+  "travelAdvisory": {
+    "AttributeName": "travelAdvisory",
+    "TranslatedAttribute": "Travel Advisory",
+    "Language": "English"
+  },
+  "copyOf": {
+    "AttributeName": "copyOf",
+    "TranslatedAttribute": "Copy of",
+    "Language": "English"
+  },
+  "stakeholderNotice": {
+    "AttributeName": "stakeholderNotice",
+    "TranslatedAttribute": "Stakeholder Notice",
+    "Language": "English"
+  },
+  "selectTeamColon": {
+    "AttributeName": "selectTeamColon",
+    "TranslatedAttribute": "Select Team:",
+    "Language": "English"
+  },
+  "selectTemplateColon": {
+    "AttributeName": "selectTemplateColon",
+    "TranslatedAttribute": "Select template:",
+    "Language": "English"
+  },
+  "choosePredefinedTemplate": {
+    "AttributeName": "choosePredefinedTemplate",
+    "TranslatedAttribute": "Choose a predefined template for the incident message",
+    "Language": "English"
+  },
+  "generateMessageWithAI": {
+    "AttributeName": "generateMessageWithAI",
+    "TranslatedAttribute": "Generate message with AI",
+    "Language": "English"
+  },
+  "enableGenerateMessageWithAI": {
+    "AttributeName": "enableGenerateMessageWithAI",
+    "TranslatedAttribute": "Use AI to generate Incident messages",
+    "Language": "English"
+  },
+  "enableGenerateMessageWithAIDescription": {
+    "AttributeName": "enableGenerateMessageWithAIDescription",
+    "TranslatedAttribute": "Helps you quickly generate Incident messages using AI.",
+    "Language": "English"
+  },
+  "describeSituationForAI": {
+    "AttributeName": "describeSituationForAI",
+    "TranslatedAttribute": "Describe the situation, and I'll generate content for this incident",
+    "Language": "English"
+  },
+  "generatePlaceholder": {
+    "AttributeName": "generatePlaceholder",
+    "TranslatedAttribute": "e.g., Severe thunderstorm warning in the London office area",
+    "Language": "English"
+  },
+  "generate": {
+    "AttributeName": "generate",
+    "TranslatedAttribute": "Generate",
+    "Language": "English"
+  },
+  "copy": {
+    "AttributeName": "copy",
+    "TranslatedAttribute": "Copy",
+    "Language": "English"
+  },
+  "insert": {
+    "AttributeName": "insert",
+    "TranslatedAttribute": "Insert",
+    "Language": "English"
+  },
+  "insertAll": {
+    "AttributeName": "insertAll",
+    "TranslatedAttribute": "Insert All",
+    "Language": "English"
+  },
+  "regenerate": {
+    "AttributeName": "regenerate",
+    "TranslatedAttribute": "Regenerate",
+    "Language": "English"
+  },
+  "aiDisclaimer": {
+    "AttributeName": "aiDisclaimer",
+    "TranslatedAttribute": "AI-generated content may not be fully accurate. Please review and edit before sending.",
+    "Language": "English"
+  },
+  "reportInappropriateAiContent": {
+    "AttributeName": "reportInappropriateAiContent",
+    "TranslatedAttribute": "Report inappropriate AI content:",
+    "Language": "English"
+  },
+  "failedToGenerateContent": {
+    "AttributeName": "failedToGenerateContent",
+    "TranslatedAttribute": "Failed to generate content. Please try again",
+    "Language": "English"
+  },
+  "peopleWillSeeYourMessage": {
+    "AttributeName": "peopleWillSeeYourMessage",
+    "TranslatedAttribute": "people will see your message",
+    "Language": "English"
+  },
+  "personWillSeeYourMessage": {
+    "AttributeName": "personWillSeeYourMessage",
+    "TranslatedAttribute": "person will see your message",
+    "Language": "English"
+  },
+  "markAsDrill": {
+    "AttributeName": "markAsDrill",
+    "TranslatedAttribute": "Mark as Drill",
+    "Language": "English"
+  },
+  "drill": {
+    "AttributeName": "drill",
+    "TranslatedAttribute": "DRILL",
+    "Language": "English"
+  },
+  "title": {
+    "AttributeName": "title",
+    "TranslatedAttribute": "Title",
+    "Language": "English"
+  },
+  "theIncidentWithTheSameNameAlreadyExists": {
+    "AttributeName": "theIncidentWithTheSameNameAlreadyExists",
+    "TranslatedAttribute": "The incident with the same name already exists! Please enter another incident name",
+    "Language": "English"
+  },
+  "titleIsRequired": {
+    "AttributeName": "titleIsRequired",
+    "TranslatedAttribute": "* Title is required",
+    "Language": "English"
+  },
+  "travelUpdate": {
+    "AttributeName": "travelUpdate",
+    "TranslatedAttribute": "Travel Update",
+    "Language": "English"
+  },
+  "guidance": {
+    "AttributeName": "guidance",
+    "TranslatedAttribute": "Guidance",
+    "Language": "English"
+  },
+  "situation": {
+    "AttributeName": "situation",
+    "TranslatedAttribute": "Situation",
+    "Language": "English"
+  },
+  "additionalInformation": {
+    "AttributeName": "additionalInformation",
+    "TranslatedAttribute": "Additional Information",
+    "Language": "English"
+  },
+  "contactInformation": {
+    "AttributeName": "contactInformation",
+    "TranslatedAttribute": "Contact Information",
+    "Language": "English"
+  },
+  "recipient": {
+    "AttributeName": "recipient",
+    "TranslatedAttribute": "Recipient",
+    "Language": "English"
+  },
+  "everyone": {
+    "AttributeName": "everyone",
+    "TranslatedAttribute": "Everyone",
+    "Language": "English"
+  },
+  "whereShouldTheIncidentResponsesBeSent": {
+    "AttributeName": "whereShouldTheIncidentResponsesBeSent",
+    "TranslatedAttribute": "Where should the incident responses be sent?",
+    "Language": "English"
+  },
+  "users": {
+    "AttributeName": "users",
+    "TranslatedAttribute": "Users",
+    "Language": "English"
+  },
+  "selectUsers": {
+    "AttributeName": "selectUsers",
+    "TranslatedAttribute": "Select Users",
+    "Language": "English"
+  },
+  "searchUsersByNameOrEmail": {
+    "AttributeName": "searchUsersByNameOrEmail",
+    "TranslatedAttribute": "Search",
+    "Language": "English"
+  },
+  "noUsersMatchSearch": {
+    "AttributeName": "noUsersMatchSearch",
+    "TranslatedAttribute": "No users match your search",
+    "Language": "English"
+  },
+  "selectTeams": {
+    "AttributeName": "selectTeams",
+    "TranslatedAttribute": "Select Teams",
+    "Language": "English"
+  },
+  "selectAll": {
+    "AttributeName": "selectAll",
+    "TranslatedAttribute": "Select All",
+    "Language": "English"
+  },
+  "makeRecurring": {
+    "AttributeName": "makeRecurring",
+    "TranslatedAttribute": "Make recurring",
+    "Language": "English"
+  },
+  "followUp": {
+    "AttributeName": "followUp",
+    "TranslatedAttribute": "Follow-up",
+    "Language": "English"
+  },
+  "attachments": {
+    "AttributeName": "attachments",
+    "TranslatedAttribute": "Attachments",
+    "Language": "English"
+  },
+  "manageResponses": {
+    "AttributeName": "manageResponses",
+    "TranslatedAttribute": "Manage responses",
+    "Language": "English"
+  },
+  "makeRecurringTooltip": {
+    "AttributeName": "makeRecurringTooltip",
+    "TranslatedAttribute": "Set recurring incident",
+    "Language": "English"
+  },
+  "followUpTooltip": {
+    "AttributeName": "followUpTooltip",
+    "TranslatedAttribute": "Add follow-up",
+    "Language": "English"
+  },
+  "attachmentsTooltip": {
+    "AttributeName": "attachmentsTooltip",
+    "TranslatedAttribute": "Attach images or documents (PNG, JPG, GIF, WEBP, PDF, DOC, DOCX)",
+    "Language": "English"
+  },
+  "manageResponsesTooltip": {
+    "AttributeName": "manageResponsesTooltip",
+    "TranslatedAttribute": "View and manage responses",
+    "Language": "English"
+  },
+  "yourAttachmentSizeExceedsTheAllowedLimit": {
+    "AttributeName": "yourAttachmentSizeExceedsTheAllowedLimit",
+    "TranslatedAttribute": "Your attachment size exceeds the allowed limit of 5MB",
+    "Language": "English"
+  },
+  "fileTypeNotSupported": {
+    "AttributeName": "fileTypeNotSupported",
+    "TranslatedAttribute": "File type not supported. Supported types: images (PNG, JPG, GIF, WEBP) and documents (PDF, DOC, DOCX)",
+    "Language": "English"
+  },
+  "dragAndDropAttachments": {
+    "AttributeName": "dragAndDropAttachments",
+    "TranslatedAttribute": "Drag and drop files here, or use Attach",
+    "Language": "English"
+  },
+  "uploadingAttachment": {
+    "AttributeName": "uploadingAttachment",
+    "TranslatedAttribute": "Uploading attachment...",
+    "Language": "English"
+  },
+  "attachmentUploadFailed": {
+    "AttributeName": "attachmentUploadFailed",
+    "TranslatedAttribute": "Failed to upload attachment. Please try again.",
+    "Language": "English"
+  },
+  "attachmentDropPrimary": {
+    "AttributeName": "attachmentDropPrimary",
+    "TranslatedAttribute": "Drag & drop files here",
+    "Language": "English"
+  },
+  "attachmentDropSecondary": {
+    "AttributeName": "attachmentDropSecondary",
+    "TranslatedAttribute": "or browse your computer",
+    "Language": "English"
+  },
+  "attachmentSupportedTypes": {
+    "AttributeName": "attachmentSupportedTypes",
+    "TranslatedAttribute": "PNG, JPG, GIF, WEBP, PDF, DOC, DOCX (Max 5 MB)",
+    "Language": "English"
+  },
+  "attachmentViewFile": {
+    "AttributeName": "attachmentViewFile",
+    "TranslatedAttribute": "View",
+    "Language": "English"
+  },
+  "attachmentRemoveFile": {
+    "AttributeName": "attachmentRemoveFile",
+    "TranslatedAttribute": "Remove",
+    "Language": "English"
+  },
+  "attachmentUploading": {
+    "AttributeName": "attachmentUploading",
+    "TranslatedAttribute": "Uploading...",
+    "Language": "English"
+  },
+  "youHaveReachedAttachmentLimit": {
+    "AttributeName": "youHaveReachedAttachmentLimit",
+    "TranslatedAttribute": "You've reached attachment limit",
+    "Language": "English"
+  },
+  "saveAsTemplate": {
+    "AttributeName": "saveAsTemplate",
+    "TranslatedAttribute": "Save as template",
+    "Language": "English"
+  },
+  "templateName": {
+    "AttributeName": "templateName",
+    "TranslatedAttribute": "Template name",
+    "Language": "English"
+  },
+  "preview": {
+    "AttributeName": "preview",
+    "TranslatedAttribute": "Preview",
+    "Language": "English"
+  },
+  "travelUpdateColon": {
+    "AttributeName": "travelUpdateColon",
+    "TranslatedAttribute": "Travel Update:",
+    "Language": "English"
+  },
+  "guidanceColon": {
+    "AttributeName": "guidanceColon",
+    "TranslatedAttribute": "Guidance:",
+    "Language": "English"
+  },
+  "situationColon": {
+    "AttributeName": "situationColon",
+    "TranslatedAttribute": "Situation:",
+    "Language": "English"
+  },
+  "additionalInformationColon": {
+    "AttributeName": "additionalInformationColon",
+    "TranslatedAttribute": "Additional Information:",
+    "Language": "English"
+  },
+  "contactInformationColon": {
+    "AttributeName": "contactInformationColon",
+    "TranslatedAttribute": "Contact Information:",
+    "Language": "English"
+  },
+  "selectResponse": {
+    "AttributeName": "selectResponse",
+    "TranslatedAttribute": "Select Response",
+    "Language": "English"
+  },
+  "confirm": {
+    "AttributeName": "confirm",
+    "TranslatedAttribute": "Confirm",
+    "Language": "English"
+  },
+  "incidentCreated": {
+    "AttributeName": "incidentCreated",
+    "TranslatedAttribute": "Incident created",
+    "Language": "English"
+  },
+  "yourIncidentHasBeenCreatedAndMessagesAreBeingSent": {
+    "AttributeName": "yourIncidentHasBeenCreatedAndMessagesAreBeingSent",
+    "TranslatedAttribute": "Your incident {incidentTitle} has been created and messages are being sent to selected users",
+    "Language": "English"
+  },
+  "youCanCloseThisPromptAndContinueWorking": {
+    "AttributeName": "youCanCloseThisPromptAndContinueWorking",
+    "TranslatedAttribute": "You can close this prompt and continue working. Updates will appear on the dashboard shortly",
+    "Language": "English"
+  },
+  "deleteTemplate": {
+    "AttributeName": "deleteTemplate",
+    "TranslatedAttribute": "Delete template?",
+    "Language": "English"
+  },
+  "areYouSureYouWantToPermanentlyDelete": {
+    "AttributeName": "areYouSureYouWantToPermanentlyDelete",
+    "TranslatedAttribute": "Are you sure you want to permanently delete {templateName} template?",
+    "Language": "English"
+  },
+  "deleteTemplateButton": {
+    "AttributeName": "deleteTemplateButton",
+    "TranslatedAttribute": "Delete template",
+    "Language": "English"
+  },
+  "setRecurrence": {
+    "AttributeName": "setRecurrence",
+    "TranslatedAttribute": "Set recurrence",
+    "Language": "English"
+  },
+  "start": {
+    "AttributeName": "start",
+    "TranslatedAttribute": "Start",
+    "Language": "English"
+  },
+  "selectADate": {
+    "AttributeName": "selectADate",
+    "TranslatedAttribute": "Select a date...",
+    "Language": "English"
+  },
+  "repeatEvery": {
+    "AttributeName": "repeatEvery",
+    "TranslatedAttribute": "Repeat every",
+    "Language": "English"
+  },
+  "end": {
+    "AttributeName": "end",
+    "TranslatedAttribute": "End",
+    "Language": "English"
+  },
+  "endDateCannotBeBeforeStartDate": {
+    "AttributeName": "endDateCannotBeBeforeStartDate",
+    "TranslatedAttribute": "End date and time cannot be earlier than start date and time",
+    "Language": "English"
+  },
+  "selectAtLeastOneRecurrenceDay": {
+    "AttributeName": "selectAtLeastOneRecurrenceDay",
+    "TranslatedAttribute": "Select at least one day for recurrence",
+    "Language": "English"
+  },
+  "discard": {
+    "AttributeName": "discard",
+    "TranslatedAttribute": "Discard",
+    "Language": "English"
+  },
+  "save": {
+    "AttributeName": "save",
+    "TranslatedAttribute": "Save",
+    "Language": "English"
+  },
+  "savedFilters": {
+    "AttributeName": "savedFilters",
+    "TranslatedAttribute": "Saved Filters",
+    "Language": "English"
+  },
+  "saveFilter": {
+    "AttributeName": "saveFilter",
+    "TranslatedAttribute": "Save Filter",
+    "Language": "English"
+  },
+  "deleteFilter": {
+    "AttributeName": "deleteFilter",
+    "TranslatedAttribute": "Delete filter",
+    "Language": "English"
+  },
+  "filterDeleted": {
+    "AttributeName": "filterDeleted",
+    "TranslatedAttribute": "Filter deleted",
+    "Language": "English"
+  },
+  "errorDeletingFilter": {
+    "AttributeName": "errorDeletingFilter",
+    "TranslatedAttribute": "Error deleting filter",
+    "Language": "English"
+  },
+  "filterName": {
+    "AttributeName": "filterName",
+    "TranslatedAttribute": "Filter name",
+    "Language": "English"
+  },
+  "saveAsDraft": {
+    "AttributeName": "saveAsDraft",
+    "TranslatedAttribute": "Save as draft",
+    "Language": "English"
+  },
+  "sendFollowUpMessages": {
+    "AttributeName": "sendFollowUpMessages",
+    "TranslatedAttribute": "Send",
+    "Language": "English"
+  },
+  "followUpMessages": {
+    "AttributeName": "followUpMessages",
+    "TranslatedAttribute": "follow-up messages",
+    "Language": "English"
+  },
+  "followUpMessage": {
+    "AttributeName": "followUpMessage",
+    "TranslatedAttribute": "follow-up message",
+    "Language": "English"
+  },
+  "every": {
+    "AttributeName": "every",
+    "TranslatedAttribute": "Every",
+    "Language": "English"
+  },
+  "minute": {
+    "AttributeName": "minute",
+    "TranslatedAttribute": "minute",
+    "Language": "English"
+  },
+  "minutes": {
+    "AttributeName": "minutes",
+    "TranslatedAttribute": "minutes",
+    "Language": "English"
+  },
+  "second": {
+    "AttributeName": "second",
+    "TranslatedAttribute": "second",
+    "Language": "English"
+  },
+  "seconds": {
+    "AttributeName": "seconds",
+    "TranslatedAttribute": "seconds",
+    "Language": "English"
+  },
+  "hour": {
+    "AttributeName": "hour",
+    "TranslatedAttribute": "hour",
+    "Language": "English"
+  },
+  "hours": {
+    "AttributeName": "hours",
+    "TranslatedAttribute": "hours",
+    "Language": "English"
+  },
+  "day": {
+    "AttributeName": "day",
+    "TranslatedAttribute": "day",
+    "Language": "English"
+  },
+  "days": {
+    "AttributeName": "days",
+    "TranslatedAttribute": "days",
+    "Language": "English"
+  },
+  "week": {
+    "AttributeName": "week",
+    "TranslatedAttribute": "week",
+    "Language": "English"
+  },
+  "weeks": {
+    "AttributeName": "weeks",
+    "TranslatedAttribute": "weeks",
+    "Language": "English"
+  },
+  "valueMustBeAtLeast5": {
+    "AttributeName": "valueMustBeAtLeast5",
+    "TranslatedAttribute": "Value must be greater than or equal to 5.",
+    "Language": "English"
+  },
+  "ifUserDoesNotRespond": {
+    "AttributeName": "ifUserDoesNotRespond",
+    "TranslatedAttribute": "if user does not respond",
+    "Language": "English"
+  },
+  "reportConfiguration": {
+    "AttributeName": "reportConfiguration",
+    "TranslatedAttribute": "Report Configuration",
+    "Language": "English"
+  },
+  "selectIncident": {
+    "AttributeName": "selectIncident",
+    "TranslatedAttribute": "Select Incident",
+    "Language": "English"
+  },
+  "none": {
+    "AttributeName": "none",
+    "TranslatedAttribute": "None",
+    "Language": "English"
+  },
+  "generateReport": {
+    "AttributeName": "generateReport",
+    "TranslatedAttribute": "Generate Report",
+    "Language": "English"
+  },
+  "results": {
+    "AttributeName": "results",
+    "TranslatedAttribute": "Results",
+    "Language": "English"
+  },
+  "loadingReportData": {
+    "AttributeName": "loadingReportData",
+    "TranslatedAttribute": "Loading report data...",
+    "Language": "English"
+  },
+  "nothingToDisplay": {
+    "AttributeName": "nothingToDisplay",
+    "TranslatedAttribute": "Nothing to display.",
+    "Language": "English"
+  },
+  "pleaseSelectAnIncidentAndClickGenerateReport": {
+    "AttributeName": "pleaseSelectAnIncidentAndClickGenerateReport",
+    "TranslatedAttribute": "Please select an incident and click Generate Report.",
+    "Language": "English"
+  },
+  "noDataAvailable": {
+    "AttributeName": "noDataAvailable",
+    "TranslatedAttribute": "No data available.",
+    "Language": "English"
+  },
+  "thisIncidentHasNoMessageActivityLogData": {
+    "AttributeName": "thisIncidentHasNoMessageActivityLogData",
+    "TranslatedAttribute": "This incident has no message activity log data.",
+    "Language": "English"
+  },
+  "user": {
+    "AttributeName": "user",
+    "TranslatedAttribute": "User",
+    "Language": "English"
+  },
+  "userName": {
+    "AttributeName": "userName",
+    "TranslatedAttribute": "User name",
+    "Language": "English"
+  },
+  "channel": {
+    "AttributeName": "channel",
+    "TranslatedAttribute": "Channel",
+    "Language": "English"
+  },
+  "response": {
+    "AttributeName": "response",
+    "TranslatedAttribute": "Response",
+    "Language": "English"
+  },
+  "respondedOn": {
+    "AttributeName": "respondedOn",
+    "TranslatedAttribute": "Responded On",
+    "Language": "English"
+  },
+  "deleteIncident": {
+    "AttributeName": "deleteIncident",
+    "TranslatedAttribute": "Delete incident?",
+    "Language": "English"
+  },
+  "areYouSureYouWantToPermanentlyDeleteThisIncident": {
+    "AttributeName": "areYouSureYouWantToPermanentlyDeleteThisIncident",
+    "TranslatedAttribute": "Are you sure you want to permanently delete this incident?",
+    "Language": "English"
+  },
+  "deleteIncidentButton": {
+    "AttributeName": "deleteIncidentButton",
+    "TranslatedAttribute": "Delete incident",
+    "Language": "English"
+  },
+  "areYouSureYouWantToPermanentlyDeleteThisTemplate": {
+    "AttributeName": "areYouSureYouWantToPermanentlyDeleteThisTemplate",
+    "TranslatedAttribute": "Are you sure you want to permanently delete this template?",
+    "Language": "English"
+  },
+  "theTemplateWasDeletedSuccessfully": {
+    "AttributeName": "theTemplateWasDeletedSuccessfully",
+    "TranslatedAttribute": "The template '{templateName}' was deleted successfully.",
+    "Language": "English"
+  },
+  "theIncidentWasDeletedSuccessfully": {
+    "AttributeName": "theIncidentWasDeletedSuccessfully",
+    "TranslatedAttribute": "The incident '{incidentName}' was deleted successfully.",
+    "Language": "English"
+  },
+  "failedToDeleteTheTemplate": {
+    "AttributeName": "failedToDeleteTheTemplate",
+    "TranslatedAttribute": "Failed to delete the template '{templateName}'.",
+    "Language": "English"
+  },
+  "failedToDeleteTheIncident": {
+    "AttributeName": "failedToDeleteTheIncident",
+    "TranslatedAttribute": "Failed to delete the incident '{incidentName}'.",
+    "Language": "English"
+  },
+  "name": {
+    "AttributeName": "name",
+    "TranslatedAttribute": "Name",
+    "Language": "English"
+  },
+  "responsedatetime": {
+    "AttributeName": "responsedatetime",
+    "TranslatedAttribute": "Response Date/Time",
+    "Language": "English"
+  },
+  "notDelivered": {
+    "AttributeName": "notDelivered",
+    "TranslatedAttribute": "Not Delivered",
+    "Language": "English"
+  },
+  "deliveryInProgress": {
+    "AttributeName": "deliveryInProgress",
+    "TranslatedAttribute": "Delivery in progress",
+    "Language": "English"
+  },
+  "delivered": {
+    "AttributeName": "delivered",
+    "TranslatedAttribute": "Delivered",
+    "Language": "English"
+  },
+  "messageDelivered": {
+    "AttributeName": "messageDelivered",
+    "TranslatedAttribute": "Message delivered",
+    "Language": "English"
+  },
+  "messageDeliveryFailed": {
+    "AttributeName": "messageDeliveryFailed",
+    "TranslatedAttribute": "Message delivery failed",
+    "Language": "English"
+  },
+  "messageNotDelivered": {
+    "AttributeName": "messageNotDelivered",
+    "TranslatedAttribute": "Message not delivered",
+    "Language": "English"
+  },
+  "noDraftIncidents": {
+    "AttributeName": "noDraftIncidents",
+    "TranslatedAttribute": "No Draft Incidents",
+    "Language": "English"
+  },
+  "incidentsYouStartCreatingButDontSendWillAppearHere": {
+    "AttributeName": "incidentsYouStartCreatingButDontSendWillAppearHere",
+    "TranslatedAttribute": "Incidents you start creating but don't send will appear here",
+    "Language": "English"
+  },
+  "noTemplatesAvailable": {
+    "AttributeName": "noTemplatesAvailable",
+    "TranslatedAttribute": "No templates available",
+    "Language": "English"
+  },
+  "saveAnIncidentAsATemplateToSeeItHere": {
+    "AttributeName": "saveAnIncidentAsATemplateToSeeItHere",
+    "TranslatedAttribute": "Save an incident as a template to see it here",
+    "Language": "English"
+  },
+  "resendSafetyCheck": {
+    "AttributeName": "resendSafetyCheck",
+    "TranslatedAttribute": "Resend safety check",
+    "Language": "English"
+  },
+  "resendSafetyCheckConfirmBeforeTitle": {
+    "AttributeName": "resendSafetyCheckConfirmBeforeTitle",
+    "TranslatedAttribute": "Are you sure you want to resend the ",
+    "Language": "English"
+  },
+  "resendSafetyCheckConfirmBetweenTitleAndUser": {
+    "AttributeName": "resendSafetyCheckConfirmBetweenTitleAndUser",
+    "TranslatedAttribute": " message to ",
+    "Language": "English"
+  },
+  "resendSafetyCheckConfirmBulkBeforeTitle": {
+    "AttributeName": "resendSafetyCheckConfirmBulkBeforeTitle",
+    "TranslatedAttribute": "Are you sure you want to resend the ",
+    "Language": "English"
+  },
+  "resendSafetyCheckConfirmBulkBetweenTitleAndCount": {
+    "AttributeName": "resendSafetyCheckConfirmBulkBetweenTitleAndCount",
+    "TranslatedAttribute": " message to ",
+    "Language": "English"
+  },
+  "resendSafetyCheckConfirmBulkAfterCount": {
+    "AttributeName": "resendSafetyCheckConfirmBulkAfterCount",
+    "TranslatedAttribute": " selected users?",
+    "Language": "English"
+  },
+  "areYouSureYouWantToResendThe": {
+    "AttributeName": "areYouSureYouWantToResendThe",
+    "TranslatedAttribute": "Are you sure you want to resend the",
+    "Language": "English"
+  },
+  "messageToThe": {
+    "AttributeName": "messageToThe",
+    "TranslatedAttribute": "message to the",
+    "Language": "English"
+  },
+  "usersThatHaveNotResponded": {
+    "AttributeName": "usersThatHaveNotResponded",
+    "TranslatedAttribute": "users that have not responded?",
+    "Language": "English"
+  },
+  "resendMessage": {
+    "AttributeName": "resendMessage",
+    "TranslatedAttribute": "Resend message",
+    "Language": "English"
+  },
+  "messageResent": {
+    "AttributeName": "messageResent",
+    "TranslatedAttribute": "Message resent",
+    "Language": "English"
+  },
+  "messagesAreBeingResentToUsers": {
+    "AttributeName": "messagesAreBeingResentToUsers",
+    "TranslatedAttribute": "Messages are being resent to users. You can close this prompt and continue working. Updates related to this incident will be reflected on the dashboard",
+    "Language": "English"
+  },
+  "filterBy": {
+    "AttributeName": "filterBy",
+    "TranslatedAttribute": "Filter by",
+    "Language": "English"
+  },
+  "search": {
+    "AttributeName": "search",
+    "TranslatedAttribute": "Search...",
+    "Language": "English"
+  },
+  "searchFilterOptions": {
+    "AttributeName": "searchFilterOptions",
+    "TranslatedAttribute": "Search...",
+    "Language": "English"
+  },
+  "selectDepartment": {
+    "AttributeName": "selectDepartment",
+    "TranslatedAttribute": "Select Department",
+    "Language": "English"
+  },
+  "selectCountry": {
+    "AttributeName": "selectCountry",
+    "TranslatedAttribute": "Select Country",
+    "Language": "English"
+  },
+  "selectCity": {
+    "AttributeName": "selectCity",
+    "TranslatedAttribute": "Select City",
+    "Language": "English"
+  },
+  "select": {
+    "AttributeName": "select",
+    "TranslatedAttribute": "Select",
+    "Language": "English"
+  },
+  "incidentName": {
+    "AttributeName": "incidentName",
+    "TranslatedAttribute": "Title",
+    "Language": "English"
+  },
+  "responseRatePercent": {
+    "AttributeName": "responseRatePercent",
+    "TranslatedAttribute": "Response Rate (%)",
+    "Language": "English"
+  },
+  "deliveryRatePercent": {
+    "AttributeName": "deliveryRatePercent",
+    "TranslatedAttribute": "Delivery Rate (%)",
+    "Language": "English"
+  },
+  "phoneNumberEmail": {
+    "AttributeName": "phoneNumberEmail",
+    "TranslatedAttribute": "Phone Number/Email",
+    "Language": "English"
+  },
+  "deliveryStatus": {
+    "AttributeName": "deliveryStatus",
+    "TranslatedAttribute": "Delivery Status",
+    "Language": "English"
+  },
+  "messageType": {
+    "AttributeName": "messageType",
+    "TranslatedAttribute": "Message Type",
+    "Language": "English"
+  },
+  "userResponse": {
+    "AttributeName": "userResponse",
+    "TranslatedAttribute": "User Response",
+    "Language": "English"
+  },
+  "failureReason": {
+    "AttributeName": "failureReason",
+    "TranslatedAttribute": "Failure Reason",
+    "Language": "English"
+  },
+  "messageSentAt": {
+    "AttributeName": "messageSentAt",
+    "TranslatedAttribute": "Message Sent At",
+    "Language": "English"
+  },
+  "userRespondedAt": {
+    "AttributeName": "userRespondedAt",
+    "TranslatedAttribute": "User Responded At",
+    "Language": "English"
+  },
+  "firstResponder": {
+    "AttributeName": "firstResponder",
+    "TranslatedAttribute": "First Responder",
+    "Language": "English"
+  },
+  "respondedAt": {
+    "AttributeName": "respondedAt",
+    "TranslatedAttribute": "Responded At",
+    "Language": "English"
+  },
+  "markedSafeBy": {
+    "AttributeName": "markedSafeBy",
+    "TranslatedAttribute": "Marked safe by",
+    "Language": "English"
+  },
+  "incidentDetails": {
+    "AttributeName": "incidentDetails",
+    "TranslatedAttribute": "Incident Details",
+    "Language": "English"
+  },
+  "userResponses": {
+    "AttributeName": "userResponses",
+    "TranslatedAttribute": "User Responses",
+    "Language": "English"
+  },
+  "generatingExcelFile": {
+    "AttributeName": "generatingExcelFile",
+    "TranslatedAttribute": "Generating Excel file...",
+    "Language": "English"
+  },
+  "noLogAvailableToExport": {
+    "AttributeName": "noLogAvailableToExport",
+    "TranslatedAttribute": "No log available to export",
+    "Language": "English"
+  },
+  "monday": {
+    "AttributeName": "monday",
+    "TranslatedAttribute": "Monday",
+    "Language": "English"
+  },
+  "tuesday": {
+    "AttributeName": "tuesday",
+    "TranslatedAttribute": "Tuesday",
+    "Language": "English"
+  },
+  "wednesday": {
+    "AttributeName": "wednesday",
+    "TranslatedAttribute": "Wednesday",
+    "Language": "English"
+  },
+  "thursday": {
+    "AttributeName": "thursday",
+    "TranslatedAttribute": "Thursday",
+    "Language": "English"
+  },
+  "friday": {
+    "AttributeName": "friday",
+    "TranslatedAttribute": "Friday",
+    "Language": "English"
+  },
+  "saturday": {
+    "AttributeName": "saturday",
+    "TranslatedAttribute": "Saturday",
+    "Language": "English"
+  },
+  "sunday": {
+    "AttributeName": "sunday",
+    "TranslatedAttribute": "Sunday",
+    "Language": "English"
+  },
+  "until": {
+    "AttributeName": "until",
+    "TranslatedAttribute": "until",
+    "Language": "English"
+  },
+  "export": {
+    "AttributeName": "export",
+    "TranslatedAttribute": "Export",
+    "Language": "English"
+  },
+  "downloadSOSRequestsList": {
+    "AttributeName": "downloadSOSRequestsList",
+    "TranslatedAttribute": "Download SOS requests list",
+    "Language": "English"
+  },
+  "safetyCheckReport": {
+    "AttributeName": "safetyCheckReport",
+    "TranslatedAttribute": "Safety Check Report",
+    "Language": "English"
+  },
+  "on": {
+    "AttributeName": "on",
+    "TranslatedAttribute": "on",
+    "Language": "English"
+  },
+  "totalUsersNotified": {
+    "AttributeName": "totalUsersNotified",
+    "TranslatedAttribute": "Total users notified",
+    "Language": "English"
+  },
+  "needHelp": {
+    "AttributeName": "needHelp",
+    "TranslatedAttribute": "Need help",
+    "Language": "English"
+  },
+  "safe": {
+    "AttributeName": "safe",
+    "TranslatedAttribute": "I am safe",
+    "Language": "English"
+  },
+  "summary": {
+    "AttributeName": "summary",
+    "TranslatedAttribute": "Summary",
+    "Language": "English"
+  },
+  "detailedReport": {
+    "AttributeName": "detailedReport",
+    "TranslatedAttribute": "Detailed Report",
+    "Language": "English"
+  },
+  "report": {
+    "AttributeName": "report",
+    "TranslatedAttribute": "Report",
+    "Language": "English"
+  },
+  "responses": {
+    "AttributeName": "responses",
+    "TranslatedAttribute": "Responses",
+    "Language": "English"
+  },
+  "failed": {
+    "AttributeName": "failed",
+    "TranslatedAttribute": "Failed",
+    "Language": "English"
+  },
+  "unknownReason": {
+    "AttributeName": "unknownReason",
+    "TranslatedAttribute": "Unknown reason",
+    "Language": "English"
+  },
+  "Needassistance": {
+    "AttributeName": "Needassistance",
+    "TranslatedAttribute": "I need assistance",
+    "Language": "English"
+  },
+  "nouserfound": {
+    "AttributeName": "nouserfound",
+    "TranslatedAttribute": "No users found",
+    "Language": "English"
+  },
+  "sosLog": {
+    "AttributeName": "sosLog",
+    "TranslatedAttribute": "SOS Log",
+    "Language": "English"
+  },
+  "pleaseFillInThisField": {
+    "AttributeName": "pleaseFillInThisField",
+    "TranslatedAttribute": "Please fill in this field.",
+    "Language": "English"
+  },
+  "reopen": {
+    "AttributeName": "reopen",
+    "TranslatedAttribute": "Reopen",
+    "Language": "English"
+  },
+  "closeIncident": {
+    "AttributeName": "closeIncident",
+    "TranslatedAttribute": "Close Incident",
+    "Language": "English"
+  },
+  "reopenIncident": {
+    "AttributeName": "reopenIncident",
+    "TranslatedAttribute": "Reopen incident",
+    "Language": "English"
+  },
+  "closeIncidentQuestion": {
+    "AttributeName": "closeIncidentQuestion",
+    "TranslatedAttribute": "Close incident?",
+    "Language": "English"
+  },
+  "reopenIncidentQuestion": {
+    "AttributeName": "reopenIncidentQuestion",
+    "TranslatedAttribute": "Reopen incident?",
+    "Language": "English"
+  },
+  "pastOccurrenceCannotBeReopened": {
+    "AttributeName": "pastOccurrenceCannotBeReopened",
+    "TranslatedAttribute": "Past occurrences cannot be reopened. Only the latest occurrence can be reopened.",
+    "Language": "English"
+  },
+  "thisIncidentCannotBeReopened": {
+    "AttributeName": "thisIncidentCannotBeReopened",
+    "TranslatedAttribute": "Past occurrences cannot be reopened. Only the latest occurrence can be reopened.",
+    "Language": "English"
+  },
+  "thisOccurrenceCannotBeReopenedAnotherInProgress": {
+    "AttributeName": "thisOccurrenceCannotBeReopenedAnotherInProgress",
+    "TranslatedAttribute": "This occurrence cannot be reopened because another occurrence is currently in progress.",
+    "Language": "English"
+  },
+  "usersWillNotBeAbleToRespondToClosedIncidents": {
+    "AttributeName": "usersWillNotBeAbleToRespondToClosedIncidents",
+    "TranslatedAttribute": "Users will not be able to respond to the closed incidents. Are you sure you want to close this incident?",
+    "Language": "English"
+  },
+  "areYouSureYouWantToClose": {
+    "AttributeName": "areYouSureYouWantToClose",
+    "TranslatedAttribute": "Are you sure you want to close?",
+    "Language": "English"
+  },
+  "usersWillNowBeAbleToRespondToThisIncident": {
+    "AttributeName": "usersWillNowBeAbleToRespondToThisIncident",
+    "TranslatedAttribute": "Users will now be able to respond to this incident. Are you sure you want to reopen this incident?",
+    "Language": "English"
+  },
+  "areYouSureYouWantToReopenThisIncident": {
+    "AttributeName": "areYouSureYouWantToReopenThisIncident",
+    "TranslatedAttribute": "Are you sure you want to reopen this incident?",
+    "Language": "English"
+  },
+  "theIncidentWasClosedSuccessfully": {
+    "AttributeName": "theIncidentWasClosedSuccessfully",
+    "TranslatedAttribute": "The incident '{incidentTitle}' was closed successfully.",
+    "Language": "English"
+  },
+  "theIncidentWasReopenedSuccessfully": {
+    "AttributeName": "theIncidentWasReopenedSuccessfully",
+    "TranslatedAttribute": "The incident '{incidentTitle}' was reopened successfully.",
+    "Language": "English"
+  },
+  "failedToCloseTheIncident": {
+    "AttributeName": "failedToCloseTheIncident",
+    "TranslatedAttribute": "Failed to close the incident '{incidentTitle}'.",
+    "Language": "English"
+  },
+  "failedToReopenTheIncident": {
+    "AttributeName": "failedToReopenTheIncident",
+    "TranslatedAttribute": "Failed to reopen the incident '{incidentTitle}'.",
+    "Language": "English"
+  },
+  "startTeamsAudioCall": {
+    "AttributeName": "startTeamsAudioCall",
+    "TranslatedAttribute": "Teams audio call",
+    "Language": "English"
+  },
+  "startTeamsVideoCall": {
+    "AttributeName": "startTeamsVideoCall",
+    "TranslatedAttribute": "Teams video call",
+    "Language": "English"
+  },
+  "contantoption": {
+    "AttributeName": "contantoption",
+    "TranslatedAttribute": "Contact options",
+    "Language": "English"
+  },
+  "startTeamsChat": {
+    "AttributeName": "startTeamsChat",
+    "TranslatedAttribute": "Teams chat",
+    "Language": "English"
+  },
+  "startPhoneCall": {
+    "AttributeName": "startPhoneCall",
+    "TranslatedAttribute": "Call mobile",
+    "Language": "English"
+  },
+  "markAsSafe": {
+    "AttributeName": "markAsSafe",
+    "TranslatedAttribute": "Mark as Safe",
+    "Language": "English"
+  },
+  "unmarkAsSafe": {
+    "AttributeName": "unmarkAsSafe",
+    "TranslatedAttribute": "Unmark as Safe",
+    "Language": "English"
+  },
+  "adminMarkedSafeOn": {
+    "AttributeName": "adminMarkedSafeOn",
+    "TranslatedAttribute": "marked Safe on",
+    "Language": "English"
+  },
+  "adminMarkedSafeBy": {
+    "AttributeName": "adminMarkedSafeBy",
+    "TranslatedAttribute": "by",
+    "Language": "English"
+  },
+  "selected": {
+    "AttributeName": "selected",
+    "TranslatedAttribute": "selected",
+    "Language": "English"
+  },
+  "thisIsASafetyCheckFrom": {
+    "AttributeName": "thisIsASafetyCheckFrom",
+    "TranslatedAttribute": "This is a safety check from <IncidentCreator>. We think you may be affected by <IncidentTitle>. Mark yourself as safe, or ask for assistance.",
+    "Language": "English"
+  },
+  "clickHereToResendTheSafetyCheckMessageToUsersThatHaveNotResponded": {
+    "AttributeName": "clickHereToResendTheSafetyCheckMessageToUsersThatHaveNotResponded",
+    "TranslatedAttribute": "Click here to resend the safety check message to users that have not responded",
+    "Language": "English"
+  },
+  "yourAppSettingsHaveBeenSavedSuccessfully": {
+    "AttributeName": "yourAppSettingsHaveBeenSavedSuccessfully",
+    "TranslatedAttribute": "Your App Settings have been saved successfully.",
+    "Language": "English"
+  },
+  "filterSavedSuccessfully": {
+    "AttributeName": "filterSavedSuccessfully",
+    "TranslatedAttribute": "Filter saved successfully.",
+    "Language": "English"
+  },
+  "selectRecipients": {
+    "AttributeName": "selectRecipients",
+    "TranslatedAttribute": "Select Recipients",
+    "Language": "English"
+  },
+  "countrySelected": {
+    "AttributeName": "countrySelected",
+    "TranslatedAttribute": "Country Selected",
+    "Language": "English"
+  },
+  "countriesSelected": {
+    "AttributeName": "countriesSelected",
+    "TranslatedAttribute": "Countries Selected",
+    "Language": "English"
+  },
+  "citySelected": {
+    "AttributeName": "citySelected",
+    "TranslatedAttribute": "City Selected",
+    "Language": "English"
+  },
+  "citiesSelected": {
+    "AttributeName": "citiesSelected",
+    "TranslatedAttribute": "Cities Selected",
+    "Language": "English"
+  },
+  "userSelected": {
+    "AttributeName": "userSelected",
+    "TranslatedAttribute": "User selected",
+    "Language": "English"
+  },
+  "usersSelected": {
+    "AttributeName": "usersSelected",
+    "TranslatedAttribute": "users selected",
+    "Language": "English"
+  },
+  "departmentSelected": {
+    "AttributeName": "departmentSelected",
+    "TranslatedAttribute": "Department selected",
+    "Language": "English"
+  },
+  "departmentsSelected": {
+    "AttributeName": "departmentsSelected",
+    "TranslatedAttribute": "Departments selected",
+    "Language": "English"
+  },
+  "selectContacts": {
+    "AttributeName": "selectContacts",
+    "TranslatedAttribute": "Select contacts",
+    "Language": "English"
+  },
+  "contacts": {
+    "AttributeName": "contacts",
+    "TranslatedAttribute": "Contacts",
+    "Language": "English"
+  },
+  "confirmDelete": {
+    "AttributeName": "confirmDelete",
+    "TranslatedAttribute": "Confirm Delete",
+    "Language": "English"
+  },
+  "areYouSureYouWantToDeleteThisMapping": {
+    "AttributeName": "areYouSureYouWantToDeleteThisMapping",
+    "TranslatedAttribute": "Are you sure you want to delete this mapping?",
+    "Language": "English"
+  },
+  "duplicateMapping": {
+    "AttributeName": "duplicateMapping",
+    "TranslatedAttribute": "Duplicate Mapping",
+    "Language": "English"
+  },
+  "mappingIsAlreadyPresentFor": {
+    "AttributeName": "mappingIsAlreadyPresentFor",
+    "TranslatedAttribute": "Mapping is already present for",
+    "Language": "English"
+  },
+  "edit": {
+    "AttributeName": "edit",
+    "TranslatedAttribute": "Edit",
+    "Language": "English"
+  },
+  "selectUser": {
+    "AttributeName": "selectUser",
+    "TranslatedAttribute": "Select User",
+    "Language": "English"
+  },
+  "closeSOSRequest": {
+    "AttributeName": "closeSOSRequest",
+    "TranslatedAttribute": "Close SOS Request?",
+    "Language": "English"
+  },
+  "youAreAboutToCloseThisSOSRequest": {
+    "AttributeName": "youAreAboutToCloseThisSOSRequest",
+    "TranslatedAttribute": "You are about to close this SOS request from",
+    "Language": "English"
+  },
+  "thisWillNotifyTheUserThatYouClosedTheirRequestDoYouWantToProceed": {
+    "AttributeName": "thisWillNotifyTheUserThatYouClosedTheirRequestDoYouWantToProceed",
+    "TranslatedAttribute": "This will notify the user that you closed their request. Do you want to proceed?",
+    "Language": "English"
+  },
+  "yourRequestForAssistanceHasBeenSentTo": {
+    "AttributeName": "yourRequestForAssistanceHasBeenSentTo",
+    "TranslatedAttribute": "Your request for assistance has been sent to",
+    "Language": "English"
+  },
+  "gotItIveSharedYourDetailsWithTheTeam": {
+    "AttributeName": "gotItIveSharedYourDetailsWithTheTeam",
+    "TranslatedAttribute": "Got it! I've shared your details with the team",
+    "Language": "English"
+  },
+  "ifThisIsAnEmergencyCallYourLocalEmergencyNumberPleaseDoNotWaitForSomeoneToReachOutToYou": {
+    "AttributeName": "ifThisIsAnEmergencyCallYourLocalEmergencyNumberPleaseDoNotWaitForSomeoneToReachOutToYou",
+    "TranslatedAttribute": "If this is an emergency, call your local emergency number. Please do not wait for someone to reach out to you.",
+    "Language": "English"
+  },
+  "call": {
+    "AttributeName": "call",
+    "TranslatedAttribute": "Call",
+    "Language": "English"
+  },
+  "noActiveSOSRequests": {
+    "AttributeName": "noActiveSOSRequests",
+    "TranslatedAttribute": "No Active SOS Requests",
+    "Language": "English"
+  },
+  "youHaventSubmittedAnySOSRequestsYet": {
+    "AttributeName": "youHaventSubmittedAnySOSRequestsYet",
+    "TranslatedAttribute": "You haven't submitted any SOS requests yet.",
+    "Language": "English"
+  },
+  "whenUsersSendAnSOSItWillAppearHere": {
+    "AttributeName": "whenUsersSendAnSOSItWillAppearHere",
+    "TranslatedAttribute": "When users send an SOS, it will appear here.",
+    "Language": "English"
+  },
+  "youDoNotHaveAdditionalSafetyOfficersConfigured": {
+    "AttributeName": "youDoNotHaveAdditionalSafetyOfficersConfigured",
+    "TranslatedAttribute": "You do not have additional safety officers configured.",
+    "Language": "English"
+  },
+  "isHandlingYourSOSRequest": {
+    "AttributeName": "isHandlingYourSOSRequest",
+    "TranslatedAttribute": "is handling your SOS request.",
+    "Language": "English"
+  },
+  "chatFirstName": {
+    "AttributeName": "chatFirstName",
+    "TranslatedAttribute": "Chat with {name}",
+    "Language": "English"
+  },
+  "callFirstName": {
+    "AttributeName": "callFirstName",
+    "TranslatedAttribute": "Call {name}",
+    "Language": "English"
+  },
+  "showMore": {
+    "AttributeName": "showMore",
+    "TranslatedAttribute": "Show more",
+    "Language": "English"
+  },
+  "showLess": {
+    "AttributeName": "showLess",
+    "TranslatedAttribute": "Show less",
+    "Language": "English"
+  },
+  "noMoreMessages": {
+    "AttributeName": "noMoreMessages",
+    "TranslatedAttribute": "No more messages...",
+    "Language": "English"
+  },
+  "typeAdditionalDetailsHere": {
+    "AttributeName": "typeAdditionalDetailsHere",
+    "TranslatedAttribute": "Type additional details here",
+    "Language": "English"
+  },
+  "checkStatus": {
+    "AttributeName": "checkStatus",
+    "TranslatedAttribute": "Check Status",
+    "Language": "English"
+  },
+  "checkDeploymentStatus": {
+    "AttributeName": "checkDeploymentStatus",
+    "TranslatedAttribute": "Check Deployment Status",
+    "Language": "English"
+  },
+  "checkDeploymentStatusTooltip": {
+    "AttributeName": "checkDeploymentStatusTooltip",
+    "TranslatedAttribute": "Check Teams app deployment status for selected AD group.",
+    "Language": "English"
+  },
+  "checkingAppInstallation": {
+    "AttributeName": "checkingAppInstallation",
+    "TranslatedAttribute": "Checking app installation status...",
+    "Language": "English"
+  },
+  "selectGroup": {
+    "AttributeName": "selectGroup",
+    "TranslatedAttribute": "Select a group",
+    "Language": "English"
+  },
+  "groupsFound": {
+    "AttributeName": "groupsFound",
+    "TranslatedAttribute": "groups found",
+    "Language": "English"
+  },
+  "installationStatus": {
+    "AttributeName": "installationStatus",
+    "TranslatedAttribute": "Installation Status",
+    "Language": "English"
+  },
+  "installed": {
+    "AttributeName": "installed",
+    "TranslatedAttribute": "Installed",
+    "Language": "English"
+  },
+  "awaitingSetup": {
+    "AttributeName": "awaitingSetup",
+    "TranslatedAttribute": "Awaiting setup",
+    "Language": "English"
+  },
+  "notInstalled": {
+    "AttributeName": "notInstalled",
+    "TranslatedAttribute": "Not Installed",
+    "Language": "English"
+  },
+  "unknown": {
+    "AttributeName": "unknown",
+    "TranslatedAttribute": "Unknown",
+    "Language": "English"
+  },
+  "requiredPermissionNotGranted": {
+    "AttributeName": "requiredPermissionNotGranted",
+    "TranslatedAttribute": "Required permission not granted. Please grant TeamsAppInstallation.ReadForUser.All permission.",
+    "Language": "English"
+  },
+  "checkStatusConsentMessage": {
+    "AttributeName": "checkStatusConsentMessage",
+    "TranslatedAttribute": "To check app installation status, you need to grant Microsoft Graph permissions.",
+    "Language": "English"
+  },
+  "grantPermissions": {
+    "AttributeName": "grantPermissions",
+    "TranslatedAttribute": "Grant Permissions",
+    "Language": "English"
+  },
+  "checkStatusNeedsPermissions": {
+    "AttributeName": "checkStatusNeedsPermissions",
+    "TranslatedAttribute": "Check Status requires Microsoft Graph permissions to read group members and check Teams app installations. You will be redirected to grant these permissions.",
+    "Language": "English"
+  },
+  "installationStatusResults": {
+    "AttributeName": "installationStatusResults",
+    "TranslatedAttribute": "App Installation Status",
+    "Language": "English"
+  },
+  "searchUsers": {
+    "AttributeName": "searchUsers",
+    "TranslatedAttribute": "Search users by name or email...",
+    "Language": "English"
+  },
+  "noGroupsFound": {
+    "AttributeName": "noGroupsFound",
+    "TranslatedAttribute": "No groups found matching your search",
+    "Language": "English"
+  },
+  "noUsersFound": {
+    "AttributeName": "noUsersFound",
+    "TranslatedAttribute": "No users found.",
+    "Language": "English"
+  },
+  "noUsers": {
+    "AttributeName": "noUsers",
+    "TranslatedAttribute": "No users found",
+    "Language": "English"
+  },
+  "showing": {
+    "AttributeName": "showing",
+    "TranslatedAttribute": "Showing",
+    "Language": "English"
+  },
+  "of": {
+    "AttributeName": "of",
+    "TranslatedAttribute": "of",
+    "Language": "English"
+  },
+  "back": {
+    "AttributeName": "back",
+    "TranslatedAttribute": "Back",
+    "Language": "English"
+  },
+  "clearSelection": {
+    "AttributeName": "clearSelection",
+    "TranslatedAttribute": "Clear selection",
+    "Language": "English"
+  },
+  "unableToSendSOSAlert": {
+    "AttributeName": "unableToSendSOSAlert",
+    "TranslatedAttribute": "Unable to send SOS alert",
+    "Language": "English"
+  },
+  "noRespondersAssigned": {
+    "AttributeName": "noRespondersAssigned",
+    "TranslatedAttribute": "No responders are assigned.",
+    "Language": "English"
+  },
+  "pleaseAddResponderInSettings": {
+    "AttributeName": "pleaseAddResponderInSettings",
+    "TranslatedAttribute": "Please add at least one other user as a responder in",
+    "Language": "English"
+  },
+  "settingsAlertRecipients": {
+    "AttributeName": "settingsAlertRecipients",
+    "TranslatedAttribute": "Settings → Select emergency contacts",
+    "Language": "English"
+  },
+  "dateRange": {
+    "AttributeName": "dateRange",
+    "TranslatedAttribute": "Date Range",
+    "Language": "English"
+  },
+  "generatedOn": {
+    "AttributeName": "generatedOn",
+    "TranslatedAttribute": "Generated On",
+    "Language": "English"
+  },
+  "selectIncidents": {
+    "AttributeName": "selectIncidents",
+    "TranslatedAttribute": "Select Incidents",
+    "Language": "English"
+  },
+  "columns": {
+    "AttributeName": "columns",
+    "TranslatedAttribute": "Columns",
+    "Language": "English"
+  },
+  "incidentsSelected": {
+    "AttributeName": "incidentsSelected",
+    "TranslatedAttribute": "incidents selected",
+    "Language": "English"
+  },
+  "incidentSelected": {
+    "AttributeName": "incidentSelected",
+    "TranslatedAttribute": "incident selected",
+    "Language": "English"
+  },
+  "columnsSelected": {
+    "AttributeName": "columnsSelected",
+    "TranslatedAttribute": "Columns Selected",
+    "Language": "English"
+  },
+  "columnRequired": {
+    "AttributeName": "columnRequired",
+    "TranslatedAttribute": "(required)",
+    "Language": "English"
+  },
+  "allIncidentsSelected": {
+    "AttributeName": "allIncidentsSelected",
+    "TranslatedAttribute": "All incidents selected",
+    "Language": "English"
+  },
+  "lastWeek": {
+    "AttributeName": "lastWeek",
+    "TranslatedAttribute": "Last week",
+    "Language": "English"
+  },
+  "lastMonth": {
+    "AttributeName": "lastMonth",
+    "TranslatedAttribute": "Last month",
+    "Language": "English"
+  },
+  "last3Months": {
+    "AttributeName": "last3Months",
+    "TranslatedAttribute": "Last 3 months",
+    "Language": "English"
+  },
+  "last6Months": {
+    "AttributeName": "last6Months",
+    "TranslatedAttribute": "Last 6 months",
+    "Language": "English"
+  },
+  "lastYear": {
+    "AttributeName": "lastYear",
+    "TranslatedAttribute": "Last year",
+    "Language": "English"
+  },
+  "custom": {
+    "AttributeName": "custom",
+    "TranslatedAttribute": "Custom",
+    "Language": "English"
+  },
+  "customRange": {
+    "AttributeName": "customRange",
+    "TranslatedAttribute": "Custom Range",
+    "Language": "English"
+  },
+  "defaultOptions": {
+    "AttributeName": "defaultOptions",
+    "TranslatedAttribute": "Default options",
+    "Language": "English"
+  },
+  "safetyCheckSummaryReport": {
+    "AttributeName": "safetyCheckSummaryReport",
+    "TranslatedAttribute": "Safety Check Summary Report",
+    "Language": "English"
+  },
+  "safetyCheckDetailReport": {
+    "AttributeName": "safetyCheckDetailReport",
+    "TranslatedAttribute": "Safety Check Detail Report",
+    "Language": "English"
+  },
+  "safetyCheckResponsesReport": {
+    "AttributeName": "safetyCheckResponsesReport",
+    "TranslatedAttribute": "Safety Check Responses Report",
+    "Language": "English"
+  },
+  "safetyAlertSummaryReport": {
+    "AttributeName": "safetyAlertSummaryReport",
+    "TranslatedAttribute": "Safety Alert Summary Report",
+    "Language": "English"
+  },
+  "safetyAlertDetailReport": {
+    "AttributeName": "safetyAlertDetailReport",
+    "TranslatedAttribute": "Safety Alert Detail Report",
+    "Language": "English"
+  },
+  "importantBulletinSummaryReport": {
+    "AttributeName": "importantBulletinSummaryReport",
+    "TranslatedAttribute": "Important Bulletin Summary Report",
+    "Language": "English"
+  },
+  "importantBulletinDetailReport": {
+    "AttributeName": "importantBulletinDetailReport",
+    "TranslatedAttribute": "Important Bulletin Detail Report",
+    "Language": "English"
+  },
+  "travelAdvisorySummaryReport": {
+    "AttributeName": "travelAdvisorySummaryReport",
+    "TranslatedAttribute": "Travel Advisory Summary Report",
+    "Language": "English"
+  },
+  "travelAdvisoryDetailReport": {
+    "AttributeName": "travelAdvisoryDetailReport",
+    "TranslatedAttribute": "Travel Advisory Detail Report",
+    "Language": "English"
+  },
+  "stakeholderNoticeSummaryReport": {
+    "AttributeName": "stakeholderNoticeSummaryReport",
+    "TranslatedAttribute": "Stakeholder Notice Summary Report",
+    "Language": "English"
+  },
+  "stakeholderNoticeDetailReport": {
+    "AttributeName": "stakeholderNoticeDetailReport",
+    "TranslatedAttribute": "Stakeholder Notice Detail Report",
+    "Language": "English"
+  },
+  "sosSummaryReport": {
+    "AttributeName": "sosSummaryReport",
+    "TranslatedAttribute": "SOS Summary Report",
+    "Language": "English"
+  },
+  "sosFrom": {
+    "AttributeName": "sosFrom",
+    "TranslatedAttribute": "SOS from",
+    "Language": "English"
+  },
+  "sosRequest": {
+    "AttributeName": "sosRequest",
+    "TranslatedAttribute": "SOS Request",
+    "Language": "English"
+  },
+  "sosRequestDetails": {
+    "AttributeName": "sosRequestDetails",
+    "TranslatedAttribute": "SOS Request Details",
+    "Language": "English"
+  },
+  "sosDetailReport": {
+    "AttributeName": "sosDetailReport",
+    "TranslatedAttribute": "SOS Detail Report",
+    "Language": "English"
+  },
+  "incidentTitle": {
+    "AttributeName": "incidentTitle",
+    "TranslatedAttribute": "Title",
+    "Language": "English"
+  },
+  "frequency": {
+    "AttributeName": "frequency",
+    "TranslatedAttribute": "Frequency",
+    "Language": "English"
+  },
+  "recurrencePattern": {
+    "AttributeName": "recurrencePattern",
+    "TranslatedAttribute": "Recurrence Pattern",
+    "Language": "English"
+  },
+  "keyMetrics": {
+    "AttributeName": "keyMetrics",
+    "TranslatedAttribute": "Key Metrics",
+    "Language": "English"
+  },
+  "totalRecipients": {
+    "AttributeName": "totalRecipients",
+    "TranslatedAttribute": "Recipients",
+    "Language": "English"
+  },
+  "action": {
+    "AttributeName": "action",
+    "TranslatedAttribute": "Action",
+    "Language": "English"
+  },
+  "comment": {
+    "AttributeName": "comment",
+    "TranslatedAttribute": "Comment",
+    "Language": "English"
+  },
+  "noCommentAdded": {
+    "AttributeName": "noCommentAdded",
+    "TranslatedAttribute": "No comment added",
+    "Language": "English"
+  },
+  "dateTime": {
+    "AttributeName": "dateTime",
+    "TranslatedAttribute": "Date Time",
+    "Language": "English"
+  },
+  "followUps": {
+    "AttributeName": "followUps",
+    "TranslatedAttribute": "Follow Ups",
+    "Language": "English"
+  },
+  "reportDate": {
+    "AttributeName": "reportDate",
+    "TranslatedAttribute": "Report Date",
+    "Language": "English"
+  },
+  "refId": {
+    "AttributeName": "refId",
+    "TranslatedAttribute": "Ref ID",
+    "Language": "English"
+  },
+  "timestamp": {
+    "AttributeName": "timestamp",
+    "TranslatedAttribute": "Timestamp",
+    "Language": "English"
+  },
+  "confidential": {
+    "AttributeName": "confidential",
+    "TranslatedAttribute": "Confidential",
+    "Language": "English"
+  },
+  "initiationTime": {
+    "AttributeName": "initiationTime",
+    "TranslatedAttribute": "Initiation Time",
+    "Language": "English"
+  },
+  "broadcastMessageContent": {
+    "AttributeName": "broadcastMessageContent",
+    "TranslatedAttribute": "Broadcast Message Content",
+    "Language": "English"
+  },
+  "recipientName": {
+    "AttributeName": "recipientName",
+    "TranslatedAttribute": "Recipient Name",
+    "Language": "English"
+  },
+  "method": {
+    "AttributeName": "method",
+    "TranslatedAttribute": "Channel",
+    "Language": "English"
+  },
+  "actionState": {
+    "AttributeName": "actionState",
+    "TranslatedAttribute": "Action State",
+    "Language": "English"
+  },
+  "commentsEscalationNotes": {
+    "AttributeName": "commentsEscalationNotes",
+    "TranslatedAttribute": "Comments",
+    "Language": "English"
+  },
+  "systemLogAuditRecord": {
+    "AttributeName": "systemLogAuditRecord",
+    "TranslatedAttribute": "System Log Audit Record",
+    "Language": "English"
+  },
+  "authorizedReviewer": {
+    "AttributeName": "authorizedReviewer",
+    "TranslatedAttribute": "Authorized Reviewer",
+    "Language": "English"
+  },
+  "dateOfReview": {
+    "AttributeName": "dateOfReview",
+    "TranslatedAttribute": "Date of Review",
+    "Language": "English"
+  },
+  "page": {
+    "AttributeName": "page",
+    "TranslatedAttribute": "Page",
+    "Language": "English"
+  },
+  "incidentLevelAggregateData": {
+    "AttributeName": "incidentLevelAggregateData",
+    "TranslatedAttribute": "Incident-Level Aggregate Data",
+    "Language": "English"
+  },
+  "performanceMetrics": {
+    "AttributeName": "performanceMetrics",
+    "TranslatedAttribute": "Performance Metrics",
+    "Language": "English"
+  },
+  "messageGuidance": {
+    "AttributeName": "messageGuidance",
+    "TranslatedAttribute": "Message / Guidance Distributed",
+    "Language": "English"
+  },
+  "incidentFollowUps": {
+    "AttributeName": "incidentFollowUps",
+    "TranslatedAttribute": "Incident Follow-Ups",
+    "Language": "English"
+  },
+  "actionLogEntry": {
+    "AttributeName": "actionLogEntry",
+    "TranslatedAttribute": "Action Log Entry",
+    "Language": "English"
+  },
+  "noFollowUpActionsRecorded": {
+    "AttributeName": "noFollowUpActionsRecorded",
+    "TranslatedAttribute": "No follow-up actions recorded",
+    "Language": "English"
+  },
+  "safetyComplianceDocumentation": {
+    "AttributeName": "safetyComplianceDocumentation",
+    "TranslatedAttribute": "Safety Compliance Documentation - Official Record",
+    "Language": "English"
+  },
+  "fullUserActivityDeliveryEvents": {
+    "AttributeName": "fullUserActivityDeliveryEvents",
+    "TranslatedAttribute": "Full User Activity & Delivery Events",
+    "Language": "English"
+  },
+  "incident": {
+    "AttributeName": "incident",
+    "TranslatedAttribute": "Incident",
+    "Language": "English"
+  },
+  "summaryReport": {
+    "AttributeName": "summaryReport",
+    "TranslatedAttribute": "Summary Report",
+    "Language": "English"
+  },
+  "detailReport": {
+    "AttributeName": "detailReport",
+    "TranslatedAttribute": "Detail Report",
+    "Language": "English"
+  },
+  "printPDF": {
+    "AttributeName": "printPDF",
+    "TranslatedAttribute": "Print PDF",
+    "Language": "English"
+  },
+  "exportExcel": {
+    "AttributeName": "exportExcel",
+    "TranslatedAttribute": "Export Excel",
+    "Language": "English"
+  },
+  "exportPDF": {
+    "AttributeName": "exportPDF",
+    "TranslatedAttribute": "Export PDF",
+    "Language": "English"
+  },
+  "noSOSDataAvailable": {
+    "AttributeName": "noSOSDataAvailable",
+    "TranslatedAttribute": "No SOS data available.",
+    "Language": "English"
+  },
+  "searchIncidents": {
+    "AttributeName": "searchIncidents",
+    "TranslatedAttribute": "Search incidents by title",
+    "Language": "English"
+  },
+  "noIncidentsFound": {
+    "AttributeName": "noIncidentsFound",
+    "TranslatedAttribute": "No incidents found",
+    "Language": "English"
+  },
+  "incidentSearchOneMatch": {
+    "AttributeName": "incidentSearchOneMatch",
+    "TranslatedAttribute": "1 match",
+    "Language": "English"
+  },
+  "incidentSearchManyMatches": {
+    "AttributeName": "incidentSearchManyMatches",
+    "TranslatedAttribute": "{count} matches",
+    "Language": "English"
+  },
+  "oneTime": {
+    "AttributeName": "oneTime",
+    "TranslatedAttribute": "One time",
+    "Language": "English"
+  },
+  "recurring": {
+    "AttributeName": "recurring",
+    "TranslatedAttribute": "Recurring",
+    "Language": "English"
+  },
+  "incidentDetailsReport": {
+    "AttributeName": "incidentDetailsReport",
+    "TranslatedAttribute": "Incident Details Report",
+    "Language": "English"
+  },
+  "incidentId": {
+    "AttributeName": "incidentId",
+    "TranslatedAttribute": "Incident ID",
+    "Language": "English"
+  },
+  "location": {
+    "AttributeName": "location",
+    "TranslatedAttribute": "Location",
+    "Language": "English"
+  },
+  "configure": {
+    "AttributeName": "configure",
+    "TranslatedAttribute": "Configure",
+    "Language": "English"
+  },
+  "locationSettingsHelp": {
+    "AttributeName": "locationSettingsHelp",
+    "TranslatedAttribute": "Use locations to filter incident recipients and configure emergency contacts by country or city.",
+    "Language": "English"
+  },
+  "chooseLocationSource": {
+    "AttributeName": "chooseLocationSource",
+    "TranslatedAttribute": "Choose how you want to get locations for your users.",
+    "Language": "English"
+  },
+  "getFromOffice365": {
+    "AttributeName": "getFromOffice365",
+    "TranslatedAttribute": "Get from Office 365",
+    "Language": "English"
+  },
+  "getFromOffice365Description": {
+    "AttributeName": "getFromOffice365Description",
+    "TranslatedAttribute": "To get from Office 365, we prompt the users to grant permissions, and once done, we display their country and city.",
+    "Language": "English"
+  },
+  "getFromUsers": {
+    "AttributeName": "getFromUsers",
+    "TranslatedAttribute": "Get from users",
+    "Language": "English"
+  },
+  "getFromUsersDescription": {
+    "AttributeName": "getFromUsersDescription",
+    "TranslatedAttribute": "Users will select their country and city from locations configured by the organization.",
+    "Language": "English"
+  },
+  "phoneNumbers": {
+    "AttributeName": "phoneNumbers",
+    "TranslatedAttribute": "Phone Numbers",
+    "Language": "English"
+  },
+  "phoneNumbersSettingsHelp": {
+    "AttributeName": "phoneNumbersSettingsHelp",
+    "TranslatedAttribute": "Phone numbers are used for SMS and WhatsApp notifications.",
+    "Language": "English"
+  },
+  "office365": {
+    "AttributeName": "office365",
+    "TranslatedAttribute": "Office 365",
+    "Language": "English"
+  },
+  "syncUsersAndDataWithMicrosoft365": {
+    "AttributeName": "syncUsersAndDataWithMicrosoft365",
+    "TranslatedAttribute": "Sync users and data with Microsoft 365",
+    "Language": "English"
+  },
+  "sendMessagesViaEmail": {
+    "AttributeName": "sendMessagesViaEmail",
+    "TranslatedAttribute": "Send messages via email",
+    "Language": "English"
+  },
+  "sendMessagesViaSms": {
+    "AttributeName": "sendMessagesViaSms",
+    "TranslatedAttribute": "Send messages via SMS",
+    "Language": "English"
+  },
+  "sendMessagesViaWhatsapp": {
+    "AttributeName": "sendMessagesViaWhatsapp",
+    "TranslatedAttribute": "Send messages via WhatsApp",
+    "Language": "English"
+  },
+  "sendAlertsViaVoiceCalls": {
+    "AttributeName": "sendAlertsViaVoiceCalls",
+    "TranslatedAttribute": "Send alerts via voice calls",
+    "Language": "English"
+  },
+  "ciscoIpPhones": {
+    "AttributeName": "ciscoIpPhones",
+    "TranslatedAttribute": "Cisco IP Phones",
+    "Language": "English"
+  },
+  "sendAlertsViaCiscoIpPhones": {
+    "AttributeName": "sendAlertsViaCiscoIpPhones",
+    "TranslatedAttribute": "Send alert notifications to Cisco IP Phones",
+    "Language": "English"
+  },
+  "ciscoIpPhoneAlertOnlyInfo": {
+    "AttributeName": "ciscoIpPhoneAlertOnlyInfo",
+    "TranslatedAttribute": "Cisco IP Phone integration supports alert notifications only.",
+    "Language": "English"
+  },
+  "ciscoIpPhoneNoResponseInfo": {
+    "AttributeName": "ciscoIpPhoneNoResponseInfo",
+    "TranslatedAttribute": "Users will not be able to respond from Cisco phones.",
+    "Language": "English"
+  },
+  "ciscoIpPhoneRespondElsewhereInfo": {
+    "AttributeName": "ciscoIpPhoneRespondElsewhereInfo",
+    "TranslatedAttribute": "Users will continue responding through Teams, SMS, WhatsApp, or Voice Call.",
+    "Language": "English"
+  },
+  "cucmUrl": {
+    "AttributeName": "cucmUrl",
+    "TranslatedAttribute": "CUCM URL",
+    "Language": "English"
+  },
+  "username": {
+    "AttributeName": "username",
+    "TranslatedAttribute": "Username",
+    "Language": "English"
+  },
+  "password": {
+    "AttributeName": "password",
+    "TranslatedAttribute": "Password",
+    "Language": "English"
+  },
+  "verifyConnection": {
+    "AttributeName": "verifyConnection",
+    "TranslatedAttribute": "Verify Connection",
+    "Language": "English"
+  },
+  "verifying": {
+    "AttributeName": "verifying",
+    "TranslatedAttribute": "Verifying...",
+    "Language": "English"
+  },
+  "ciscoFillAllFields": {
+    "AttributeName": "ciscoFillAllFields",
+    "TranslatedAttribute": "Enter CUCM URL, Username, and Password before verifying.",
+    "Language": "English"
+  },
+  "ciscoConnectionVerified": {
+    "AttributeName": "ciscoConnectionVerified",
+    "TranslatedAttribute": "Connection verified successfully.",
+    "Language": "English"
+  },
+  "ciscoConnectionFailed": {
+    "AttributeName": "ciscoConnectionFailed",
+    "TranslatedAttribute": "Could not verify CUCM connection.",
+    "Language": "English"
+  },
+  "ipSpeakers": {
+    "AttributeName": "ipSpeakers",
+    "TranslatedAttribute": "IP Speakers",
+    "Language": "English"
+  },
+  "sendAlertsViaIpSpeakers": {
+    "AttributeName": "sendAlertsViaIpSpeakers",
+    "TranslatedAttribute": "Send alert tones to Algo or Axis IP speakers",
+    "Language": "English"
+  },
+  "ipSpeakersAlertOnlyInfo": {
+    "AttributeName": "ipSpeakersAlertOnlyInfo",
+    "TranslatedAttribute": "IP Speakers integration supports alert notifications only.",
+    "Language": "English"
+  },
+  "digitalSignage": {
+    "AttributeName": "digitalSignage",
+    "TranslatedAttribute": "Digital Signage",
+    "Language": "English"
+  },
+  "sendAlertsViaDigitalSignage": {
+    "AttributeName": "sendAlertsViaDigitalSignage",
+    "TranslatedAttribute": "Send alert messages to BrightSign or Samsung displays",
+    "Language": "English"
+  },
+  "digitalSignageAlertOnlyInfo": {
+    "AttributeName": "digitalSignageAlertOnlyInfo",
+    "TranslatedAttribute": "Digital Signage integration supports alert notifications only.",
+    "Language": "English"
+  },
+  "vendor": {
+    "AttributeName": "vendor",
+    "TranslatedAttribute": "Vendor",
+    "Language": "English"
+  },
+  "deviceUrl": {
+    "AttributeName": "deviceUrl",
+    "TranslatedAttribute": "Device URL",
+    "Language": "English"
+  },
+  "apiPassword": {
+    "AttributeName": "apiPassword",
+    "TranslatedAttribute": "API Password",
+    "Language": "English"
+  },
+  "authMethod": {
+    "AttributeName": "authMethod",
+    "TranslatedAttribute": "Auth Method",
+    "Language": "English"
+  },
+  "tonePath": {
+    "AttributeName": "tonePath",
+    "TranslatedAttribute": "Tone Path",
+    "Language": "English"
+  },
+  "clipIndex": {
+    "AttributeName": "clipIndex",
+    "TranslatedAttribute": "Clip Index",
+    "Language": "English"
+  },
+  "clientId": {
+    "AttributeName": "clientId",
+    "TranslatedAttribute": "Client ID",
+    "Language": "English"
+  },
+  "clientSecret": {
+    "AttributeName": "clientSecret",
+    "TranslatedAttribute": "Client Secret",
+    "Language": "English"
+  },
+  "playerSerials": {
+    "AttributeName": "playerSerials",
+    "TranslatedAttribute": "Player Serial Numbers",
+    "Language": "English"
+  },
+  "serverUrl": {
+    "AttributeName": "serverUrl",
+    "TranslatedAttribute": "Server URL",
+    "Language": "English"
+  },
+  "deviceGroupId": {
+    "AttributeName": "deviceGroupId",
+    "TranslatedAttribute": "Device Group ID",
+    "Language": "English"
+  },
+  "deviceIds": {
+    "AttributeName": "deviceIds",
+    "TranslatedAttribute": "Device IDs",
+    "Language": "English"
+  },
+  "messagesUsed": {
+    "AttributeName": "messagesUsed",
+    "TranslatedAttribute": "messages used",
+    "Language": "English"
+  },
+  "minutesUsed": {
+    "AttributeName": "minutesUsed",
+    "TranslatedAttribute": "minutes used",
+    "Language": "English"
+  },
+  "office365Configuration": {
+    "AttributeName": "office365Configuration",
+    "TranslatedAttribute": "Office 365 Configuration",
+    "Language": "English"
+  },
+  "configuration": {
+    "AttributeName": "configuration",
+    "TranslatedAttribute": "Configuration",
+    "Language": "English"
+  },
+  "countryUsedToFilterRecipientsAndEmergencyContacts": {
+    "AttributeName": "countryUsedToFilterRecipientsAndEmergencyContacts",
+    "TranslatedAttribute": "Used to filter recipients and for emergency contacts",
+    "Language": "English"
+  },
+  "cityUsedToFilterRecipientsAndEmergencyContacts": {
+    "AttributeName": "cityUsedToFilterRecipientsAndEmergencyContacts",
+    "TranslatedAttribute": "Used to filter recipients and for emergency contacts",
+    "Language": "English"
+  },
+  "departmentUsedToFilterRecipients": {
+    "AttributeName": "departmentUsedToFilterRecipients",
+    "TranslatedAttribute": "Used to filter recipients",
+    "Language": "English"
+  },
+  "phoneNumbersUsedToSendMessagesNotStored": {
+    "AttributeName": "phoneNumbersUsedToSendMessagesNotStored",
+    "TranslatedAttribute": "Used to send messages (not stored)",
+    "Language": "English"
+  },
+  "sendNotificationsFor": {
+    "AttributeName": "sendNotificationsFor",
+    "TranslatedAttribute": "Send notifications for",
+    "Language": "English"
+  },
+  "incidentFollowUp": {
+    "AttributeName": "incidentFollowUp",
+    "TranslatedAttribute": "Incident follow-up",
+    "Language": "English"
+  },
+  "smsContent": {
+    "AttributeName": "smsContent",
+    "TranslatedAttribute": "SMS content",
+    "Language": "English"
+  },
+  "preferredNumber": {
+    "AttributeName": "preferredNumber",
+    "TranslatedAttribute": "Preferred number",
+    "Language": "English"
+  },
+  "sos": {
+    "AttributeName": "sos",
+    "TranslatedAttribute": "SOS",
+    "Language": "English"
+  },
+  "times": {
+    "AttributeName": "times",
+    "TranslatedAttribute": "times",
+    "Language": "English"
+  },
+  "interval": {
+    "AttributeName": "interval",
+    "TranslatedAttribute": "Interval",
+    "Language": "English"
+  },
+  "recipients": {
+    "AttributeName": "recipients",
+    "TranslatedAttribute": "Recipients",
+    "Language": "English"
+  },
+  "sosResponders": {
+    "AttributeName": "sosResponders",
+    "TranslatedAttribute": "SOS responders",
+    "Language": "English"
+  },
+  "sosInitiatorAndFirstResponder": {
+    "AttributeName": "sosInitiatorAndFirstResponder",
+    "TranslatedAttribute": "SOS initiator, first responder",
+    "Language": "English"
+  },
+  "manageColumns": {
+    "AttributeName": "manageColumns",
+    "TranslatedAttribute": "Manage columns",
+    "Language": "English"
+  },
+  "defaultSosInitiatorMessage": {
+    "AttributeName": "defaultSosInitiatorMessage",
+    "TranslatedAttribute": "We tried contacting SOS responders, but did not receive a response.\nIf you need immediate help, please contact local emergency services or your safety team.",
+    "Language": "English"
+  },
+  "defaultSosAllRespondersMessage": {
+    "AttributeName": "defaultSosAllRespondersMessage",
+    "TranslatedAttribute": "No confirmation has been received that the user is safe.\nAdditional assistance may be required.",
+    "Language": "English"
+  },
+  "choosePhoneSource": {
+    "AttributeName": "choosePhoneSource",
+    "TranslatedAttribute": "Choose how you want to get phone numbers for your users.",
+    "Language": "English"
+  },
+  "getPhoneFromOffice365": {
+    "AttributeName": "getPhoneFromOffice365",
+    "TranslatedAttribute": "Get from Office 365",
+    "Language": "English"
+  },
+  "getPhoneFromOffice365Description": {
+    "AttributeName": "getPhoneFromOffice365Description",
+    "TranslatedAttribute": "We will prompt the admin to grant permission to read phone numbers from Office 365.",
+    "Language": "English"
+  },
+  "useSpreadsheetImport": {
+    "AttributeName": "useSpreadsheetImport",
+    "TranslatedAttribute": "Use Spreadsheet import",
+    "Language": "English"
+  },
+  "useSpreadsheetImportDescription": {
+    "AttributeName": "useSpreadsheetImportDescription",
+    "TranslatedAttribute": "Export the user list, add phone numbers, and import it back.",
+    "Language": "English"
+  },
+  "import": {
+    "AttributeName": "import",
+    "TranslatedAttribute": "Import",
+    "Language": "English"
+  },
+  "phoneExportSuccess": {
+    "AttributeName": "phoneExportSuccess",
+    "TranslatedAttribute": "Phone numbers exported successfully.",
+    "Language": "English"
+  },
+  "phoneExportFailed": {
+    "AttributeName": "phoneExportFailed",
+    "TranslatedAttribute": "Failed to export phone numbers.",
+    "Language": "English"
+  },
+  "phoneImportFailed": {
+    "AttributeName": "phoneImportFailed",
+    "TranslatedAttribute": "Failed to import phone numbers.",
+    "Language": "English"
+  },
+  "phoneImportSuccess": {
+    "AttributeName": "phoneImportSuccess",
+    "TranslatedAttribute": "Phone numbers imported successfully.",
+    "Language": "English"
+  },
+  "phoneImportNoRows": {
+    "AttributeName": "phoneImportNoRows",
+    "TranslatedAttribute": "No rows found in the imported file.",
+    "Language": "English"
+  },
+  "phoneImportMissingEmail": {
+    "AttributeName": "phoneImportMissingEmail",
+    "TranslatedAttribute": "Row must include Email",
+    "Language": "English"
+  },
+  "phoneImportMissingIdentity": {
+    "AttributeName": "phoneImportMissingIdentity",
+    "TranslatedAttribute": "Row must include Email or User ID",
+    "Language": "English"
+  },
+  "phoneImportNoValidRows": {
+    "AttributeName": "phoneImportNoValidRows",
+    "TranslatedAttribute": "No phone numbers to import. Fill in the Phone Number column for users you want to update.",
+    "Language": "English"
+  },
+  "phoneImportInvalidUserId": {
+    "AttributeName": "phoneImportInvalidUserId",
+    "TranslatedAttribute": "User ID looks invalid. Re-export the file and do not edit the User ID column in Excel.",
+    "Language": "English"
+  },
+  "phoneImportSummaryTitle": {
+    "AttributeName": "phoneImportSummaryTitle",
+    "TranslatedAttribute": "Import summary",
+    "Language": "English"
+  },
+  "phoneImportUpdated": {
+    "AttributeName": "phoneImportUpdated",
+    "TranslatedAttribute": "Updated",
+    "Language": "English"
+  },
+  "phoneImportCleared": {
+    "AttributeName": "phoneImportCleared",
+    "TranslatedAttribute": "Cleared",
+    "Language": "English"
+  },
+  "phoneImportNotFound": {
+    "AttributeName": "phoneImportNotFound",
+    "TranslatedAttribute": "Not found",
+    "Language": "English"
+  },
+  "phoneImportInvalid": {
+    "AttributeName": "phoneImportInvalid",
+    "TranslatedAttribute": "Invalid",
+    "Language": "English"
+  },
+  "phoneImportErrors": {
+    "AttributeName": "phoneImportErrors",
+    "TranslatedAttribute": "Errors",
+    "Language": "English"
+  },
+  "phoneImportRow": {
+    "AttributeName": "phoneImportRow",
+    "TranslatedAttribute": "Row",
+    "Language": "English"
+  },
+  "configureLocations": {
+    "AttributeName": "configureLocations",
+    "TranslatedAttribute": "Configure Locations",
+    "Language": "English"
+  },
+  "addLocation": {
+    "AttributeName": "addLocation",
+    "TranslatedAttribute": "Add Location",
+    "Language": "English"
+  },
+  "selectLocation": {
+    "AttributeName": "selectLocation",
+    "TranslatedAttribute": "Select location",
+    "Language": "English"
+  },
+  "noLocationsConfigured": {
+    "AttributeName": "noLocationsConfigured",
+    "TranslatedAttribute": "No locations configured.",
+    "Language": "English"
+  },
+  "noLocationsFound": {
+    "AttributeName": "noLocationsFound",
+    "TranslatedAttribute": "No locations found",
+    "Language": "English"
+  },
+  "noLocationSet": {
+    "AttributeName": "noLocationSet",
+    "TranslatedAttribute": "No location set",
+    "Language": "English"
+  },
+  "oneLocationConfigured": {
+    "AttributeName": "oneLocationConfigured",
+    "TranslatedAttribute": "1 location configured",
+    "Language": "English"
+  },
+  "locationsConfigured": {
+    "AttributeName": "locationsConfigured",
+    "TranslatedAttribute": "{count} locations configured",
+    "Language": "English"
+  },
+  "enableIntegration": {
+    "AttributeName": "enableIntegration",
+    "TranslatedAttribute": "Enable Integration",
+    "Language": "English"
+  },
+  "enabled": {
+    "AttributeName": "enabled",
+    "TranslatedAttribute": "Enabled",
+    "Language": "English"
+  },
+  "showingLocationsCount": {
+    "AttributeName": "showingLocationsCount",
+    "TranslatedAttribute": "Showing 1 to {count} of {count} locations",
+    "Language": "English"
+  },
+  "translateMessageForRecipients": {
+    "AttributeName": "translateMessageForRecipients",
+    "TranslatedAttribute": "Translate message for recipients",
+    "Language": "English"
+  },
+  "translatedIntoXLanguages": {
+    "AttributeName": "translatedIntoXLanguages",
+    "TranslatedAttribute": "This message will be translated into {count} languages",
+    "Language": "English"
+  },
+  "viewTranslations": {
+    "AttributeName": "viewTranslations",
+    "TranslatedAttribute": "View translations",
+    "Language": "English"
+  },
+  "detectingLanguagesAndTranslating": {
+    "AttributeName": "detectingLanguagesAndTranslating",
+    "TranslatedAttribute": "Detecting languages and translating...",
+    "Language": "English"
+  },
+  "translationPreview": {
+    "AttributeName": "translationPreview",
+    "TranslatedAttribute": "Translation Preview",
+    "Language": "English"
+  },
+  "translationPreviewBanner": {
+    "AttributeName": "translationPreviewBanner",
+    "TranslatedAttribute": "The app has detected {count} distinct languages in the selected team. Recipients will automatically receive the translated version based on their Teams language settings.",
+    "Language": "English"
+  },
+  "originalEnglish": {
+    "AttributeName": "originalEnglish",
+    "TranslatedAttribute": "ORIGINAL (ENGLISH)",
+    "Language": "English"
+  },
+  "translationNotAvailable": {
+    "AttributeName": "translationNotAvailable",
+    "TranslatedAttribute": "Translation not available for this language",
+    "Language": "English"
+  },
+  "closePreview": {
+    "AttributeName": "closePreview",
+    "TranslatedAttribute": "Close Preview",
+    "Language": "English"
+  },
+  "noAdditionalLanguagesDetected": {
+    "AttributeName": "noAdditionalLanguagesDetected",
+    "TranslatedAttribute": "No additional languages detected for the selected recipients.",
+    "Language": "English"
+  },
+  "sosHistoryDialogTitle": {
+    "AttributeName": "sosHistoryDialogTitle",
+    "TranslatedAttribute": "SOS History",
+    "Language": "English"
+  },
+  "noHistoryAvailable": {
+    "AttributeName": "noHistoryAvailable",
+    "TranslatedAttribute": "No history available.",
+    "Language": "English"
+  },
+  "sosHistoryStartedSOS": {
+    "AttributeName": "sosHistoryStartedSOS",
+    "TranslatedAttribute": "{name} started an SOS",
+    "Language": "English"
+  },
+  "sosHistorySentTo": {
+    "AttributeName": "sosHistorySentTo",
+    "TranslatedAttribute": "SOS sent to {recipient} via {channel}",
+    "Language": "English"
+  },
+  "sosHistoryAddedMessage": {
+    "AttributeName": "sosHistoryAddedMessage",
+    "TranslatedAttribute": "{name} added a message:",
+    "Language": "English"
+  },
+  "sosHistoryAcceptedResponder": {
+    "AttributeName": "sosHistoryAcceptedResponder",
+    "TranslatedAttribute": "{name} accepted the SOS and is now the first responder",
+    "Language": "English"
+  },
+  "sosHistoryClosedSOS": {
+    "AttributeName": "sosHistoryClosedSOS",
+    "TranslatedAttribute": "{name} closed the SOS",
+    "Language": "English"
+  },
+  "sosHistoryNotifiedClosed": {
+    "AttributeName": "sosHistoryNotifiedClosed",
+    "TranslatedAttribute": "{name} was notified that the SOS is closed",
+    "Language": "English"
+  },
+  "sosHistoryFailedToSendTo": {
+    "AttributeName": "sosHistoryFailedToSendTo",
+    "TranslatedAttribute": "Failed to send SOS to {name} via {channel}",
+    "Language": "English"
+  },
+  "sosHistoryMessageSentTo": {
+    "AttributeName": "sosHistoryMessageSentTo",
+    "TranslatedAttribute": "SOS sent to {name} via {channel}",
+    "Language": "English"
+  },
+  "sosHistoryNoResponse": {
+    "AttributeName": "sosHistoryNoResponse",
+    "TranslatedAttribute": "No user responded after {count} follow-ups",
+    "Language": "English"
+  },
+  "sosHistoryFollowUpSentTo": {
+    "AttributeName": "sosHistoryFollowUpSentTo",
+    "TranslatedAttribute": "Follow-up #{count} sent to {name}",
+    "Language": "English"
+  },
+  "sosHistoryFollowUpSent": {
+    "AttributeName": "sosHistoryFollowUpSent",
+    "TranslatedAttribute": "Follow-up #{count} sent",
+    "Language": "English"
+  },
+  "sosHistoryFollowUpFailed": {
+    "AttributeName": "sosHistoryFollowUpFailed",
+    "TranslatedAttribute": "Failed to send SOS follow-up via {channel}",
+    "Language": "English"
+  },
+  "sosHistoryEscalationSent": {
+    "AttributeName": "sosHistoryEscalationSent",
+    "TranslatedAttribute": "Message sent to additional responders due to no confirmation",
+    "Language": "English"
+  },
+  "sosHistoryEscalationFailed": {
+    "AttributeName": "sosHistoryEscalationFailed",
+    "TranslatedAttribute": "Failed to send escalation message via {channel}",
+    "Language": "English"
+  },
+  "sosHistoryTeamsChatStarted": {
+    "AttributeName": "sosHistoryTeamsChatStarted",
+    "TranslatedAttribute": "{name} started a Teams chat with {recipient}",
+    "Language": "English"
+  },
+  "sosHistoryTeamsCallStarted": {
+    "AttributeName": "sosHistoryTeamsCallStarted",
+    "TranslatedAttribute": "{name} started a Teams call with {recipient}",
+    "Language": "English"
+  },
+  "showOriginalText": {
+    "AttributeName": "showOriginalText",
+    "TranslatedAttribute": "Show Original Text",
+    "Language": "English"
+  },
+  "viewOriginalMessage": {
+    "AttributeName": "viewOriginalMessage",
+    "TranslatedAttribute": "View original message",
+    "Language": "English"
+  },
+  "viewOnOfficialWebsite": {
+    "AttributeName": "viewOnOfficialWebsite",
+    "TranslatedAttribute": "View on Official Website",
+    "Language": "English"
+  },
+  "showTranslatedText": {
+    "AttributeName": "showTranslatedText",
+    "TranslatedAttribute": "Show Translated Text",
+    "Language": "English"
+  },
+  "weatherAlertCategoryLabel": {
+    "AttributeName": "weatherAlertCategoryLabel",
+    "TranslatedAttribute": "Category",
+    "Language": "English"
+  },
+  "weatherAlertLevelLabel": {
+    "AttributeName": "weatherAlertLevelLabel",
+    "TranslatedAttribute": "Level",
+    "Language": "English"
+  },
+  "weatherAlertStartTimeLabel": {
+    "AttributeName": "weatherAlertStartTimeLabel",
+    "TranslatedAttribute": "Start Time",
+    "Language": "English"
+  },
+  "weatherAlertEndTimeLabel": {
+    "AttributeName": "weatherAlertEndTimeLabel",
+    "TranslatedAttribute": "End Time",
+    "Language": "English"
+  },
+  "translatingAlertDetails": {
+    "AttributeName": "translatingAlertDetails",
+    "TranslatedAttribute": "Translating alert details...",
+    "Language": "English"
+  },
+  "openingCreateIncident": {
+    "AttributeName": "openingCreateIncident",
+    "TranslatedAttribute": "Opening create incident...",
+    "Language": "English"
+  },
+  "sosHistoryConfirmationSent": {
+    "AttributeName": "sosHistoryConfirmationSent",
+    "TranslatedAttribute": "Confirmation message sent to {names}",
+    "Language": "English"
+  },
+  "getMobileApp": {
+    "AttributeName": "getMobileApp",
+    "TranslatedAttribute": "Get mobile app",
+    "Language": "English"
+  },
+  "getDesktopApp": {
+    "AttributeName": "getDesktopApp",
+    "TranslatedAttribute": "Get desktop app",
+    "Language": "English"
+  },
+  "setUpSafetyCheckMobile": {
+    "AttributeName": "setUpSafetyCheckMobile",
+    "TranslatedAttribute": "Set Up Safety Check Mobile",
+    "Language": "English"
+  },
+  "setUpSafetyCheckDesktop": {
+    "AttributeName": "setUpSafetyCheckDesktop",
+    "TranslatedAttribute": "Set Up Safety Check Desktop",
+    "Language": "English"
+  },
+  "downloadTheMobileApp": {
+    "AttributeName": "downloadTheMobileApp",
+    "TranslatedAttribute": "Download the mobile app",
+    "Language": "English"
+  },
+  "downloadTheDesktopApp": {
+    "AttributeName": "downloadTheDesktopApp",
+    "TranslatedAttribute": "Download the desktop app",
+    "Language": "English"
+  },
+  "installSafetyCheckOnYourPhone": {
+    "AttributeName": "installSafetyCheckOnYourPhone",
+    "TranslatedAttribute": "Install Safety Check on your phone.",
+    "Language": "English"
+  },
+  "installSafetyCheckOnYourComputer": {
+    "AttributeName": "installSafetyCheckOnYourComputer",
+    "TranslatedAttribute": "Install Safety Check on your computer.",
+    "Language": "English"
+  },
+  "downloadForAndroid": {
+    "AttributeName": "downloadForAndroid",
+    "TranslatedAttribute": "Download for Android",
+    "Language": "English"
+  },
+  "downloadForIos": {
+    "AttributeName": "downloadForIos",
+    "TranslatedAttribute": "Download for iOS",
+    "Language": "English"
+  },
+  "downloadForWindows": {
+    "AttributeName": "downloadForWindows",
+    "TranslatedAttribute": "Download for Windows",
+    "Language": "English"
+  },
+  "comingSoon": {
+    "AttributeName": "comingSoon",
+    "TranslatedAttribute": "Coming soon",
+    "Language": "English"
+  },
+  "generateACode": {
+    "AttributeName": "generateACode",
+    "TranslatedAttribute": "Generate a code",
+    "Language": "English"
+  },
+  "generateOneTimeCodeToConnectMobile": {
+    "AttributeName": "generateOneTimeCodeToConnectMobile",
+    "TranslatedAttribute": "Generate a one-time code to connect your mobile app.",
+    "Language": "English"
+  },
+  "generateOneTimeCodeToConnectDesktop": {
+    "AttributeName": "generateOneTimeCodeToConnectDesktop",
+    "TranslatedAttribute": "Generate a one-time code to connect your desktop app.",
+    "Language": "English"
+  },
+  "generateCode": {
+    "AttributeName": "generateCode",
+    "TranslatedAttribute": "Generate Code",
+    "Language": "English"
+  },
+  "generatingCode": {
+    "AttributeName": "generatingCode",
+    "TranslatedAttribute": "Generating code...",
+    "Language": "English"
+  },
+  "enterTheCodeInSafetyCheckMobile": {
+    "AttributeName": "enterTheCodeInSafetyCheckMobile",
+    "TranslatedAttribute": "Enter the code in Safety Check Mobile",
+    "Language": "English"
+  },
+  "enterTheCodeInSafetyCheckDesktop": {
+    "AttributeName": "enterTheCodeInSafetyCheckDesktop",
+    "TranslatedAttribute": "Enter the code in Safety Check Desktop",
+    "Language": "English"
+  },
+  "enter6DigitCodeInMobileApp": {
+    "AttributeName": "enter6DigitCodeInMobileApp",
+    "TranslatedAttribute": "Enter the 6-digit code shown below in the mobile app.",
+    "Language": "English"
+  },
+  "enter6DigitCodeInDesktopApp": {
+    "AttributeName": "enter6DigitCodeInDesktopApp",
+    "TranslatedAttribute": "Enter the 6-digit code shown below in the desktop app.",
+    "Language": "English"
+  },
+  "copyCode": {
+    "AttributeName": "copyCode",
+    "TranslatedAttribute": "Copy Code",
+    "Language": "English"
+  },
+  "copied": {
+    "AttributeName": "copied",
+    "TranslatedAttribute": "Copied",
+    "Language": "English"
+  },
+  "generateNewCode": {
+    "AttributeName": "generateNewCode",
+    "TranslatedAttribute": "Generate New Code",
+    "Language": "English"
+  },
+  "codeValidFor10MinsOnly": {
+    "AttributeName": "codeValidFor10MinsOnly",
+    "TranslatedAttribute": "This code will be valid for 10 mins only",
+    "Language": "English"
+  },
+  "pairingCodeWillAppearHere": {
+    "AttributeName": "pairingCodeWillAppearHere",
+    "TranslatedAttribute": "Pairing code will appear here",
+    "Language": "English"
+  },
+  "pairingCodeLabel": {
+    "AttributeName": "pairingCodeLabel",
+    "TranslatedAttribute": "Pairing code",
+    "Language": "English"
+  },
+  "userConsent": {
+    "AttributeName": "userConsent",
+    "TranslatedAttribute": "User Consent",
+    "Language": "English"
+  },
+  "requestConsentForNotifications": {
+    "AttributeName": "requestConsentForNotifications",
+    "TranslatedAttribute": "Request consent from users to receive notifications via SMS, WhatsApp, Email, and Voice Calls.",
+    "Language": "English"
+  },
+  "sendingConsentRequests": {
+    "AttributeName": "sendingConsentRequests",
+    "TranslatedAttribute": "Consent requests are being sent. You can continue doing other things in the meantime.",
+    "Language": "English"
+  },
+  "consentRequestsSentSuccessfully": {
+    "AttributeName": "consentRequestsSentSuccessfully",
+    "TranslatedAttribute": "Your messages have been sent",
+    "Language": "English"
+  },
+  "consentRequestSentSuccessfully": {
+    "AttributeName": "consentRequestSentSuccessfully",
+    "TranslatedAttribute": "Your messages have been sent",
+    "Language": "English"
+  },
+  "consentRequestSentSuccessfullyWithRecipientCount": {
+    "AttributeName": "consentRequestSentSuccessfullyWithRecipientCount",
+    "TranslatedAttribute": "Consent request sent successfully. Messages are being delivered to {count} recipients. Delivery may take some time.",
+    "Language": "English"
+  },
+  "consentMessageOnlySentToUsersWhoHaveNotConsented": {
+    "AttributeName": "consentMessageOnlySentToUsersWhoHaveNotConsented",
+    "TranslatedAttribute": "Consent requests will only be sent to users who have not consented.",
+    "Language": "English"
+  },
+  "sendConsentRequestsSubtitle": {
+    "AttributeName": "sendConsentRequestsSubtitle",
+    "TranslatedAttribute": "Send consent requests for the notification channels you select.",
+    "Language": "English"
+  },
+  "channelsSectionTitle": {
+    "AttributeName": "channelsSectionTitle",
+    "TranslatedAttribute": "Channels",
+    "Language": "English"
+  },
+  "selectChannelsThatRequireConsent": {
+    "AttributeName": "selectChannelsThatRequireConsent",
+    "TranslatedAttribute": "Consent will be requested for these channels.",
+    "Language": "English"
+  },
+  "messageSectionTitle": {
+    "AttributeName": "messageSectionTitle",
+    "TranslatedAttribute": "Message",
+    "Language": "English"
+  },
+  "usersWillReceiveConsentMessage": {
+    "AttributeName": "usersWillReceiveConsentMessage",
+    "TranslatedAttribute": "Users will receive this message in the Safety Check chat.",
+    "Language": "English"
+  },
+  "previewMessage": {
+    "AttributeName": "previewMessage",
+    "TranslatedAttribute": "Preview",
+    "Language": "English"
+  },
+  "defaultConsentMessage": {
+    "AttributeName": "defaultConsentMessage",
+    "TranslatedAttribute": "I hereby consent to receive messages from Safety Check through SMS, WhatsApp, Voice Calls, and Email.",
+    "Language": "English"
+  },
+  "markSosRequestAsClosed": {
+    "AttributeName": "markSosRequestAsClosed",
+    "TranslatedAttribute": "Mark as Closed",
+    "Language": "English"
+  },
+  "noRequestSent": {
+    "AttributeName": "noRequestSent",
+    "TranslatedAttribute": "No request sent",
+    "Language": "English"
+  },
+  "consentEligibleUserCount": {
+    "AttributeName": "consentEligibleUserCount",
+    "TranslatedAttribute": "{total} users",
+    "Language": "English"
+  },
+  "usersConsentedCount": {
+    "AttributeName": "usersConsentedCount",
+    "TranslatedAttribute": "{optedIn} of {total} users consented",
+    "Language": "English"
+  },
+  "viewConsentStatus": {
+    "AttributeName": "viewConsentStatus",
+    "TranslatedAttribute": "View consent status",
+    "Language": "English"
+  },
+  "consented": {
+    "AttributeName": "consented",
+    "TranslatedAttribute": "consented",
+    "Language": "English"
+  },
+  "consentedStatus": {
+    "AttributeName": "consentedStatus",
+    "TranslatedAttribute": "Consented",
+    "Language": "English"
+  },
+  "notConsented": {
+    "AttributeName": "notConsented",
+    "TranslatedAttribute": "Not consented",
+    "Language": "English"
+  },
+  "noResponse": {
+    "AttributeName": "noResponse",
+    "TranslatedAttribute": "Not consented",
+    "Language": "English"
+  },
+  "searchByName": {
+    "AttributeName": "searchByName",
+    "TranslatedAttribute": "Search by name",
+    "Language": "English"
+  },
+  "filter": {
+    "AttributeName": "filter",
+    "TranslatedAttribute": "Filter",
+    "Language": "English"
+  },
+  "chooseColumns": {
+    "AttributeName": "chooseColumns",
+    "TranslatedAttribute": "Choose columns",
+    "Language": "English"
+  },
+  "responsesFor": {
+    "AttributeName": "responsesFor",
+    "TranslatedAttribute": "Responses for",
+    "Language": "English"
+  },
+  "searchByNameOrEmail": {
+    "AttributeName": "searchByNameOrEmail",
+    "TranslatedAttribute": "Search by name",
+    "Language": "English"
+  },
+  "showingUsersRange": {
+    "AttributeName": "showingUsersRange",
+    "TranslatedAttribute": "Showing {from} to {to} of {total} people",
+    "Language": "English"
+  },
+  "voiceCalls": {
+    "AttributeName": "voiceCalls",
+    "TranslatedAttribute": "Voice Calls",
+    "Language": "English"
+  },
+  "youAreReadyToUseSafetyCheck": {
+    "AttributeName": "youAreReadyToUseSafetyCheck",
+    "TranslatedAttribute": "You are ready to use Safety Check",
+    "Language": "English"
+  },
+  "addYourColleaguesToStartSendingMoreSafetyChecks": {
+    "AttributeName": "addYourColleaguesToStartSendingMoreSafetyChecks",
+    "TranslatedAttribute": "Add your Colleagues to start sending more safety checks.",
+    "Language": "English"
+  },
+  "addToATeam": {
+    "AttributeName": "addToATeam",
+    "TranslatedAttribute": "Add to a Team",
+    "Language": "English"
+  },
+  "inviteColleagues": {
+    "AttributeName": "inviteColleagues",
+    "TranslatedAttribute": "Invite Colleagues",
+    "Language": "English"
+  },
+  "enterpriseSetup": {
+    "AttributeName": "enterpriseSetup",
+    "TranslatedAttribute": "Enterprise Setup",
+    "Language": "English"
+  },
+  "closeBanner": {
+    "AttributeName": "closeBanner",
+    "TranslatedAttribute": "Close banner",
+    "Language": "English"
+  },
+  "chooseHowYouWantToDeploySafetyCheckAcrossYourOrganization": {
+    "AttributeName": "chooseHowYouWantToDeploySafetyCheckAcrossYourOrganization",
+    "TranslatedAttribute": "Choose how you want to deploy Safety Check across your organization.",
+    "Language": "English"
+  },
+  "deployToSelectedUsers": {
+    "AttributeName": "deployToSelectedUsers",
+    "TranslatedAttribute": "Deploy to Selected Users",
+    "Language": "English"
+  },
+  "startWithAPilotGroupAndExpandGradually": {
+    "AttributeName": "startWithAPilotGroupAndExpandGradually",
+    "TranslatedAttribute": "Start with a pilot group and expand gradually.",
+    "Language": "English"
+  },
+  "deployToEveryone": {
+    "AttributeName": "deployToEveryone",
+    "TranslatedAttribute": "Deploy to Everyone",
+    "Language": "English"
+  },
+  "makeSafetyCheckAvailableAcrossYourOrganization": {
+    "AttributeName": "makeSafetyCheckAvailableAcrossYourOrganization",
+    "TranslatedAttribute": "Make Safety Check available across your organization.",
+    "Language": "English"
+  },
+  "downloadInstructions": {
+    "AttributeName": "downloadInstructions",
+    "TranslatedAttribute": "Download Instructions",
+    "Language": "English"
+  },
+  "closeEnterpriseSetup": {
+    "AttributeName": "closeEnterpriseSetup",
+    "TranslatedAttribute": "Close enterprise setup",
+    "Language": "English"
+  },
+  "noLanguagesFound": {
+    "AttributeName": "noLanguagesFound",
+    "TranslatedAttribute": "No languages found",
+    "Language": "English"
+  },
+  "placeholderIncidentCreator": {
+    "AttributeName": "placeholderIncidentCreator",
+    "TranslatedAttribute": "IncidentCreator",
+    "Language": "English"
+  },
+  "placeholderIncidentTitle": {
+    "AttributeName": "placeholderIncidentTitle",
+    "TranslatedAttribute": "IncidentTitle",
+    "Language": "English"
+  },
+  "justNow": {
+    "AttributeName": "justNow",
+    "TranslatedAttribute": "Just now",
+    "Language": "English"
+  },
+  "oneMinuteAgo": {
+    "AttributeName": "oneMinuteAgo",
+    "TranslatedAttribute": "1 minute ago",
+    "Language": "English"
+  },
+  "minutesAgo": {
+    "AttributeName": "minutesAgo",
+    "TranslatedAttribute": "{count} minutes ago",
+    "Language": "English"
+  },
+  "oneHourAgo": {
+    "AttributeName": "oneHourAgo",
+    "TranslatedAttribute": "1 hour ago",
+    "Language": "English"
+  },
+  "hoursAgo": {
+    "AttributeName": "hoursAgo",
+    "TranslatedAttribute": "{count} hours ago",
+    "Language": "English"
+  },
+  "yesterday": {
+    "AttributeName": "yesterday",
+    "TranslatedAttribute": "Yesterday",
+    "Language": "English"
+  },
+  "daysAgo": {
+    "AttributeName": "daysAgo",
+    "TranslatedAttribute": "{count} days ago",
+    "Language": "English"
+  },
+  "deleteThisOccurrenceOnly": {
+    "AttributeName": "deleteThisOccurrenceOnly",
+    "TranslatedAttribute": "Delete occurrence",
+    "Language": "English"
+  },
+  "and": {
+    "AttributeName": "and",
+    "TranslatedAttribute": "and",
+    "Language": "English"
+  },
+  "defaultConsentMessagePrefix": {
+    "AttributeName": "defaultConsentMessagePrefix",
+    "TranslatedAttribute": "I hereby consent to receive messages from Safety Check",
+    "Language": "English"
+  },
+  "defaultConsentMessageThroughChannels": {
+    "AttributeName": "defaultConsentMessageThroughChannels",
+    "TranslatedAttribute": "I hereby consent to receive messages from Safety Check through {channels}.",
+    "Language": "English"
+  },
+  "activeSOSRequestsTable": {
+    "AttributeName": "activeSOSRequestsTable",
+    "TranslatedAttribute": "Active SOS requests table",
+    "Language": "English"
+  },
+  "addSafetyCheckToATeam": {
+    "AttributeName": "addSafetyCheckToATeam",
+    "TranslatedAttribute": "Add Safety Check to a Team",
+    "Language": "English"
+  },
+  "adminMarkedSafe": {
+    "AttributeName": "adminMarkedSafe",
+    "TranslatedAttribute": "Admin marked safe",
+    "Language": "English"
+  },
+  "afterOpeningTheLinkTheyNeedTo": {
+    "AttributeName": "afterOpeningTheLinkTheyNeedTo",
+    "TranslatedAttribute": "After opening the link, they will simply need to",
+    "Language": "English"
+  },
+  "andThen": {
+    "AttributeName": "andThen",
+    "TranslatedAttribute": "and then",
+    "Language": "English"
+  },
+  "areYouSafeLogo": {
+    "AttributeName": "areYouSafeLogo",
+    "TranslatedAttribute": "AreYouSafe",
+    "Language": "English"
+  },
+  "chooseA": {
+    "AttributeName": "chooseA",
+    "TranslatedAttribute": "Choose a",
+    "Language": "English"
+  },
+  "copyAndShareThisLinkWithYourColleagues": {
+    "AttributeName": "copyAndShareThisLinkWithYourColleagues",
+    "TranslatedAttribute": "Copy and share this link with your colleagues.",
+    "Language": "English"
+  },
+  "doNotShowAgain": {
+    "AttributeName": "doNotShowAgain",
+    "TranslatedAttribute": "Do not show again",
+    "Language": "English"
+  },
+  "failedToDeleteTheOccurrence": {
+    "AttributeName": "failedToDeleteTheOccurrence",
+    "TranslatedAttribute": "Failed to delete the occurrence",
+    "Language": "English"
+  },
+  "fewClicksAwayFromGettingTeamStarted": {
+    "AttributeName": "fewClicksAwayFromGettingTeamStarted",
+    "TranslatedAttribute": "You are just a few clicks away from getting your team started.",
+    "Language": "English"
+  },
+  "freePlanLimitBannerMessage": {
+    "AttributeName": "freePlanLimitBannerMessage",
+    "TranslatedAttribute": "You have reached the free plan limit of 10 users.",
+    "Language": "English"
+  },
+  "freePlanLimitBannerSuffix": {
+    "AttributeName": "freePlanLimitBannerSuffix",
+    "TranslatedAttribute": "to add more users.",
+    "Language": "English"
+  },
+  "go": {
+    "AttributeName": "go",
+    "TranslatedAttribute": "Go",
+    "Language": "English"
+  },
+  "icons": {
+    "AttributeName": "icons",
+    "TranslatedAttribute": "Actions",
+    "Language": "English"
+  },
+  "invitationLink": {
+    "AttributeName": "invitationLink",
+    "TranslatedAttribute": "Invitation Link",
+    "Language": "English"
+  },
+  "next": {
+    "AttributeName": "next",
+    "TranslatedAttribute": "Next",
+    "Language": "English"
+  },
+  "noCity": {
+    "AttributeName": "noCity",
+    "TranslatedAttribute": "No city",
+    "Language": "English"
+  },
+  "noCountry": {
+    "AttributeName": "noCountry",
+    "TranslatedAttribute": "No country",
+    "Language": "English"
+  },
+  "noData": {
+    "AttributeName": "noData",
+    "TranslatedAttribute": "No data",
+    "Language": "English"
+  },
+  "ok": {
+    "AttributeName": "ok",
+    "TranslatedAttribute": "OK",
+    "Language": "English"
+  },
+  "onceYouClick": {
+    "AttributeName": "onceYouClick",
+    "TranslatedAttribute": "Once you click",
+    "Language": "English"
+  },
+  "previous": {
+    "AttributeName": "previous",
+    "TranslatedAttribute": "Previous",
+    "Language": "English"
+  },
+  "remove": {
+    "AttributeName": "remove",
+    "TranslatedAttribute": "Remove",
+    "Language": "English"
+  },
+  "safetyCheckAvailableToEveryoneInSelectedTeam": {
+    "AttributeName": "safetyCheckAvailableToEveryoneInSelectedTeam",
+    "TranslatedAttribute": "That is it! Safety Check will be available to everyone in the selected team.",
+    "Language": "English"
+  },
+  "selectAtLeastOneChannel": {
+    "AttributeName": "selectAtLeastOneChannel",
+    "TranslatedAttribute": "Select at least one channel to request consent.",
+    "Language": "English"
+  },
+  "theOccurrenceWasDeletedSuccessfully": {
+    "AttributeName": "theOccurrenceWasDeletedSuccessfully",
+    "TranslatedAttribute": "The occurrence was deleted successfully",
+    "Language": "English"
+  },
+  "theyllBeReadyToUseSafetyCheck": {
+    "AttributeName": "theyllBeReadyToUseSafetyCheck",
+    "TranslatedAttribute": "That is it! They will be ready to use Safety Check.",
+    "Language": "English"
+  },
+  "unableToDeleteThisOccurrence": {
+    "AttributeName": "unableToDeleteThisOccurrence",
+    "TranslatedAttribute": "Unable to delete this occurrence",
+    "Language": "English"
+  },
+  "usersPerPage": {
+    "AttributeName": "usersPerPage",
+    "TranslatedAttribute": "users per page",
+    "Language": "English"
+  },
+  "yourIncidentHasBeenSavedAsTemplate": {
+    "AttributeName": "yourIncidentHasBeenSavedAsTemplate",
+    "TranslatedAttribute": "Your incident has been saved as a template",
+    "Language": "English"
+  },
+  "yourIncidentHasBeenSavedToDrafts": {
+    "AttributeName": "yourIncidentHasBeenSavedToDrafts",
+    "TranslatedAttribute": "Your incident has been saved to the drafts folder",
+    "Language": "English"
+  },
+  "userNeedsAssistance": {
+    "AttributeName": "userNeedsAssistance",
+    "TranslatedAttribute": "{name} needs assistance.",
+    "Language": "English"
+  },
+  "someoneNeedsAssistance": {
+    "AttributeName": "someoneNeedsAssistance",
+    "TranslatedAttribute": "Someone needs assistance.",
+    "Language": "English"
+  },
+  "acceptAndRespond": {
+    "AttributeName": "acceptAndRespond",
+    "TranslatedAttribute": "Accept and respond",
+    "Language": "English"
+  },
+  "sosAlert": {
+    "AttributeName": "sosAlert",
+    "TranslatedAttribute": "SOS Alert",
+    "Language": "English"
+  },
+  "isYourFirstResponderAndIsHandlingYourSOS": {
+    "AttributeName": "isYourFirstResponderAndIsHandlingYourSOS",
+    "TranslatedAttribute": "{name} is your first responder and is handling your SOS.",
+    "Language": "English"
+  },
+  "youAreAlreadyTheFirstResponderForThisSOS": {
+    "AttributeName": "youAreAlreadyTheFirstResponderForThisSOS",
+    "TranslatedAttribute": "You are already the first responder for this SOS.",
+    "Language": "English"
+  },
+  "isAlreadyTheResponderForSosFrom": {
+    "AttributeName": "isAlreadyTheResponderForSosFrom",
+    "TranslatedAttribute": "{responder} is already the responder for the SOS request from {requester}",
+    "Language": "English"
+  },
+  "isTheFirstResponderForSosFrom": {
+    "AttributeName": "isTheFirstResponderForSosFrom",
+    "TranslatedAttribute": "{responder} is the first responder for the SOS request from {requester}.",
+    "Language": "English"
+  },
+  "youAreNowTheFirstResponder": {
+    "AttributeName": "youAreNowTheFirstResponder",
+    "TranslatedAttribute": "You are now the first responder.",
+    "Language": "English"
+  },
+  "andTheFollowingEmergencyContactsHaveBeenNotified": {
+    "AttributeName": "andTheFollowingEmergencyContactsHaveBeenNotified",
+    "TranslatedAttribute": "and the following emergency contacts have been notified:",
+    "Language": "English"
+  },
+  "hasBeenNotified": {
+    "AttributeName": "hasBeenNotified",
+    "TranslatedAttribute": "has been notified.",
+    "Language": "English"
+  },
+  "youAreNowTheFirstResponderForSosRequest": {
+    "AttributeName": "youAreNowTheFirstResponderForSosRequest",
+    "TranslatedAttribute": "You are now the first responder for {requester}'s SOS request.",
+    "Language": "English"
+  },
+  "isTheFirstResponderForSosRequest": {
+    "AttributeName": "isTheFirstResponderForSosRequest",
+    "TranslatedAttribute": "{responder} is the first responder for {requester}'s SOS request.",
+    "Language": "English"
+  },
+  "userHasCommented": {
+    "AttributeName": "userHasCommented",
+    "TranslatedAttribute": "User {name} has commented : {comment}",
+    "Language": "English"
+  },
+  "addedAComment": {
+    "AttributeName": "addedAComment",
+    "TranslatedAttribute": "{name} added a comment - {comment}",
+    "Language": "English"
+  },
+  "someoneElseHasAlreadyRespondedToThisSOS": {
+    "AttributeName": "someoneElseHasAlreadyRespondedToThisSOS",
+    "TranslatedAttribute": "Someone else has already responded to this SOS.",
+    "Language": "English"
+  },
+  "anotherResponderIsHandlingThisRequest": {
+    "AttributeName": "anotherResponderIsHandlingThisRequest",
+    "TranslatedAttribute": "Another responder is handling this request.",
+    "Language": "English"
+  },
+  "thankYouForYourResponse": {
+    "AttributeName": "thankYouForYourResponse",
+    "TranslatedAttribute": "Thank you for your response.",
+    "Language": "English"
+  },
+  "requesterAndFollowingEmergencyContactsNotified": {
+    "AttributeName": "requesterAndFollowingEmergencyContactsNotified",
+    "TranslatedAttribute": "{name} and the following emergency contacts have been notified: {contacts}.",
+    "Language": "English"
+  },
+  "nameHasBeenNotified": {
+    "AttributeName": "nameHasBeenNotified",
+    "TranslatedAttribute": "{name} has been notified.",
+    "Language": "English"
+  },
+  "alertDevicesLabel": {
+    "AttributeName": "alertDevicesLabel",
+    "TranslatedAttribute": "Alert devices",
+    "Language": "English"
+  },
+  "oneSpeaker": {
+    "AttributeName": "oneSpeaker",
+    "TranslatedAttribute": "1 speaker",
+    "Language": "English"
+  },
+  "speakersCount": {
+    "AttributeName": "speakersCount",
+    "TranslatedAttribute": "{count} speakers",
+    "Language": "English"
+  },
+  "digitalSignageLower": {
+    "AttributeName": "digitalSignageLower",
+    "TranslatedAttribute": "digital signage",
+    "Language": "English"
+  },
+  "andDevicesWillBeAlerted": {
+    "AttributeName": "andDevicesWillBeAlerted",
+    "TranslatedAttribute": "and {count} devices will be alerted",
+    "Language": "English"
+  },
+  "andOneDeviceWillBeAlerted": {
+    "AttributeName": "andOneDeviceWillBeAlerted",
+    "TranslatedAttribute": "and 1 device will be alerted",
+    "Language": "English"
+  },
+  "andAlertDevices": {
+    "AttributeName": "andAlertDevices",
+    "TranslatedAttribute": "and alert {count} devices",
+    "Language": "English"
+  },
+  "andAlertOneDevice": {
+    "AttributeName": "andAlertOneDevice",
+    "TranslatedAttribute": "and alert 1 device",
+    "Language": "English"
+  },
+  "andDevicesAreBeingAlerted": {
+    "AttributeName": "andDevicesAreBeingAlerted",
+    "TranslatedAttribute": "and {count} devices are being alerted",
+    "Language": "English"
+  },
+  "andOneDeviceIsBeingAlerted": {
+    "AttributeName": "andOneDeviceIsBeingAlerted",
+    "TranslatedAttribute": "and 1 device is being alerted",
+    "Language": "English"
+  },
+  "sendingEllipsis": {
+    "AttributeName": "sendingEllipsis",
+    "TranslatedAttribute": "Sending…",
+    "Language": "English"
+  },
+  "devicesLabel": {
+    "AttributeName": "devicesLabel",
+    "TranslatedAttribute": "Devices",
+    "Language": "English"
+  },
+  "deviceSentOfTotal": {
+    "AttributeName": "deviceSentOfTotal",
+    "TranslatedAttribute": "{sent} of {total} sent",
+    "Language": "English"
+  },
+  "deviceSendingTo": {
+    "AttributeName": "deviceSendingTo",
+    "TranslatedAttribute": "Sending to {total}…",
+    "Language": "English"
+  },
+  "someDevicesFailed": {
+    "AttributeName": "someDevicesFailed",
+    "TranslatedAttribute": "Some devices failed",
+    "Language": "English"
+  },
+  "viewDevices": {
+    "AttributeName": "viewDevices",
+    "TranslatedAttribute": "View",
+    "Language": "English"
+  },
+  "showLabel": {
+    "AttributeName": "showLabel",
+    "TranslatedAttribute": "Show",
+    "Language": "English"
+  },
+  "allDevices": {
+    "AttributeName": "allDevices",
+    "TranslatedAttribute": "All devices",
+    "Language": "English"
+  },
+  "searchDevices": {
+    "AttributeName": "searchDevices",
+    "TranslatedAttribute": "Search",
+    "Language": "English"
+  },
+  "devicesShownOfTotal": {
+    "AttributeName": "devicesShownOfTotal",
+    "TranslatedAttribute": "{shown} of {total} devices",
+    "Language": "English"
+  },
+  "noDevicesMatch": {
+    "AttributeName": "noDevicesMatch",
+    "TranslatedAttribute": "No devices match.",
+    "Language": "English"
+  },
+  "noFailedDevices": {
+    "AttributeName": "noFailedDevices",
+    "TranslatedAttribute": "No devices failed.",
+    "Language": "English"
+  },
+  "deviceStatusSent": {
+    "AttributeName": "deviceStatusSent",
+    "TranslatedAttribute": "Sent",
+    "Language": "English"
+  },
+  "deviceStatusFailed": {
+    "AttributeName": "deviceStatusFailed",
+    "TranslatedAttribute": "Failed",
+    "Language": "English"
+  },
+  "deviceStatusSending": {
+    "AttributeName": "deviceStatusSending",
+    "TranslatedAttribute": "Sending",
+    "Language": "English"
+  },
+  "devicesLoadError": {
+    "AttributeName": "devicesLoadError",
+    "TranslatedAttribute": "Couldn’t load the device list. Try again.",
+    "Language": "English"
+  },
+  "retry": {
+    "AttributeName": "retry",
+    "TranslatedAttribute": "Retry",
+    "Language": "English"
+  },
+  "teamSelected": {
+    "AttributeName": "teamSelected",
+    "TranslatedAttribute": "Team selected",
+    "Language": "English"
+  },
+  "teamsSelected": {
+    "AttributeName": "teamsSelected",
+    "TranslatedAttribute": "Teams selected",
+    "Language": "English"
+  },
+  "deleteTravelAlertTitle": {
+    "AttributeName": "deleteTravelAlertTitle",
+    "TranslatedAttribute": "Delete travel alert?",
+    "Language": "English"
+  },
+  "areYouSureYouWantToDeleteTravelAlert": {
+    "AttributeName": "areYouSureYouWantToDeleteTravelAlert",
+    "TranslatedAttribute": "Are you sure you want to delete this travel alert?",
+    "Language": "English"
+  },
+  "discardChangesTitle": {
+    "AttributeName": "discardChangesTitle",
+    "TranslatedAttribute": "Discard changes?",
+    "Language": "English"
+  },
+  "areYouSureYouWantToDiscardChanges": {
+    "AttributeName": "areYouSureYouWantToDiscardChanges",
+    "TranslatedAttribute": "You have unsaved changes. Are you sure you want to discard them?",
+    "Language": "English"
+  },
+  "keepEditing": {
+    "AttributeName": "keepEditing",
+    "TranslatedAttribute": "Keep editing",
+    "Language": "English"
+  },
+  "auditTrailLoadError": {
+    "AttributeName": "auditTrailLoadError",
+    "TranslatedAttribute": "Unable to load audit trail. Please try again.",
+    "Language": "English"
+  },
+  "filterByTeam": {
+    "AttributeName": "filterByTeam",
+    "TranslatedAttribute": "Filter by team",
+    "Language": "English"
+  },
+  "filterByCity": {
+    "AttributeName": "filterByCity",
+    "TranslatedAttribute": "Filter by city",
+    "Language": "English"
+  },
+  "filterByDepartment": {
+    "AttributeName": "filterByDepartment",
+    "TranslatedAttribute": "Filter by department",
+    "Language": "English"
+  }
+}

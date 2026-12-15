@@ -1,0 +1,41 @@
+{
+  "color": "#f2c744",
+  "blocks": [
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Users:*"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Check-In Time:*"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Click on the 'View Full Report' button to get the report of all the employees"
+      },
+      "accessory": {
+        "type": "button",
+        "text": {
+          "type": "plain_text",
+          "text": "View Full Report",
+          "emoji": true
+        },
+        "value": "Checked_out_users",
+        "action_id": "viewRecurringFullReport_action:xxxxxx"
+      }
+    }
+  ]
+}

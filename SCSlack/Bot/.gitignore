@@ -1,0 +1,17 @@
+node_modules/
+yarn.lock
+# package-lock.json is committed so CI can run "npm ci"
+.vs/
+.vscode/
+lib/Data/
+.env
+.env.example
+lib/textlog.txt
+lib/textlog.txt
+lib/textlog.txt
+env-staging
+lib/textlog.txt
+lib/textlog.txt
+*.txt
+lib/textlog.txt
+lib/textlog.txt

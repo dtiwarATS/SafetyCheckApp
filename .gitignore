@@ -1,0 +1,61 @@
+# Safety Check monorepo: root ignore rules (apps keep their own .gitignore too).
+# Secrets never go in git: runtime config lives in Azure App Service settings,
+# build-time values in GitHub Environment variables/secrets (see DEPLOYMENT.md).
+
+# ---- dependencies / build output ----
+node_modules/
+dist/
+build/
+.next/
+coverage/
+*.tsbuildinfo
+
+# .NET
+bin/
+obj/
+*.csproj.user
+*.vspscc
+*.vssscc
+.vs/
+publish/
+
+# Tauri / Rust
+SCTeams/DesktopApp/src-tauri/target/
+
+# Android
+.gradle/
+**/android/app/build/
+**/android/build/
+**/android/android/build/
+local.properties
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
+# ---- secrets / environment ----
+.env
+.env.*
+!.env.example
+!.env.sample
+*.azure.json
+appsettings.*.local.json
+*.pubxml.user
+**/serviceAccountKey.json
+**/google-services.json
+GoogleService-Info.plist
+keystore.properties
+*.keystore
+!debug.keystore
+*.jks
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+
+# ---- logs / OS / editor ----
+*.log
+log.txt
+npm-debug.log*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,38 @@
+{
+  "extends": [
+    "standard",
+    "plugin:react/recommended",
+    "plugin:jsx-a11y/recommended"
+  ],
+  "globals": {
+    "Atomics": "readonly",
+    "SharedArrayBuffer": "readonly"
+  },
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "sourceType": "module",
+    "ecmaVersion": 2020,
+    "ecmaFeatures": {
+      "jsx": true
+    }
+  },
+  "plugins": ["@typescript-eslint", "react", "react-hooks", "jsx-a11y"],
+  "settings": {
+    "react": {
+      "version": "detect"
+    }
+  },
+  "rules": {
+    "object-shorthand": 2,
+    "quotes": ["error", "double"],
+    "semi": ["error", "always"],
+    "indent": ["error", 4, { "SwitchCase": 1 }],
+    "@typescript-eslint/ban-types": "off",
+    "space-before-function-paren": "off",
+    "space-in-parens": "off",
+    "padded-blocks": "off",
+    "no-unused-vars": "off",
+    "react/prop-types": "off",
+    "jsx-a11y/no-autofocus": "off"
+  }
+}

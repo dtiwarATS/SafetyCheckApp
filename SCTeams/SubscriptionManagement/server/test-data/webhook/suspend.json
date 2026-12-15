@@ -1,0 +1,28 @@
+{
+  "id": "22222222-2222-2222-2222-000000000004",
+  "activityId": "33333333-3333-3333-3333-333333333333",
+  "publisherId": "testpublisher",
+  "offerId": "safetycheck-test",
+  "planId": "premium",
+  "quantity": 25,
+  "subscriptionId": "3a786c9e-fcfc-49ea-d8dc-e9b37b1f282d",
+  "timeStamp": "2026-12-03T08:00:00.0000000Z",
+  "action": "Suspend",
+  "status": "Succeeded",
+  "operationRequestSource": "Azure",
+  "subscription": {
+    "id": "3a786c9e-fcfc-49ea-d8dc-e9b37b1f282d",
+    "publisherId": "testpublisher",
+    "offerId": "safetycheck-test",
+    "name": "Safety Check test subscription",
+    "saasSubscriptionStatus": "Suspended",
+    "beneficiary": { "emailId": "dummy.admin@contoso-test.com", "objectId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "tenantId": "b9328432-f501-493e-b7f4-3105520a1cd4", "puid": "10000000000000" },
+    "purchaser": { "emailId": "dummy.admin@contoso-test.com", "objectId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "tenantId": "b9328432-f501-493e-b7f4-3105520a1cd4", "puid": "10000000000000" },
+    "planId": "premium",
+    "term": { "startDate": "2026-01-01T00:00:00Z", "endDate": "2026-12-31T00:00:00Z", "termUnit": "P1Y", "chargeDuration": null },
+    "autoRenew": true,
+    "isTest": true,
+    "isFreeTrial": false,
+    "quantity": 25
+  }
+}

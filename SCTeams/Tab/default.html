@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<!--
+  Safety Check — Public Marketing Website
+  Standalone file. Host on any static server.
+
+  CONFIG: Change contact email below if needed.
+  CONTACT_EMAIL: support@safetycheck.in
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safety Check: Crisis management assistant</title>
+  <meta name="description" content="Safety Check is a crisis management tool that helps organizations respond faster during emergencies. Send safety checks in under 60 seconds via Microsoft Teams, Slack, and Webex." />
+  <meta property="og:title" content="Safety Check: Crisis management assistant" />
+  <meta property="og:description" content="The fastest way to check on your team during any crisis. Real-time visibility, rapid response, and silent SOS alerts." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://safetycheck.in/" />
+  <link rel="icon" href="https://areyousafe.in/assets/img/AreYouSafe__logo.png" type="image/png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #0066a4;
+      --primary-dark: #004d7a;
+      --primary-light: #1a8fd4;
+      --primary-soft: rgba(0, 102, 164, 0.08);
+      --bg: #ffffff;
+      --bg-alt: #f0f7fc;
+      --bg-dark: #0a1f33;
+      --text: #3d4f5f;
+      --heading: #0d2137;
+      --muted: #5c6b7a;
+      --success: #25a55f;
+      --danger: #d13438;
+      --warning: #f5a623;
+      --border: #d8e6f0;
+      --shadow-sm: 0 1px 3px rgba(13, 33, 55, 0.06);
+      --shadow: 0 8px 32px rgba(0, 102, 164, 0.1);
+      --shadow-lg: 0 20px 60px rgba(0, 102, 164, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --max-width: 1180px;
+      --nav-height: 100px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      line-height: 1.65;
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: var(--primary); text-decoration: none; transition: color 0.2s; }
+    a:hover { color: var(--primary-dark); }
+
+    .skip-link {
+      position: absolute; top: -100px; left: 16px; z-index: 9999;
+      background: var(--primary); color: #fff; padding: 10px 16px; border-radius: 8px;
+    }
+    .skip-link:focus { top: 16px; }
+
+    .scroll-to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 999;
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a8fd4 0%, #0066a4 100%);
+      color: #fff;
+      font-size: 1.375rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 102, 164, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px);
+      transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease, box-shadow 0.2s ease;
+    }
+    .scroll-to-top.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .scroll-to-top:hover {
+      box-shadow: 0 8px 28px rgba(0, 102, 164, 0.55);
+      transform: translateY(-2px);
+    }
+    .scroll-to-top.visible:hover {
+      transform: translateY(-2px);
+    }
+    .scroll-to-top:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+    @media (max-width: 640px) {
+      .scroll-to-top {
+        right: 16px;
+        bottom: 16px;
+        width: 44px;
+        height: 44px;
+        font-size: 1.25rem;
+      }
+    }
+
+    .container { width: min(100% - 40px, var(--max-width)); margin-inline: auto; }
+
+    h1, h2, h3, h4 { color: var(--heading); line-height: 1.2; letter-spacing: -0.02em; }
+    h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); margin-bottom: 1rem; }
+    h3 { font-size: 1.125rem; margin-bottom: 0.5rem; font-weight: 600; }
+    p { margin-bottom: 1rem; }
+
+    .section { padding: 48px 0 80px; }
+    section[id]:not(.hero):not(.cta-banner) {
+      scroll-margin-top: var(--nav-height);
+      padding-top: 32px;
+    }
+    .section-scroll-target {
+      scroll-margin-top: calc(var(--nav-height) + 8px);
+      height: 0; margin: 0; padding: 0; overflow: hidden; pointer-events: none;
+    }
+    .benefits-section,
+    .features-section,
+    .how-it-works-section,
+    .screens-section,
+    .pricing-section,
+    .faq-section { padding-top: 24px; padding-bottom: 64px; }
+    .section-alt { background: var(--bg-alt); }
+    .section-label {
+      display: block; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--primary); margin-bottom: 12px;
+    }
+    .section-header {
+      text-align: center;
+      max-width: min(100%, 1080px);
+      margin: 0 auto 40px;
+    }
+    .section-header h2 {
+      font-size: clamp(1.6rem, 2.5vw, 2.35rem);
+      margin-bottom: 1rem;
+    }
+    .section-header p { font-size: 1.0625rem; color: var(--muted); margin-bottom: 0; }
+    @media (min-width: 768px) {
+      .section-header h2 {
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 767px) {
+      .section-header h2 {
+        white-space: normal;
+        font-size: clamp(1.45rem, 5.2vw, 1.8rem);
+      }
+    }
+
+    /* Navigation */
+    .site-header {
+      position: sticky; top: 0; z-index: 1000;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border); height: var(--nav-height);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: var(--nav-height); gap: 16px;
+    }
+    .logo-link {
+      display: flex; align-items: center; gap: 10px; font-weight: 700;
+      color: var(--heading); font-size: 1.0625rem;
+    }
+    .site-header .logo-link {
+      gap: 12px;
+      font-size: clamp(1.375rem, 2vw, 1.625rem);
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+    .logo-link img { width: 36px; height: 36px; object-fit: contain; }
+    .site-header .logo-link img { width: 85px; height: 85px; }
+    .logo-link:hover { color: var(--primary-dark); }
+    .site-header .logo-link:hover { color: var(--primary-dark); }
+
+    .nav-links { display: none; list-style: none; gap: 32px; align-items: center; }
+    .nav-links a:not(.btn) {
+      position: relative; color: var(--muted); font-weight: 500; font-size: 18px;
+      padding: 8px 2px; transition: color 0.28s ease, transform 0.28s ease;
+    }
+    .nav-links a:not(.btn)::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px;
+      background: linear-gradient(90deg, var(--primary-light), var(--primary));
+      border-radius: 2px; transform: scaleX(0); transform-origin: center;
+      transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nav-links a:not(.btn):hover {
+      color: var(--primary); transform: translateY(-2px);
+    }
+    .nav-links a:not(.btn):hover::after { transform: scaleX(1); }
+    .nav-links a.btn {
+      color: #fff; font-weight: 700; font-size: 0.9375rem;
+      padding: 11px 26px;
+      background: linear-gradient(135deg, #1a8fd4 0%, #0066a4 50%, #004d7a 100%);
+      border: none;
+      box-shadow: 0 4px 16px rgba(0, 102, 164, 0.45), 0 1px 3px rgba(0, 102, 164, 0.3);
+    }
+    .nav-links a.btn:hover {
+      color: #fff;
+      background: linear-gradient(135deg, #0066a4 0%, #004d7a 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 102, 164, 0.55);
+    }
+
+    .nav-toggle {
+      display: flex; flex-direction: column; gap: 5px; background: none; border: none;
+      cursor: pointer; padding: 8px;
+    }
+    .nav-toggle span {
+      display: block; width: 22px; height: 2px; background: var(--heading);
+      transition: transform 0.3s, opacity 0.3s; border-radius: 2px;
+    }
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-nav {
+      display: none; position: fixed; top: var(--nav-height); left: 0; right: 0;
+      background: #fff; border-bottom: 1px solid var(--border); padding: 16px 24px 24px;
+      box-shadow: var(--shadow); z-index: 999;
+    }
+    .mobile-nav.open { display: block; }
+    .mobile-nav ul { list-style: none; }
+    .mobile-nav li { border-bottom: 1px solid var(--border); }
+    .mobile-nav a {
+      display: block; padding: 14px 0 14px 12px; color: var(--text); font-weight: 500;
+      border-left: 3px solid transparent; transition: color 0.25s ease, border-color 0.25s ease, padding-left 0.25s ease;
+    }
+    .mobile-nav a:not(.btn):hover {
+      color: var(--primary); border-left-color: var(--primary); padding-left: 18px;
+    }
+    .mobile-nav a.btn {
+      display: inline-flex; margin-top: 12px; color: #fff; font-weight: 700;
+      background: linear-gradient(135deg, #1a8fd4 0%, #0066a4 100%);
+      box-shadow: 0 4px 16px rgba(0, 102, 164, 0.4);
+    }
+    .mobile-nav a.btn:hover { color: #fff; }
+
+    @media (min-width: 1024px) {
+      .nav-links { display: flex; }
+      .nav-toggle { display: none; }
+      .mobile-nav { display: none !important; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 28px; border-radius: 999px; font-weight: 600; font-size: 0.9375rem;
+      border: 2px solid transparent; cursor: pointer; transition: all 0.2s;
+      text-decoration: none; font-family: inherit; white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 14px rgba(0,102,164,0.35); }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,102,164,0.4); }
+    .btn-outline { background: transparent; color: var(--primary); border-color: var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .btn-white { background: #fff; color: var(--primary); border-color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-white:hover { background: #e8f4fc; color: var(--primary-dark); transform: translateY(-1px); }
+    .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.45); color: #fff; }
+    .btn-sm { padding: 9px 20px; font-size: 0.875rem; }
+    .btn-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .hero .platform-buttons { margin-bottom: 28px; }
+    .hero .platform-btn { padding: 12px 22px; font-size: 0.9375rem; }
+
+    .hero-pills {
+      display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.875rem; color: rgba(255,255,255,0.72);
+    }
+    .hero-pills span::before { content: "✦ "; color: #7ec8e8; opacity: 0.9; }
+    .hero-pills span:first-child::before { content: ""; }
+
+    .platform-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .platform-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+      background: #fff; border: 1px solid var(--border); border-radius: 999px;
+      color: var(--heading); font-weight: 600; font-size: 0.875rem;
+      box-shadow: var(--shadow-sm); transition: all 0.2s;
+    }
+    .platform-btn:hover { border-color: var(--primary); box-shadow: var(--shadow); color: var(--primary); transform: translateY(-2px); }
+    .platform-icon {
+      object-fit: contain; flex-shrink: 0; display: block;
+    }
+    .platform-btn .platform-icon { width: 22px; height: 22px; }
+    .integration-item .platform-icon { width: 48px; height: 48px; }
+    .hero {
+      background: linear-gradient(155deg, #0a1f33 0%, #0d3d66 40%, #005a94 75%, #0066a4 100%);
+      color: #fff; padding: 72px 0 0; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 65% 50% at 80% 10%, rgba(26, 143, 212, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 45% 40% at 5% 85%, rgba(0, 102, 164, 0.25) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+      background: linear-gradient(to bottom, transparent, rgba(10, 31, 51, 0.4));
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid; gap: 48px; align-items: center; position: relative; z-index: 1;
+      padding-bottom: 64px;
+    }
+    @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; } }
+    @media (min-width: 1400px) { .hero-grid { grid-template-columns: 1fr 1.1fr; gap: 72px; } }
+
+    .hero-visual {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.92); font-size: 0.8125rem; font-weight: 600;
+      padding: 6px 14px; border-radius: 999px; margin-bottom: 24px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-badge .platform-icon { width: 16px; height: 16px; }
+    .hero-badge .platform-icon { width: 16px; height: 16px; }
+
+    .hero h1 {
+      color: #fff; font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+      margin-bottom: 20px; font-weight: 700; letter-spacing: -0.03em;
+    }
+    .hero h1 em { font-style: normal; color: #7ec8e8; }
+    .hero .subtitle { font-size: 1.125rem; color: rgba(255,255,255,0.82); max-width: 520px; margin-bottom: 8px; }
+    .hero .audience { font-size: 0.9375rem; color: rgba(255,255,255,0.55); margin-bottom: 28px; }
+
+    /* Dashboard mockup */
+    .mockup-wrap {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px; padding: 12px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+      backdrop-filter: blur(4px);
+    }
+    .mockup-bar {
+      display: flex; align-items: center; gap: 6px; padding: 8px 12px; margin-bottom: 8px;
+      background: rgba(0,0,0,0.2); border-radius: 10px;
+    }
+    .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .mockup-dot.r { background: #ff5f57; }
+    .mockup-dot.y { background: #febc2e; }
+    .mockup-dot.g { background: #28c840; }
+    .mockup-url {
+      flex: 1; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px; padding: 4px 12px;
+      font-size: 0.75rem; color: rgba(255,255,255,0.55); text-align: center;
+    }
+    .mockup-body {
+      display: grid; grid-template-columns: 160px 1fr; background: #1a1930;
+      border-radius: 12px; overflow: hidden; min-height: 320px;
+    }
+    @media (max-width: 480px) { .mockup-body { grid-template-columns: 1fr; } .mockup-sidebar { display: none; } }
+
+    .mockup-sidebar {
+      background: #12121f; padding: 16px 12px; border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .mockup-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; padding: 0 4px; }
+    .mockup-logo img { width: 24px; height: 24px; border-radius: 4px; }
+    .mockup-logo span { font-size: 0.8125rem; font-weight: 700; color: #fff; }
+    .mockup-nav-item {
+      padding: 8px 10px; border-radius: 8px; font-size: 0.75rem; color: rgba(255,255,255,0.5);
+      margin-bottom: 2px;
+    }
+    .mockup-nav-item.active { background: rgba(0,102,164,0.3); color: #fff; font-weight: 600; }
+
+    .mockup-main { padding: 20px; }
+    .mockup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .mockup-header h4 { color: #fff; font-size: 0.9375rem; font-weight: 600; }
+    .mockup-header span { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+    .mockup-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .mockup-stat {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 12px; text-align: center;
+    }
+    .mockup-stat .num { font-size: 1.5rem; font-weight: 700; display: block; }
+    .mockup-stat .lbl { font-size: 0.6875rem; color: rgba(255,255,255,0.45); }
+    .mockup-stat.safe .num { color: #4ade80; }
+    .mockup-stat.help .num { color: #f87171; }
+    .mockup-stat.wait .num { color: #fbbf24; }
+
+    .mockup-list { display: flex; flex-direction: column; gap: 8px; }
+    .mockup-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.04); border-radius: 8px; padding: 10px 12px;
+    }
+    .mockup-row .name { font-size: 0.8125rem; color: rgba(255,255,255,0.85); font-weight: 500; }
+    .mockup-row .meta { font-size: 0.6875rem; color: rgba(255,255,255,0.4); }
+    .mockup-badge {
+      font-size: 0.625rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .mockup-badge.safe { background: rgba(74,222,128,0.15); color: #4ade80; }
+    .mockup-badge.help { background: rgba(248,113,113,0.15); color: #f87171; }
+    .mockup-badge.wait { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+    /* Real dashboard mockup (Teams-style, based on staging UI) */
+    .hero-dash-mockup {
+      background: #fff !important;
+      border: 1px solid rgba(255,255,255,0.3) !important;
+      box-shadow: 0 28px 72px rgba(0,0,0,0.4) !important;
+      backdrop-filter: none;
+    }
+    .hero-dash-mockup .mockup-bar { background: #ececec; }
+    .hero-dash-mockup .mockup-url { background: #fff; color: #666; border: 1px solid #d1d1d1; }
+
+    .teams-chrome { background: #f4f5f8; border-radius: 12px; overflow: hidden; }
+    .teams-titlebar {
+      display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+      background: #292929; color: #fff; font-size: 0.8125rem;
+    }
+    .titlebar-logo {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: #fff; border-radius: 8px; padding: 4px;
+    }
+    .titlebar-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .teams-titlebar .app-name { font-weight: 700; font-size: 0.875rem; letter-spacing: -0.01em; }
+
+    .dash-toolbar {
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      padding: 10px 14px; background: #fff; border-bottom: 1px solid #e8e8e8; flex-wrap: wrap;
+    }
+    .dash-toolbar-icons { display: flex; gap: 10px; margin-right: auto; color: #666; font-size: 0.875rem; }
+    .dash-sos {
+      font-size: 0.6875rem; font-weight: 600; padding: 6px 12px; border-radius: 6px;
+      background: #fff; border: 1px solid #d13438; color: #d13438; white-space: nowrap;
+    }
+    .dash-create {
+      font-size: 0.6875rem; font-weight: 600; padding: 6px 14px; border-radius: 6px;
+      background: #0066a4; border: none; color: #fff; white-space: nowrap;
+    }
+
+    .dash-app { padding: 12px 14px 16px; }
+    .dash-nav-tabs {
+      display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px;
+      border-bottom: 1px solid #e0e0e0; padding-bottom: 0;
+    }
+    .dash-nav-tabs span {
+      font-size: 0.6875rem; color: #666; padding: 6px 10px 8px; cursor: default;
+    }
+    .dash-nav-tabs span.active {
+      color: #0066a4; font-weight: 700; border-bottom: 2px solid #0066a4; margin-bottom: -1px;
+    }
+
+    .dash-incident-card {
+      background: #fff; border: 1px solid #e0e0e0; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); overflow: hidden;
+    }
+    .dash-inc-header {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 12px 14px; border-bottom: 1px solid #f0f0f0;
+    }
+    .dash-inc-header h4 {
+      font-size: 0.8125rem; font-weight: 700; color: #333; flex: 1; min-width: 140px;
+      margin: 0;
+    }
+    .badge-in-progress {
+      font-size: 0.625rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      background: #e8f4fc; color: #0078d4; border: 1px solid #b3d9f2;
+    }
+    .dash-inc-icons { display: flex; gap: 8px; color: #888; font-size: 0.75rem; }
+
+    .dash-inc-body {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px;
+    }
+    @media (max-width: 520px) { .dash-inc-body { grid-template-columns: 1fr; } }
+
+    .dash-inc-meta { font-size: 0.6875rem; color: #555; line-height: 1.85; }
+    .dash-inc-meta dt { color: #888; display: inline; }
+    .dash-inc-meta dd { display: inline; margin: 0; color: #333; font-weight: 500; }
+    .dash-inc-meta div { margin-bottom: 2px; }
+
+    .dash-status-boxes { display: flex; flex-direction: column; gap: 8px; }
+    .status-box {
+      flex: 1; border-radius: 6px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      border: 2px solid transparent; min-height: 52px;
+    }
+    .status-box span { font-size: 0.75rem; font-weight: 600; }
+    .status-box strong { font-size: 1.75rem; font-weight: 800; line-height: 1; }
+    .status-box.yellow { background: #fffbeb; border-color: #fbbf24; }
+    .status-box.yellow span, .status-box.yellow strong { color: #b45309; }
+    .status-box.green { background: #f0fdf4; border-color: #4ade80; }
+    .status-box.green span, .status-box.green strong { color: #15803d; }
+    .status-box.red { background: #fef2f2; border-color: #f87171; }
+    .status-box.red span, .status-box.red strong { color: #b91c1c; }
+
+    /* Live dashboard mockup demo animations */
+    @media (prefers-reduced-motion: no-preference) {
+      .dash-mockup-live .dash-incident-card {
+        animation: dashCardIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .dash-mockup-live .status-box {
+        animation: dashStatusIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .dash-mockup-live .status-box:nth-child(1) { animation-delay: 0.15s; }
+      .dash-mockup-live .status-box:nth-child(2) { animation-delay: 0.3s; }
+      .dash-mockup-live .status-box.red {
+        animation-delay: 0.45s;
+        animation-name: dashStatusIn, dashAssistPulse;
+        animation-duration: 0.5s, 2.2s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-in-out;
+        animation-fill-mode: both, none;
+        animation-iteration-count: 1, infinite;
+        animation-delay: 0.45s, 1.1s;
+      }
+      .dash-mockup-live .badge-in-progress {
+        animation: dashBadgePulse 2.4s ease-in-out infinite;
+      }
+      .dash-mockup-live .dash-sos {
+        animation: dashSosGlow 2.8s ease-in-out infinite;
+      }
+      .dash-mockup-live .dash-create {
+        animation: dashCreatePulse 3.2s ease-in-out infinite;
+      }
+      .dash-mockup-live .dash-toolbar-icons span:last-child {
+        animation: dashSpin 6s linear infinite;
+      }
+      .dash-mockup-live .dash-nav-tabs span {
+        transition: color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+      }
+      .dash-mockup-live .dash-nav-tabs span.tab-flash {
+        animation: dashTabPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .dash-mockup-live .dash-inc-meta div {
+        animation: dashMetaIn 0.45s ease-out both;
+      }
+      .dash-mockup-live .dash-inc-meta div:nth-child(1) { animation-delay: 0.1s; }
+      .dash-mockup-live .dash-inc-meta div:nth-child(2) { animation-delay: 0.16s; }
+      .dash-mockup-live .dash-inc-meta div:nth-child(3) { animation-delay: 0.22s; }
+      .dash-mockup-live .dash-inc-meta div:nth-child(4) { animation-delay: 0.28s; }
+      .dash-mockup-live .dash-inc-meta div:nth-child(5) { animation-delay: 0.34s; }
+      .dash-mockup-live .dash-inc-meta div:nth-child(6) { animation-delay: 0.4s; }
+    }
+    @keyframes dashCardIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes dashStatusIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes dashAssistPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 48, 56, 0.2); }
+      50% { box-shadow: 0 0 0 8px rgba(217, 48, 56, 0); }
+    }
+    @keyframes dashBadgePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+    @keyframes dashSosGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(209, 52, 56, 0.15); }
+      50% { box-shadow: 0 0 0 5px rgba(209, 52, 56, 0); }
+    }
+    @keyframes dashCreatePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 102, 164, 0.3); }
+      50% { transform: scale(1.03); box-shadow: 0 2px 10px rgba(0, 102, 164, 0.35); }
+    }
+    @keyframes dashSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes dashTabPop {
+      0% { transform: translateY(0); }
+      40% { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes dashMetaIn {
+      from { opacity: 0; transform: translateX(-6px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes dashCountPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    .dash-mockup-live .status-box.red strong.count-pop {
+      display: inline-block;
+      animation: dashCountPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Hero stats — white cards on blue hero */
+    .hero-stats-wrap {
+      position: relative; z-index: 1;
+      padding: 0 0 56px;
+      margin-top: 12px;
+    }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    @media (min-width: 768px) { .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+
+    .hero-stat {
+      position: relative; text-align: center; padding: 28px 20px 24px;
+      background: #fff;
+      border: 1px solid rgba(255,255,255,0.9); border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 102, 164, 0.1);
+      transition: transform 0.25s, box-shadow 0.25s;
+      overflow: hidden;
+    }
+    .hero-stat::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0;
+      height: 4px; border-radius: 16px 16px 0 0;
+    }
+    .hero-stat::after { display: none; }
+    .hero-stat:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22), 0 4px 16px rgba(0, 102, 164, 0.15);
+    }
+    .hero-stat-icon {
+      width: 48px; height: 48px; border-radius: 14px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.375rem;
+      background: var(--stat-icon-bg, var(--primary-soft));
+      border: none;
+      position: relative; z-index: 1;
+    }
+    .hero-stat .val {
+      font-size: clamp(1.625rem, 3vw, 2.125rem); font-weight: 800;
+      display: block; letter-spacing: -0.03em; line-height: 1.1;
+      position: relative; z-index: 1;
+      color: var(--stat-color, var(--primary));
+    }
+    .hero-stat.stat-speed .val {
+      display: inline-block;
+      font-size: clamp(1.25rem, 2.5vw, 1.625rem);
+      padding-left: 0.2em; /* optical center — "<" weighs less on the right */
+    }
+    .hero-stat .lbl {
+      font-size: 0.8125rem; color: #64748b; margin-top: 8px;
+      display: block; font-weight: 500; position: relative; z-index: 1;
+    }
+
+    .hero-stat.stat-users { --stat-color: #16a34a; --stat-icon-bg: #dcfce7; }
+    .hero-stat.stat-users::before { background: linear-gradient(90deg, #4ade80, #22c55e); }
+
+    .hero-stat.stat-orgs { --stat-color: #0066a4; --stat-icon-bg: #d6eef8; }
+    .hero-stat.stat-orgs::before { background: linear-gradient(90deg, #1a8fd4, #0066a4); }
+
+    .hero-stat.stat-speed { --stat-color: #d97706; --stat-icon-bg: #fef3c7; }
+    .hero-stat.stat-speed::before { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+
+    /* Cards */
+    .card-grid { display: grid; gap: 20px; }
+    .card-grid-2 { grid-template-columns: 1fr; }
+    .card-grid-3 { grid-template-columns: 1fr; }
+    .card-grid-4 { grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .card-grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 768px) {
+      .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .card-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) { .card-grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px; transition: box-shadow 0.25s, transform 0.25s, border-color 0.25s;
+    }
+    .card:hover { box-shadow: var(--shadow); transform: translateY(-3px); border-color: rgba(0,102,164,0.2); }
+    .card-icon {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 1.375rem;
+    }
+    .card h3 { color: var(--heading); }
+    .card p:last-child { margin-bottom: 0; color: var(--muted); font-size: 0.9375rem; }
+
+    .feature-pill {
+      display: inline-block; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .pill-core { background: #d6eef8; color: #004d7a; }
+    .pill-teams { background: #dbeafe; color: #1d4ed8; }
+    .pill-alerts { background: #fee2e2; color: #b91c1c; }
+    .pill-ai { background: #d1fae5; color: #065f46; }
+    .pill-soon { background: #f3f4f6; color: #6b7280; }
+
+    .split-section { display: grid; gap: 48px; align-items: center; }
+    @media (min-width: 768px) { .split-section { grid-template-columns: 1fr 1fr; } }
+    .challenge-split .challenge-lead {
+      font-size: 1.0625rem; line-height: 1.75; margin-bottom: 0; max-width: 540px; color: var(--text);
+    }
+    .challenge-split .highlight-box {
+      padding: 40px 36px; font-size: 1.3125rem; box-shadow: var(--shadow-sm);
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, var(--primary-soft), rgba(26, 143, 212, 0.1));
+      border: 1px solid rgba(0,102,164,0.15); padding: 32px; border-radius: var(--radius);
+      font-size: 1.25rem; font-weight: 600; color: var(--heading); line-height: 1.5;
+    }
+
+    /* Testimonial — Microsoft endorsement */
+    .testimonial-section {
+      background: #f0f8ff;
+      text-align: center;
+      color: #556b82;
+    }
+    .testimonial-section h2 {
+      color: #002033;
+      font-weight: 700;
+    }
+    .testimonial-section .section-header { margin-bottom: 24px; }
+    .testimonial-stats {
+      font-size: clamp(1rem, 1.5vw, 1.125rem);
+      line-height: 1.75;
+      color: #556b82;
+      max-width: min(100%, 1100px);
+      margin: 0 auto 32px;
+      text-align: center;
+    }
+    @media (min-width: 900px) {
+      .testimonial-stats {
+        white-space: nowrap;
+      }
+    }
+    .testimonial-stats strong { color: #002033; font-weight: 700; }
+    .testimonial-quote {
+      max-width: 920px; margin: 0 auto 32px;
+      padding: 28px 32px;
+      background: #e1f0f7;
+      border-left: 4px solid #2b5797;
+      border-radius: 8px;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-style: italic; color: #4a5568; line-height: 1.65;
+    }
+    .testimonial-author {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 16px; margin-bottom: 36px;
+    }
+    .testimonial-author img {
+      width: 80px; height: 80px; border-radius: 50%; object-fit: cover;
+      box-shadow: var(--shadow-sm); flex-shrink: 0;
+    }
+    .testimonial-author-text { text-align: left; max-width: 520px; }
+    .testimonial-author-name {
+      margin: 0; font-size: 1.0625rem; font-weight: 600; color: #2b5797; line-height: 1.5;
+    }
+    .testimonial-author-company {
+      margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; color: #1a4480;
+    }
+    .testimonial-ms-logo img {
+      height: 48px; width: auto; margin: 0 auto; opacity: 0.9;
+    }
+
+    /* Steps */
+    .steps { display: grid; gap: 24px; }
+    @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+    .step {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px; position: relative; text-align: center;
+    }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--primary);
+      color: #fff; font-size: 0.9375rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .step p { font-size: 0.9375rem; color: var(--muted); margin-bottom: 0; }
+
+    /* Screenshots showcase — images include their own frame, title & arrows */
+    .screens-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 32px;
+    }
+    .screen-tab {
+      padding: 10px 20px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; font-size: 0.875rem; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .screen-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .screen-viewer {
+      max-width: 1040px; margin: 0 auto; position: relative;
+    }
+    .screen-slide {
+      display: none;
+      animation: screenFadeIn 0.35s ease;
+    }
+    .screen-slide.active { display: block; }
+    @keyframes screenFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .showcase-label {
+      text-align: center; font-size: 1.125rem; font-weight: 700;
+      color: var(--heading); margin-bottom: 16px;
+    }
+    .showcase-shot {
+      display: block; width: 100%; max-width: 1040px; margin: 0 auto;
+      height: auto; border-radius: 16px;
+    }
+    .showcase-mockup { margin: 0 auto; width: 100%; }
+    .showcase-mockup.hero-dash-mockup {
+      padding: 0 !important;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 102, 164, 0.15) !important;
+    }
+    .showcase-mockup.mockup-wrap:not(.hero-dash-mockup) {
+      background: linear-gradient(145deg, #0d3d66 0%, #0a1f33 100%);
+      border: 1px solid rgba(0, 102, 164, 0.15);
+      box-shadow: 0 20px 60px rgba(0, 102, 164, 0.2);
+      padding: 14px;
+    }
+    .showcase-mockup:not(.hero-dash-mockup) .mockup-bar { background: rgba(0,0,0,0.25); }
+    .showcase-mockup .mockup-body { min-height: 0; }
+    .showcase-mockup .mockup-body.full { grid-template-columns: 1fr; }
+    .showcase-mockup .app-screen { min-height: 0; }
+
+    /* Light app UI inside showcase (Teams-style) */
+    .app-screen { background: #f4f5f8; min-height: 400px; display: flex; flex-direction: column; }
+    .app-topbar {
+      background: #0066a4; color: #fff; text-align: center; padding: 10px;
+      font-size: 0.8125rem; font-weight: 600;
+    }
+    .app-toolbar {
+      display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+      background: #fff; border-bottom: 1px solid #e0e0e0; flex-wrap: wrap;
+    }
+    .app-toolbar .tb-title { font-weight: 700; font-size: 0.8125rem; color: #333; margin-right: 8px; }
+    .app-tab {
+      font-size: 0.6875rem; color: #666; padding: 4px 8px; white-space: nowrap;
+    }
+    .app-tab.active { color: #0066a4; border-bottom: 2px solid #0066a4; font-weight: 600; }
+    .app-tab-spacer { flex: 1; }
+    .app-btn-sm {
+      background: #0066a4; color: #fff; font-size: 0.6875rem; font-weight: 600;
+      padding: 5px 12px; border-radius: 4px; border: none;
+    }
+    .app-recipient-bar {
+      background: #424242; color: #fff; text-align: center; padding: 8px;
+      font-size: 0.75rem; font-weight: 500;
+    }
+    .app-content {
+      flex: 1; padding: 24px 16px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .app-content.dimmed { background: rgba(0,0,0,0.04); }
+    .preview-modal {
+      background: #fff; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      width: min(100%, 340px); padding: 20px; border: 1px solid #e0e0e0;
+    }
+    .preview-modal h5 { font-size: 0.9375rem; font-weight: 700; color: #333; margin-bottom: 14px; }
+    .preview-card {
+      border: 1px solid #d1d1d1; border-radius: 6px; padding: 16px; margin-bottom: 14px;
+    }
+    .preview-card .hello { font-size: 1.125rem; font-weight: 700; color: #333; margin-bottom: 10px; }
+    .preview-card p { font-size: 0.75rem; color: #555; line-height: 1.5; margin-bottom: 12px; }
+    .preview-btns { display: flex; gap: 8px; }
+    .preview-btns span {
+      flex: 1; text-align: center; padding: 8px 6px; font-size: 0.6875rem; font-weight: 600;
+      border: 1px solid #0066a4; color: #0066a4; border-radius: 4px; background: #fff;
+    }
+    .preview-confirm { font-size: 0.75rem; font-weight: 600; color: #333; margin-bottom: 14px; line-height: 1.4; }
+    .preview-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .preview-actions .cancel {
+      padding: 7px 16px; font-size: 0.75rem; border: 1px solid #ccc;
+      border-radius: 4px; color: #555; background: #fff;
+    }
+    .preview-actions .send {
+      padding: 7px 16px; font-size: 0.75rem; border: none; border-radius: 4px;
+      background: #0066a4; color: #fff; font-weight: 600;
+    }
+
+    .follow-modal {
+      background: #fff; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      width: min(100%, 300px); padding: 20px; border: 1px solid #e0e0e0;
+    }
+    .follow-modal h5 { font-size: 0.9375rem; font-weight: 700; color: #333; margin-bottom: 16px; }
+    .follow-row { font-size: 0.8125rem; color: #333; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .follow-input {
+      width: 36px; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px;
+      text-align: center; font-size: 0.8125rem; font-weight: 600; color: #333;
+    }
+    .follow-sub { font-size: 0.75rem; color: #666; margin-bottom: 16px; }
+    .follow-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .follow-actions .cancel {
+      padding: 7px 16px; font-size: 0.75rem; border: 1px solid #ccc;
+      border-radius: 4px; color: #555; background: #fff;
+    }
+    .follow-actions .save {
+      padding: 7px 16px; font-size: 0.75rem; border: none; border-radius: 4px;
+      background: #0066a4; color: #fff; font-weight: 600;
+    }
+
+    /* Crisis scenario carousel — auto-cycling frame */
+    .crisis-carousel {
+      position: relative;
+      max-width: 920px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .hero .crisis-carousel {
+      max-width: none;
+      margin: 0;
+    }
+    .hero .crisis-carousel-viewport {
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.35);
+    }
+    .hero .crisis-nav {
+      background: rgba(0, 0, 0, 0.55);
+    }
+    .hero .crisis-dots {
+      margin-top: 16px;
+    }
+    .hero .crisis-dot {
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .hero .crisis-dot.active {
+      background: #fff;
+    }
+    .crisis-carousel-viewport {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(10, 31, 51, 0.28);
+      background: transparent;
+    }
+    .crisis-frame {
+      width: 100%;
+      height: auto;
+      display: none;
+      border-radius: 14px;
+    }
+    .crisis-frame.active {
+      display: block;
+      animation: crisisFadeIn 0.55s ease;
+    }
+    @keyframes crisisFadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .crisis-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 1.75rem;
+      line-height: 0;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .crisis-nav:hover {
+      background: rgba(15, 23, 42, 0.9);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .crisis-nav-prev { left: 12px; }
+    .crisis-nav-next { right: 12px; }
+    .crisis-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .crisis-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(0, 102, 164, 0.25);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .crisis-dot.active {
+      background: var(--primary);
+      transform: scale(1.15);
+    }
+    @media (max-width: 640px) {
+      .crisis-nav { width: 36px; height: 36px; font-size: 1.25rem; }
+      .crisis-nav-prev { left: 6px; }
+      .crisis-nav-next { right: 6px; }
+    }
+
+    /* Dashboard showcase — incident cards in dark UI */
+    .dash-breadcrumb { font-size: 0.6875rem; color: rgba(255,255,255,0.45); margin-bottom: 10px; }
+    .dash-breadcrumb strong { color: rgba(255,255,255,0.7); }
+    .dash-actions { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .dash-actions span {
+      font-size: 0.625rem; padding: 5px 10px; border-radius: 6px; font-weight: 600;
+      background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .dash-actions .primary { background: #0066a4; color: #fff; border-color: #0066a4; }
+    .dash-tabs { display: flex; gap: 16px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; }
+    .dash-tabs span { font-size: 0.75rem; color: rgba(255,255,255,0.45); cursor: default; }
+    .dash-tabs span.active { color: #fff; font-weight: 600; border-bottom: 2px solid #1a8fd4; padding-bottom: 6px; margin-bottom: -9px; }
+    .incident-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 14px; margin-bottom: 10px;
+    }
+    .incident-card.highlight { background: rgba(0,102,164,0.12); border-color: rgba(26,143,212,0.25); }
+    .incident-title { font-size: 0.8125rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .incident-status { font-size: 0.6875rem; font-weight: 600; margin-bottom: 8px; }
+    .incident-status.live { color: #4ade80; }
+    .incident-status.closed { color: rgba(255,255,255,0.45); }
+    .incident-meta { font-size: 0.625rem; color: rgba(255,255,255,0.4); line-height: 1.6; margin-bottom: 10px; }
+    .incident-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric-box {
+      background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px 6px; text-align: center;
+      border: 2px solid transparent;
+    }
+    .metric-box .m-label { font-size: 0.5625rem; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+    .metric-box .m-num { font-size: 1.25rem; font-weight: 800; }
+    .metric-box.red { border-color: #f87171; } .metric-box.red .m-num { color: #f87171; }
+    .metric-box.yellow { border-color: #fbbf24; } .metric-box.yellow .m-num { color: #fbbf24; }
+    .metric-box.green { border-color: #4ade80; } .metric-box.green .m-num { color: #4ade80; }
+
+    .form-ghost {
+      position: absolute; inset: 0; padding: 16px; opacity: 0.35; pointer-events: none;
+    }
+    .form-ghost .fg-row { margin-bottom: 10px; }
+    .form-ghost .fg-label { font-size: 0.6875rem; color: #666; margin-bottom: 4px; }
+    .form-ghost .fg-field {
+      height: 28px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    }
+    .screen-dots {
+      display: flex; justify-content: center; gap: 8px; margin-top: 24px;
+    }
+    .screen-dot {
+      width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0;
+      background: #c4c9d4; cursor: pointer; transition: all 0.2s;
+    }
+    .screen-dot.active { background: var(--primary); width: 24px; border-radius: 999px; }
+
+    /* For everyone split */
+    .audience-grid { display: grid; gap: 24px; }
+    @media (min-width: 768px) { .audience-grid { grid-template-columns: 1fr 1fr; } }
+    .audience-card {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 36px;
+    }
+    .audience-card .emoji { font-size: 2.5rem; margin-bottom: 16px; }
+    .audience-card h3 { font-size: 1.25rem; margin-bottom: 12px; }
+    .audience-card > p { color: var(--muted); font-size: 0.9375rem; margin-bottom: 20px; }
+    .check-list { list-style: none; }
+    .check-list li {
+      padding: 7px 0; padding-left: 24px; position: relative;
+      font-size: 0.9375rem; color: var(--text);
+    }
+    .check-list li::before {
+      content: "✓"; position: absolute; left: 0; color: var(--success); font-weight: 700;
+    }
+
+    /* Integrations */
+    .integration-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    @media (min-width: 640px) { .integration-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1024px) { .integration-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .integration-item {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 28px 20px; background: #fff; border: 1px solid var(--border);
+      border-radius: var(--radius); text-align: center; transition: all 0.2s;
+    }
+    .integration-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+    .integration-item.coming-soon { opacity: 0.6; }
+    .integration-item .integration-icon {
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .integration-item .integration-icon .platform-icon {
+      width: 48px; height: 48px;
+    }
+    .integration-item .integration-fa {
+      font-size: 3rem; line-height: 1;
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .integration-item .integration-fa.icon-blue { color: #1e40af; }
+    .integration-item .integration-fa.icon-whatsapp { color: #16a34a; }
+    .integration-item span { font-weight: 600; font-size: 0.875rem; color: var(--heading); }
+
+    /* Pricing */
+    .pricing-toggle-wrap { display: flex; justify-content: center; margin-bottom: 48px; }
+    .pricing-billing-toggle {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: #e4edf4; border-radius: 999px; padding: 5px;
+    }
+    .billing-opt {
+      border: none; background: transparent; border-radius: 999px;
+      padding: 11px 22px; font-family: inherit; font-size: 0.9375rem; font-weight: 600;
+      color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s;
+    }
+    .billing-opt.active {
+      background: #fff; color: var(--heading);
+      box-shadow: 0 1px 4px rgba(13, 33, 55, 0.1);
+    }
+    .save-badge {
+      background: var(--success); color: #fff; font-size: 0.6875rem; padding: 3px 8px;
+      border-radius: 999px; font-weight: 700;
+    }
+
+    .pricing-grid { display: grid; gap: 24px; align-items: stretch; }
+    @media (min-width: 768px) {
+      .pricing-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: auto auto auto auto auto;
+      }
+      .pricing-card {
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+      }
+    }
+
+    .pricing-card {
+      background: #f8fbfd; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px 20px; display: flex; flex-direction: column; text-align: center;
+    }
+    @media (min-width: 768px) {
+      .pricing-card { display: grid; }
+    }
+    .pricing-card.featured {
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      box-shadow: 0 8px 32px rgba(0, 102, 164, 0.18);
+    }
+    .pricing-card.featured::before { display: none; }
+    .pricing-card .plan-name { font-size: 1.25rem; font-weight: 700; color: var(--heading); margin-bottom: 4px; }
+    .pricing-card.featured .plan-name { color: var(--primary-dark); }
+    .pricing-card .price {
+      font-size: 2.75rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 4px; letter-spacing: -0.03em; line-height: 1;
+      min-height: 2.75rem;
+    }
+    .pricing-card.featured .price { color: var(--primary); }
+    .pricing-card .price .price-period {
+      font-size: 1rem; font-weight: 500; color: var(--muted); letter-spacing: 0;
+    }
+    .pricing-card .plan-desc {
+      font-size: 0.875rem; color: var(--muted); margin-bottom: 14px;
+      min-height: 2.75em;
+    }
+    .pricing-card .platform-buttons {
+      display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 12px;
+    }
+    .pricing-card .platform-btn {
+      width: 100%; justify-content: center;
+      border-radius: 12px; padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(13, 33, 55, 0.07);
+    }
+    .pricing-card ul {
+      list-style: none; margin-top: 0; padding-top: 4px;
+      border-top: 1px solid var(--border); align-self: stretch; width: 100%;
+      text-align: left;
+    }
+    .pricing-card li {
+      padding: 5px 0 5px 28px; position: relative; font-size: 0.9375rem;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .pricing-card li::before {
+      content: "✓"; position: absolute; left: 0; color: var(--primary); font-weight: 700;
+    }
+    .feature-info {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #e4edf4; color: var(--muted); font-size: 0.6875rem; font-weight: 700;
+      cursor: help; flex-shrink: 0;
+    }
+    .pricing-feature-tooltip {
+      position: absolute; display: none;
+      background: #1a202c; color: #fff;
+      padding: 12px 16px; border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      z-index: 200; pointer-events: none;
+      opacity: 0; transition: opacity 0.2s ease;
+    }
+    .pricing-feature-tooltip.visible {
+      display: block; opacity: 1;
+    }
+    .pricing-feature-tooltip ul {
+      margin: 0; padding: 0 0 0 1.25rem; list-style: disc;
+    }
+    .pricing-feature-tooltip li {
+      margin-bottom: 4px; font-size: 0.875rem; line-height: 1.35; white-space: nowrap;
+    }
+    .pricing-feature-tooltip li:last-child { margin-bottom: 0; }
+    .pricing-panel { display: none; }
+    .pricing-panel.active { display: block; }
+
+    .about-content {
+      max-width: 900px; margin: 0 auto; text-align: left;
+    }
+    .about-content p {
+      margin-bottom: 24px; font-size: 1.0625rem; line-height: 1.75; color: var(--text);
+    }
+    .about-content p:last-child { margin-bottom: 0; }
+
+    /* FAQ */
+    .faq-list { max-width: 900px; margin: 0 auto; }
+    .faq-item {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      margin-bottom: 10px; overflow: hidden;
+    }
+    .faq-question {
+      width: 100%; text-align: left; background: none; border: none; padding: 18px 48px 18px 20px;
+      font-size: 0.9375rem; font-weight: 600; color: var(--heading); cursor: pointer;
+      position: relative; font-family: inherit;
+    }
+    .faq-question::after {
+      content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+      font-size: 1.25rem; color: var(--primary); font-weight: 400;
+    }
+    .faq-question[aria-expanded="true"]::after { content: "−"; }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+    .faq-answer-inner { padding: 0 20px 18px; color: var(--muted); font-size: 0.9375rem; }
+    .faq-answer-inner ul { margin: 8px 0 8px 20px; }
+    .faq-item.open .faq-answer { max-height: 1200px; }
+    .faq-item.open { border-color: rgba(0,102,164,0.25); }
+
+    /* Forms */
+    .form-section {
+      max-width: 520px; margin: 0 auto; background: #fff;
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 40px;
+      box-shadow: var(--shadow-sm);
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--heading); font-size: 0.875rem; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 0.9375rem; font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s;
+      background: var(--bg-alt);
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,102,164,0.12); background: #fff;
+    }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .form-group input.is-invalid,
+    .form-group textarea.is-invalid {
+      border-color: #b91c1c;
+      background: #fff;
+    }
+    .form-group input.is-invalid:focus,
+    .form-group textarea.is-invalid:focus {
+      border-color: #b91c1c;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+    .field-error {
+      display: block;
+      margin-top: 6px;
+      color: #b91c1c;
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .field-error[hidden] { display: none !important; }
+    .contact-form-alert {
+      margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-sm);
+      font-size: 0.9375rem; line-height: 1.5;
+    }
+    .contact-form-alert--success {
+      background: #ecfdf3; border: 1px solid #a7f3d0; color: #065f46;
+    }
+    .contact-form-alert--error {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+    }
+    .contact-form-alert[hidden] { display: none; }
+
+    .message-modal-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(10, 31, 51, 0.72);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .message-modal {
+      background: #fff; border-radius: var(--radius); padding: 32px 28px;
+      max-width: 420px; width: 100%; text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+    }
+    .message-modal h3 {
+      font-size: 1.375rem; margin-bottom: 12px;
+    }
+    .message-modal h3.success { color: #047857; }
+    .message-modal h3.error { color: #b91c1c; }
+    .message-modal p {
+      color: var(--text); font-size: 0.9375rem; line-height: 1.6;
+      margin-bottom: 24px; text-align: left;
+    }
+    .message-modal .btn { min-width: 120px; }
+
+    /* CTA banner */
+    .cta-banner {
+      background: linear-gradient(135deg, #0a1f33 0%, #0d3d66 50%, #0066a4 100%);
+      color: #fff; text-align: center; padding: 88px 24px; position: relative; overflow: hidden;
+    }
+    .cta-banner::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 100%, rgba(26,143,212,0.3), transparent);
+      pointer-events: none;
+    }
+    .cta-banner .container { position: relative; z-index: 1; }
+    .cta-banner h2 { color: #fff; margin-bottom: 16px; }
+    .cta-banner p { color: rgba(255,255,255,0.75); max-width: 560px; margin: 0 auto 36px; font-size: 1.0625rem; }
+
+    .trust-badges {
+      display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; margin-top: 48px;
+    }
+    .trust-badge { text-align: center; }
+    .trust-badge .icon { font-size: 1.5rem; margin-bottom: 8px; }
+    .trust-badge .title { font-weight: 700; color: #fff; font-size: 0.9375rem; display: block; }
+    .trust-badge .sub { font-size: 0.8125rem; color: rgba(255,255,255,0.5); }
+
+    /* Footer */
+    .site-footer { background: var(--bg-dark); color: rgba(255,255,255,0.55); padding: 64px 0 32px; }
+    .site-footer a { color: rgba(255,255,255,0.55); font-size: 0.9375rem; }
+    .site-footer a:hover { color: #fff; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08); padding-top: 28px;
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center;
+      font-size: 0.8125rem;
+    }
+    .footer-legal { display: flex; gap: 24px; }
+    .feature-tag {
+      display: inline-block; font-size: 0.6875rem; background: var(--primary-soft);
+      color: var(--primary); padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; font-weight: 600;
+    }
+
+    .crisis-icons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .crisis-icon {
+      width: 56px; height: 56px; background: var(--bg-alt); border: 1px solid var(--border);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#home" class="logo-link">
+        <img src="https://safetycheck.in/img/logo.png" alt="Safety Check logo" width="85" height="85" />
+        Safety Check
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#benefits">Benefits</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact" class="btn btn-primary">Contact Us</a></li>
+        </ul>
+      </nav>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#benefits">Benefits</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact" class="btn btn-primary">Contact Us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          
+          <h1>The fastest way to check on your team<br><em>during any crisis</em></h1>
+          <p class="subtitle"><b>Safety Check</b> is a crisis management tool that helps organizations respond faster during a crisis.</p>
+          <p class="audience">Ideal for HR teams, safety officers, and IT leaders.</p>
+          <div class="platform-buttons">
+            <a href="https://teams.microsoft.com/l/app/884e521a-dadc-41e9-a8af-fcaa907e783e?source=app-details-dialog" class="platform-btn" target="_blank" rel="noopener">
+              <img class="platform-icon" src="landing-assets/platform-icons/teams.svg" alt="" width="22" height="22" />
+              Add to Teams
+            </a>
+            <a href="https://slack.com/oauth/v2/authorize?client_id=139893764550.530088859633&scope=channels:read,chat:write,chat:write.public,groups:read,im:history,im:write,users:read,files:read,files:write" class="platform-btn" target="_blank" rel="noopener">
+              <img class="platform-icon" src="landing-assets/platform-icons/slack.svg" alt="" width="22" height="22" />
+              Add to Slack
+            </a>
+            <a href="https://apphub.webex.com/applications/areyousafe-avista-technology-solutions" class="platform-btn" target="_blank" rel="noopener">
+              <img class="platform-icon" src="landing-assets/platform-icons/webex.svg" alt="" width="22" height="22" />
+              Add to Webex
+            </a>
+          </div>
+          <!-- <div class="hero-pills">
+            <span>Real-time visibility</span>
+            <span>Under 60 seconds to send</span>
+            <span>SOS alerts</span>
+          </div> -->
+        </div>
+        <div class="hero-visual">
+          <div class="crisis-carousel" id="hero-crisis-carousel" aria-roledescription="carousel" aria-label="Crisis scenario examples">
+            <div class="crisis-carousel-viewport">
+              <button type="button" class="crisis-nav crisis-nav-prev" aria-label="Previous scenario">&#8249;</button>
+              <img
+                class="crisis-frame active"
+                src="landing-assets/crisis-bad-weather.png"
+                alt="Bad Weather — crisis response and employee safety"
+                width="920"
+                height="520"
+                loading="eager"
+                decoding="async"
+              />
+              <img
+                class="crisis-frame"
+                src="landing-assets/crisis-earthquake.png"
+                alt="Earthquake — crisis response and employee safety"
+                width="920"
+                height="520"
+                loading="eager"
+                decoding="async"
+              />
+              <img
+                class="crisis-frame"
+                src="landing-assets/crisis-active-shooter.png"
+                alt="Active Shooter — emergency evacuation and incident response"
+                width="920"
+                height="520"
+                loading="eager"
+                decoding="async"
+              />
+              <img
+                class="crisis-frame"
+                src="landing-assets/crisis-wildfires.png"
+                alt="Wildfires — crisis response and employee safety"
+                width="920"
+                height="520"
+                loading="eager"
+                decoding="async"
+              />
+              <button type="button" class="crisis-nav crisis-nav-next" aria-label="Next scenario">&#8250;</button>
+            </div>
+            <div class="crisis-dots" role="tablist" aria-label="Crisis scenario slides">
+              <button type="button" class="crisis-dot active" data-crisis="0" aria-label="Bad Weather" aria-selected="true"></button>
+              <button type="button" class="crisis-dot" data-crisis="1" aria-label="Earthquake" aria-selected="false"></button>
+              <button type="button" class="crisis-dot" data-crisis="2" aria-label="Active Shooter" aria-selected="false"></button>
+              <button type="button" class="crisis-dot" data-crisis="3" aria-label="Wildfires" aria-selected="false"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stats-wrap container">
+        <div class="hero-stats">
+          <div class="hero-stat stat-orgs">
+            <div class="hero-stat-icon" aria-hidden="true">🏢</div>
+            <span class="val">500+</span>
+            <span class="lbl">Organizations</span>
+          </div>
+          <div class="hero-stat stat-users">
+            <div class="hero-stat-icon" aria-hidden="true">👥</div>
+            <span class="val">32K+</span>
+            <span class="lbl">Active users</span>
+          </div>
+          
+          <div class="hero-stat stat-speed">
+            <div class="hero-stat-icon" aria-hidden="true">⚡</div>
+            <span class="val">1,000+</span>
+            <span class="lbl"> Users notified in minutes</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem -->
+    <section class="section">
+      <div class="container">
+        <div class="split-section challenge-split">
+          <div>
+            <span class="section-label">The Challenge</span>
+            <h2>Outdated tools slow down emergency response</h2>
+            <p class="challenge-lead">During emergencies, it is difficult to know employees' safety status. Emails, calls, and spreadsheets are too slow and unreliable, especially for hybrid and distributed teams.</p>
+          </div>
+          <div class="highlight-box">
+            What if you could check your employees' safety status instantly — no delays, no guesswork?
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Value Props -->
+    <section class="section section-alt benefits-section" id="value-props">
+      <div class="container">
+        <div class="section-scroll-target" tabindex="-1"></div>
+        <div class="section-header">
+          <span class="section-label">Why Safety Check</span>
+          <h2>Instant crisis response for modern teams</h2>
+          <p>Quickly reach your team, automate follow-ups, and handle crises without delays or confusion.</p>
+        </div>
+        <div class="card-grid card-grid-4">
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">👁</div>
+            <h3>Real-time Visibility</h3>
+            <p>See who's safe, who needs help, and who hasn't responded—instantly.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">⚡</div>
+            <h3>Rapid Response</h3>
+            <p>Send safety checks in under 60 seconds to your entire team.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">🔄</div>
+            <h3>Automated Follow-ups</h3>
+            <p>Schedule follow-ups for unresponsive employees—no manual tracking needed.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">🆘</div>
+            <h3>Silent SOS Alerts</h3>
+            <p>Let employees discreetly signal for help when they're in danger.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonial -->
+    <section class="section testimonial-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Recognized by Microsoft. Trusted by teams.</h2>
+        </div>
+        <p class="testimonial-stats">
+          <strong>32K+ users across 500+ organizations</strong> count on <strong>Safety Check</strong> app for team safety in any crisis.
+        </p>
+        <blockquote class="testimonial-quote">
+          &ldquo;Our partner Avista has two decades of expertise in crafting enterprise solutions that promote employee health, safety, and well-being, and their apps for Microsoft Teams help organizations foster a safer, more connected workforce. Avista's solutions are easy for customers to deploy and scale with confidence thanks to availability via Microsoft AppSource and the app catalog in Teams.&rdquo;
+        </blockquote>
+        <div class="testimonial-author">
+          <img src="landing-assets/endorsement.png" alt="Yvonne Muench" width="80" height="80" />
+          <div class="testimonial-author-text">
+            <p class="testimonial-author-name">&mdash; Yvonne Muench, Sr. Director &ndash; Marketplace &amp; ISV Journey,</p>
+            <p class="testimonial-author-company">Microsoft</p>
+          </div>
+        </div>
+        <div class="testimonial-ms-logo">
+          <img src="landing-assets/ms-logo.png" alt="Microsoft" height="48" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Org Benefits -->
+    <section class="section section-alt" id="benefits">
+      <div class="container">
+        <div class="section-scroll-target" tabindex="-1"></div>
+        <div class="section-header">
+          <span class="section-label">Organizational Impact</span>
+          <h2>Tangible benefits for your organization</h2>
+        </div>
+        <div class="card-grid card-grid-2">
+          <div class="card">
+            <h3>Reduced workplace injuries and fatalities</h3>
+            <p>Fast response times during emergencies help reduce the risk of harm and keep your employees safe.</p>
+          </div>
+          <div class="card">
+            <h3>Improved emergency preparedness</h3>
+            <p>Be ready for anything with clear, organized communication and faster team coordination.</p>
+          </div>
+          <div class="card">
+            <h3>Cost savings by avoiding fines and liability</h3>
+            <p>Prevent workplace safety violations, reduce OSHA inquiry risk, and avoid costly fines or legal issues.</p>
+          </div>
+          <div class="card">
+            <h3>Create a safer, more trusted workplace</h3>
+            <p>Show your team you care about their well-being—build a culture of safety and trust.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section features-section">
+      <div id="features" class="section-scroll-target" tabindex="-1"></div>
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Everything You Need</span>
+          <h2>Packed with powerful features</h2>
+          <p>Every feature designed around how real teams respond to workplace emergencies.</p>
+        </div>
+        <div class="card-grid card-grid-3">
+          <div class="card">
+            <span class="feature-pill pill-core">Core</span>
+            <h3>Safety Checks</h3>
+            <p>Send quick safety checks, prompting all employees to respond during crises and ensuring everyone's accounted for.</p>
+          </div>
+          <div class="card">
+            <span class="feature-pill pill-alerts">Alerts</span>
+            <h3>SOS Alerts</h3>
+            <p>Trigger an SOS alert in one click to notify your safety team instantly.</p>
+          </div>
+          <div class="card">
+            <span class="feature-pill pill-core">Dashboard</span>
+            <h3>Centralized Dashboard</h3>
+            <p>Monitor incident responses in real-time and manage all incidents from a user-friendly dashboard.</p>
+          </div>
+          <div class="card">
+            <span class="feature-pill pill-core">Templates</span>
+            <h3>Pre-defined Templates</h3>
+            <p>Customize templates for safety checks, bulletins, travel advisories, and stakeholder notices.</p>
+          </div>
+          <div class="card">
+            <span class="feature-pill pill-teams">Multi-Channel</span>
+            <h3>Multi-Channel Alerts</h3>
+            <p>Send alerts via Microsoft Teams, Slack, Webex, SMS, WhatsApp, Email, and voice calls.</p>
+          </div>
+          <div class="card">
+            <span class="feature-pill pill-core">User Groups</span>
+            <h3>Custom User Groups</h3>
+            <p>Create custom groups to send targeted alerts to specific departments or locations.</p>
+          </div>
+          <div class="card">
+            <span class="feature-pill pill-ai">AI</span>
+            <h3>AI Message Generation</h3>
+            <p>Generate clear, ready-to-send incident messages instantly with AI, saving valuable response time.</p>
+          </div>
+          <div class="card">
+            <span class="feature-pill pill-soon">Translation</span>
+            <h3>Multilingual Support</h3>
+            <p>Deliver alerts in users' preferred Microsoft Teams language with automatic UI adaptation.</p>
+          </div>
+          <div class="card">
+            <span class="feature-pill pill-soon">Coming Soon</span>
+            <h3>SOS Companion App</h3>
+            <p>Receive critical SOS alerts even when Microsoft Teams is muted or set to Do Not Disturb.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section how-it-works-section">
+      <div id="how-it-works" class="section-scroll-target" tabindex="-1"></div>
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">How It Works</span>
+          <h2>From alert to full team accountability in minutes</h2>
+          <p>Safety Check is designed for speed — install the app and you're ready to respond.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <h3>Initiate Safety Checks</h3>
+            <p>Quickly initiate safety checks to reach your entire team within seconds—no delays, no confusion.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <h3>Monitor Responses</h3>
+            <p>As employees respond, the system automatically flags who's safe, who needs help, and who hasn't responded.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <h3>Take Action</h3>
+            <p>Follow up instantly—call, message, or video chat with team members, mark someone safe, or resend with one click.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="section section-alt screens-section">
+      <div class="container">
+        <div id="screenshots" class="section-scroll-target" tabindex="-1"></div>
+        <div class="section-header">
+          <span class="section-label">App Screens</span>
+          <h2>See Safety Check in action</h2>
+          <p>Every screen is designed to be intuitive for safety admins and employees alike.</p>
+        </div>
+        <div class="screens-tabs" role="tablist" aria-label="Screenshot categories">
+          <button class="screen-tab active" role="tab" aria-selected="true" data-slide="0">Dashboard</button>
+          <button class="screen-tab" role="tab" aria-selected="false" data-slide="1">Message Preview</button>
+          <button class="screen-tab" role="tab" aria-selected="false" data-slide="2">Follow-ups</button>
+          <button class="screen-tab" role="tab" aria-selected="false" data-slide="3">SOS Alerts</button>
+          <button class="screen-tab" role="tab" aria-selected="false" data-slide="4">Notifications</button>
+        </div>
+
+        <div class="screen-viewer" id="screen-viewer">
+          <div class="screen-slide active" data-slide="0" role="tabpanel">
+            <img
+              class="showcase-shot"
+              src="landing-assets/showcase-dashboard.png"
+              alt="Centralized dashboard for team safety insights"
+              width="1200"
+              height="675"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="screen-slide" data-slide="1" role="tabpanel">
+            <img
+              class="showcase-shot"
+              src="landing-assets/showcase-preview.png"
+              alt="Preview outgoing safety check messages"
+              width="1200"
+              height="675"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="screen-slide" data-slide="2" role="tabpanel">
+            <img
+              class="showcase-shot"
+              src="landing-assets/showcase-followups.png"
+              alt="Automated safety-check follow-ups"
+              width="1200"
+              height="675"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="screen-slide" data-slide="3" role="tabpanel">
+            <img
+              class="showcase-shot"
+              src="landing-assets/showcase-sos.png"
+              alt="Access anytime, anywhere — send emergency messages with the I Need Assistance button"
+              width="1200"
+              height="675"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="screen-slide" data-slide="4" role="tabpanel">
+            <img
+              class="showcase-shot"
+              src="landing-assets/showcase-notify.png"
+              alt="Get notified when your employees need assistance"
+              width="1200"
+              height="675"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+        <div class="screen-dots" aria-label="Screenshot navigation">
+          <button type="button" class="screen-dot active" data-slide="0" aria-label="Dashboard"></button>
+          <button type="button" class="screen-dot" data-slide="1" aria-label="Message Preview"></button>
+          <button type="button" class="screen-dot" data-slide="2" aria-label="Follow-ups"></button>
+          <button type="button" class="screen-dot" data-slide="3" aria-label="SOS Alerts"></button>
+          <button type="button" class="screen-dot" data-slide="4" aria-label="Notifications"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- For Everyone -->
+    <!-- <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">For Everyone</span>
+          <h2>Built for admins. Simple for employees.</h2>
+          <p>Safety Check gives your safety team powerful crisis tools while keeping the employee experience effortless.</p>
+        </div>
+        <div class="audience-grid">
+          <div class="audience-card">
+            <div class="emoji" aria-hidden="true">👩‍💼</div>
+            <h3>For Safety Admins</h3>
+            <p>Manage incidents, track responses, and coordinate emergency response from a centralized dashboard.</p>
+            <ul class="check-list">
+              <li>Send safety checks to entire team in seconds</li>
+              <li>Real-time dashboard with live response tracking</li>
+              <li>Pre-configured templates for common incidents</li>
+              <li>Automated follow-ups for non-responders</li>
+              <li>Multiple admins with role-based access</li>
+              <li>Close, copy, delete, or reopen incidents</li>
+            </ul>
+          </div>
+          <div class="audience-card">
+            <div class="emoji" aria-hidden="true">🙋</div>
+            <h3>For Employees</h3>
+            <p>Respond to safety checks and request assistance directly in Teams, Slack, or Webex — no extra apps needed.</p>
+            <ul class="check-list">
+              <li>No separate app installation required</li>
+              <li>One-click Safe / Need Help responses</li>
+              <li>Silent SOS alert when in danger</li>
+              <li>Works on mobile, tablet, and desktop</li>
+              <li>Receive safety instructions during travel</li>
+              <li>Request assistance without a safety check</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section> -->
+
+    <!-- Integrations -->
+    <section class="section" id="integrations">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Native Integrations</span>
+          <h2>Seamless platform integrations</h2>
+          <p>Connect with the collaboration tools your organization already uses every day.</p>
+        </div>
+        <div class="integration-grid">
+          <div class="integration-item">
+            <div class="integration-icon">
+              <img class="platform-icon" src="landing-assets/platform-icons/teams.svg" alt="" width="48" height="48" />
+            </div>
+            <span>Microsoft Teams</span>
+          </div>
+          <div class="integration-item">
+            <div class="integration-icon">
+              <img class="platform-icon" src="landing-assets/platform-icons/slack.svg" alt="" width="48" height="48" />
+            </div>
+            <span>Slack</span>
+          </div>
+          <div class="integration-item">
+            <div class="integration-icon">
+              <img class="platform-icon" src="landing-assets/platform-icons/webex.svg" alt="" width="48" height="48" />
+            </div>
+            <span>Webex</span>
+          </div>
+          <div class="integration-item">
+            <div class="integration-icon">
+              <i class="fas fa-sms integration-fa icon-blue" aria-hidden="true"></i>
+            </div>
+            <span>SMS</span>
+          </div>
+          <div class="integration-item">
+            <div class="integration-icon">
+              <i class="fas fa-building integration-fa icon-blue" aria-hidden="true"></i>
+            </div>
+            <span>HR Systems</span>
+          </div>
+          <div class="integration-item">
+            <div class="integration-icon">
+              <i class="fab fa-whatsapp integration-fa icon-whatsapp" aria-hidden="true"></i>
+            </div>
+            <span>WhatsApp</span>
+          </div>
+          <div class="integration-item">
+            <div class="integration-icon">
+              <i class="fas fa-envelope integration-fa icon-blue" aria-hidden="true"></i>
+            </div>
+            <span>Email</span>
+          </div>
+          <div class="integration-item">
+            <div class="integration-icon">
+              <i class="fas fa-robot integration-fa icon-blue" aria-hidden="true"></i>
+            </div>
+            <span>AI Assistant</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="section section-alt pricing-section">
+      <div class="container">
+        <div id="pricing" class="section-scroll-target" tabindex="-1"></div>
+        <div class="section-header">
+          <h2>Flexible Pricing Plans</h2>
+        </div>
+        <div class="pricing-toggle-wrap">
+          <div class="pricing-billing-toggle" role="group" aria-label="Billing period">
+            <button type="button" class="billing-opt active" data-billing="annual">Bill Annually <span class="save-badge">-20%</span></button>
+            <button type="button" class="billing-opt" data-billing="monthly">Bill Monthly</button>
+          </div>
+        </div>
+        <div class="pricing-panel" id="pricing-monthly">
+          <div class="pricing-grid">
+            <div class="pricing-card">
+              <div class="plan-name">Free</div>
+              <div class="price">$0<span class="price-period">/user/month</span></div>
+              <div class="plan-desc">For teams up to 10 users</div>
+              <div class="platform-buttons">
+                <a href="https://teams.microsoft.com/l/app/884e521a-dadc-41e9-a8af-fcaa907e783e?source=app-details-dialog" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/teams.svg" alt="" width="22" height="22" /> Add to Teams</a>
+                <a href="https://slack.com/oauth/v2/authorize?client_id=139893764550.530088859633&scope=channels:read,chat:write,chat:write.public,groups:read,im:history,im:write,users:read,files:read,files:write" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/slack.svg" alt="" width="22" height="22" /> Add to Slack</a>
+                <a href="https://apphub.webex.com/applications/areyousafe-avista-technology-solutions" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/webex.svg" alt="" width="22" height="22" /> Add to Webex</a>
+              </div>
+              <ul><li>All features <span class="feature-info info-tooltip-trigger" data-tooltip-content="Unlimited safety checks,Real-time safety status,Manage safety checks,Unlimited assistance requests,Allows multiple admins" tabindex="0" aria-label="All features included">i</span></li></ul>
+            </div>
+            <div class="pricing-card featured">
+              <div class="plan-name">Premium</div>
+              <div class="price">$1.25<span class="price-period">/user/month</span></div>
+              <div class="plan-desc">For teams up to 500 users</div>
+              <div class="platform-buttons">
+                <a href="https://teams.microsoft.com/l/app/884e521a-dadc-41e9-a8af-fcaa907e783e?source=app-details-dialog" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/teams.svg" alt="" width="22" height="22" /> Get 45-days trial</a>
+                <a href="https://slack.com/oauth/v2/authorize?client_id=139893764550.530088859633&scope=channels:read,chat:write,chat:write.public,groups:read,im:history,im:write,users:read,files:read,files:write" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/slack.svg" alt="" width="22" height="22" /> Get 45-days trial</a>
+                <a href="https://apphub.webex.com/applications/areyousafe-avista-technology-solutions" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/webex.svg" alt="" width="22" height="22" /> Get 45-days trial</a>
+              </div>
+              <ul>
+                <li>All features <span class="feature-info info-tooltip-trigger" data-tooltip-content="Unlimited safety checks,Real-time safety status,Manage safety checks,Unlimited assistance requests,Allows multiple admins" tabindex="0" aria-label="All features included">i</span></li>
+                <li>Priority technical support</li>
+                <li>Integrations <span class="feature-info info-tooltip-trigger" data-tooltip-content="SMS, WhatsApp, Email, Voice Call" tabindex="0" aria-label="Integrations included">i</span></li>
+              </ul>
+            </div>
+            <div class="pricing-card">
+              <div class="plan-name">Enterprise</div>
+              <div class="price">Custom</div>
+              <div class="plan-desc">For teams with more than 500 users</div>
+              <div class="platform-buttons">
+                <a href="#contact" class="platform-btn"><img class="platform-icon" src="landing-assets/platform-icons/teams.svg" alt="" width="22" height="22" /> Contact Us</a>
+                <a href="#contact" class="platform-btn"><img class="platform-icon" src="landing-assets/platform-icons/slack.svg" alt="" width="22" height="22" /> Contact Us</a>
+                <a href="#contact" class="platform-btn"><img class="platform-icon" src="landing-assets/platform-icons/webex.svg" alt="" width="22" height="22" /> Contact Us</a>
+              </div>
+              <ul>
+                <li>All features <span class="feature-info info-tooltip-trigger" data-tooltip-content="Unlimited safety checks,Real-time safety status,Manage safety checks,Unlimited assistance requests,Allows multiple admins" tabindex="0" aria-label="All features included">i</span></li>
+                <li>Dedicated technical support</li>
+                <li>Integrations <span class="feature-info info-tooltip-trigger" data-tooltip-content="SMS, HR System, WhatsApp, Email, Voice Call" tabindex="0" aria-label="Integrations included">i</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="pricing-panel active" id="pricing-annual">
+          <div class="pricing-grid">
+            <div class="pricing-card">
+              <div class="plan-name">Free</div>
+              <div class="price">$0<span class="price-period">/user/year</span></div>
+              <div class="plan-desc">For teams up to 10 users</div>
+              <div class="platform-buttons">
+                <a href="https://teams.microsoft.com/l/app/884e521a-dadc-41e9-a8af-fcaa907e783e?source=app-details-dialog" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/teams.svg" alt="" width="22" height="22" /> Add to Teams</a>
+                <a href="https://slack.com/oauth/v2/authorize?client_id=139893764550.530088859633&scope=channels:read,chat:write,chat:write.public,groups:read,im:history,im:write,users:read,files:read,files:write" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/slack.svg" alt="" width="22" height="22" /> Add to Slack</a>
+                <a href="https://apphub.webex.com/applications/areyousafe-avista-technology-solutions" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/webex.svg" alt="" width="22" height="22" /> Add to Webex</a>
+              </div>
+              <ul><li>All features <span class="feature-info info-tooltip-trigger" data-tooltip-content="Unlimited safety checks,Real-time safety status,Manage safety checks,Unlimited assistance requests,Allows multiple admins" tabindex="0" aria-label="All features included">i</span></li></ul>
+            </div>
+            <div class="pricing-card featured">
+              <div class="plan-name">Premium</div>
+              <div class="price">$12<span class="price-period">/user/year</span></div>
+              <div class="plan-desc">For teams up to 500 users</div>
+              <div class="platform-buttons">
+                <a href="https://teams.microsoft.com/l/app/884e521a-dadc-41e9-a8af-fcaa907e783e?source=app-details-dialog" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/teams.svg" alt="" width="22" height="22" /> Get 45-days trial</a>
+                <a href="https://slack.com/oauth/v2/authorize?client_id=139893764550.530088859633&scope=channels:read,chat:write,chat:write.public,groups:read,im:history,im:write,users:read,files:read,files:write" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/slack.svg" alt="" width="22" height="22" /> Get 45-days trial</a>
+                <a href="https://apphub.webex.com/applications/areyousafe-avista-technology-solutions" class="platform-btn" target="_blank" rel="noopener"><img class="platform-icon" src="landing-assets/platform-icons/webex.svg" alt="" width="22" height="22" /> Get 45-days trial</a>
+              </div>
+              <ul>
+                <li>All features <span class="feature-info info-tooltip-trigger" data-tooltip-content="Unlimited safety checks,Real-time safety status,Manage safety checks,Unlimited assistance requests,Allows multiple admins" tabindex="0" aria-label="All features included">i</span></li>
+                <li>Priority technical support</li>
+                <li>Integrations <span class="feature-info info-tooltip-trigger" data-tooltip-content="SMS, WhatsApp, Email, Voice Call" tabindex="0" aria-label="Integrations included">i</span></li>
+              </ul>
+            </div>
+            <div class="pricing-card">
+              <div class="plan-name">Enterprise</div>
+              <div class="price">Custom</div>
+              <div class="plan-desc">For teams with more than 500 users</div>
+              <div class="platform-buttons">
+                <a href="#contact" class="platform-btn"><img class="platform-icon" src="landing-assets/platform-icons/teams.svg" alt="" width="22" height="22" /> Contact Us</a>
+                <a href="#contact" class="platform-btn"><img class="platform-icon" src="landing-assets/platform-icons/slack.svg" alt="" width="22" height="22" /> Contact Us</a>
+                <a href="#contact" class="platform-btn"><img class="platform-icon" src="landing-assets/platform-icons/webex.svg" alt="" width="22" height="22" /> Contact Us</a>
+              </div>
+              <ul>
+                <li>All features <span class="feature-info info-tooltip-trigger" data-tooltip-content="Unlimited safety checks,Real-time safety status,Manage safety checks,Unlimited assistance requests,Allows multiple admins" tabindex="0" aria-label="All features included">i</span></li>
+                <li>Dedicated technical support</li>
+                <li>Integrations <span class="feature-info info-tooltip-trigger" data-tooltip-content="SMS, HR System, WhatsApp, Email, Voice Call" tabindex="0" aria-label="Integrations included">i</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section" id="about-section">
+      <div class="container">
+        <div id="about" class="section-scroll-target" tabindex="-1"></div>
+        <div class="section-header">
+          <h2>About Us</h2>
+        </div>
+        <div class="about-content">
+          <p>We're a team of domain and technology experts dedicated to workplace safety. With over 20 years of experience building enterprise solutions for employee engagement, health, and crisis response, we bring deep insight and innovation to every feature.</p>
+          <p>"Safety Check: Crisis management assistant" is a flagship product dedicated to revolutionizing crisis management and employee safety in today's dynamic work environments. Founded on the principle that every employee deserves to be safe and accounted for during emergencies, our solution bridges the critical gap left by outdated communication methods.</p>
+          <p>In a world where hybrid and distributed teams are the norm, the need for instantaneous and reliable safety monitoring has never been more pressing. Our mission is to empower safety managers, HR teams, and crisis management professionals with the tools they need to act swiftly, reduce risks, and ensure compliance, ultimately fostering a safer and more resilient workplace.</p>
+          <p>We leverage cutting-edge technology and seamless integrations with platforms like Microsoft Teams, Slack, and Webex to provide real-time visibility into employee status, deploy rapid safety checks, and facilitate coordinated emergency responses. Our commitment is to continuous innovation, ensuring our clients are always prepared for any crisis, from natural disasters to operational disruptions.</p>
+          <p><strong>At Safety Check, your team's safety is our highest priority.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt faq-section">
+      <div class="container">
+        <div id="faq" class="section-scroll-target" tabindex="-1"></div>
+        <div class="section-header">
+          <span class="section-label">FAQ</span>
+          <h2>Frequently asked questions</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">What is Safety Check?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Safety Check is your personalized crisis management assistant. It helps you know the safety status of your employees during a crisis with real-time updates.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">What can Safety Check do for me?</button>
+            <div class="faq-answer"><div class="faq-answer-inner"><ul>
+              <li>Send safety-check messages to team members</li>
+              <li>Show real-time safety status in the interactive dashboard</li>
+              <li>Notify when a team member asks for assistance</li>
+              <li>Alert team members of a potential danger and offer preventive measures</li>
+              <li>Pass on the official news or post-incident updates to team members</li>
+              <li>Provide safety instructions to your team members on a business trip</li>
+              <li>Send incident briefings to your organization's key stakeholders</li>
+              <li>Allow multiple admins to create and manage incidents</li>
+            </ul></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Do all of my team members have to install Safety Check?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">No.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I install Safety Check?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Go to Apps → Search Safety Check → Click the result Safety Check → Click on the "Add" → Select the channel name and click on the "Go" button. After successful installation, you'll receive a welcome message from Safety Check.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I get started with Safety Check?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Start by clicking the Create Incident button in the Dashboard tab.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I access the Dashboard tab?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">You can access the Dashboard in Safety Check from the Chat and Teams sections:<br><br>Chat: Go to Chat → Safety Check → Dashboard tab<br>Teams: Go to Teams → General channel under the team → Safety Check tab</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I trigger a safety check?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Go to the Dashboard tab → Click Create Incident → Enter incident details and select the One-Time option → Click Preview, then Send.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I trigger recurring safety checks?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Go to the Dashboard tab → Click Create Incident → Enter incident details and select the Recurring option → Click Preview, then Send.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I view the results of previous incidents?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Visit the Dashboard tab to see previous incident results.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I send a request for assistance without a safety check?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Go to the Dashboard tab → Click I Need Assistance and add a comment.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I give others the ability to create safety checks?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Go to Dashboard → Click Settings → Choose users from Select User → Click Submit.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I send a safety check to specific users?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Dashboard tab → Click Create Incident → Enter details → Select user(s) in Recipients → Click Preview, then Send.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I send a safety check to all team users?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Dashboard tab → Click Create Incident → Enter details without selecting recipients → Click Preview, then Send.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I send responses to users other than Safety Check admins?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Dashboard tab → Click Create Incident → In Select users where responses should be sent, choose the users → Preview → Send.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I preview the safety check message?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Go to Dashboard → Click Create Incident → Enter details → Click Preview.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I manage incidents?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Dashboard tab → Use Close, Copy, Delete, or Reopen buttons.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Can I use Safety Check in a private team/channel?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Yes.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Who receives assistance requests?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Requests from users go to admin(s). Requests from admin go to the other admin(s).</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Can I use Safety Check for free?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Yes, for up to 10 users.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Is there a trial for Safety Check premium (more than 10 users)?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Yes, a 45-day free trial is available for up to 500 users.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Do I need a credit card for the trial?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">No. No credit card is required for the 45-day free trial.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How much does Safety Check premium cost?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">$1.25 per user/month.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">What's the difference between free and premium versions?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Free: Up to 10 users.<br>Premium: up to 500 users.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I subscribe to the premium version?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Opt into the 45-day free trial. After it ends, you'll be prompted to purchase a subscription.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">What payment methods are accepted?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Visa, American Express, MasterCard, and Discover.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Do I need to purchase licenses for each user?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Yes, only for users who will use Safety Check features.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How do I manage my Safety Check premium subscription?</button>
+            <div class="faq-answer"><div class="faq-answer-inner">Log in to MS Teams with the Microsoft account used for the subscription.<br>Go to Apps → Search Safety Check → Click Buy a subscription → Click Manage subscription.<br>You'll be redirected to the Microsoft 365 Admin Centre to manage your subscription.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedule Demo CTA -->
+    <section class="cta-banner" id="demo">
+      <div class="container">
+        <h2>Be prepared for every emergency</h2>
+        <p>From natural disasters to unexpected workplace incidents, <b>Safety Check</b> helps you respond fast, protect your employees, and maintain business continuity.</p>
+        <a href="https://calendly.com/help-safetycheck/30min?month=2026-06" class="btn btn-white" target="_blank" rel="noopener">Schedule a Demo</a>
+        
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section" id="contact-section">
+      <div class="container">
+        <div id="contact" class="section-scroll-target" tabindex="-1"></div>
+        <div class="section-header">
+          <span class="section-label">Contact Us</span>
+          <h2>Get in touch with us</h2>
+          <p>Have questions? Send us a message and we'll get back to you.</p>
+        </div>
+        <form class="form-section contactForm" id="contact-form" novalidate>
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Your name" required autocomplete="name" aria-describedby="name-error" />
+            <span class="field-error" id="name-error" hidden></span>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="your@email.com" required autocomplete="email" aria-describedby="email-error" />
+            <span class="field-error" id="email-error" hidden></span>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="How can we help you?" required aria-describedby="message-error"></textarea>
+            <span class="field-error" id="message-error" hidden></span>
+          </div>
+          <button type="submit" class="btn btn-primary" id="contact-submit" style="width:100%;">Send Message</button>
+          <div class="contact-form-alert contact-form-alert--success" id="sent-message" hidden>
+            <strong>Success!</strong> Your message has been sent. Thank you!
+          </div>
+          <!-- <div class="contact-form-alert contact-form-alert--error" id="error-message" hidden>
+            <strong>Error!</strong> <span id="error-message-text"></span>
+          </div> -->
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 Safety Check: Crisis management assistant. All Rights Reserved.</span>
+        <div class="footer-legal">
+          <a href="https://safetycheck.in/privacy-policy.html">Privacy Policy</a>
+          <a href="https://safetycheck.in/terms.html">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="pricing-feature-tooltip" class="pricing-feature-tooltip" role="tooltip" aria-hidden="true"><ul></ul></div>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script>
+    (function () {
+      var CONTACT_EMAIL = "support@safetycheck.in";
+
+      var navToggle = document.querySelector(".nav-toggle");
+      var mobileNav = document.getElementById("mobile-nav");
+      if (navToggle && mobileNav) {
+        navToggle.addEventListener("click", function () {
+          var expanded = navToggle.getAttribute("aria-expanded") === "true";
+          navToggle.setAttribute("aria-expanded", String(!expanded));
+          mobileNav.classList.toggle("open", !expanded);
+        });
+        mobileNav.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            navToggle.setAttribute("aria-expanded", "false");
+            mobileNav.classList.remove("open");
+          });
+        });
+      }
+
+      var billingOpts = document.querySelectorAll(".billing-opt");
+      var monthlyPanel = document.getElementById("pricing-monthly");
+      var annualPanel = document.getElementById("pricing-annual");
+      if (billingOpts.length && monthlyPanel && annualPanel) {
+        billingOpts.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var isAnnual = btn.getAttribute("data-billing") === "annual";
+            billingOpts.forEach(function (b) { b.classList.toggle("active", b === btn); });
+            monthlyPanel.classList.toggle("active", !isAnnual);
+            annualPanel.classList.toggle("active", isAnnual);
+          });
+        });
+      }
+
+      /* Pricing feature tooltips */
+      var pricingTooltip = document.getElementById("pricing-feature-tooltip");
+      var tooltipHideTimeout;
+      function showPricingTooltip(icon) {
+        if (!pricingTooltip || !icon.dataset.tooltipContent) return;
+        clearTimeout(tooltipHideTimeout);
+        var ul = pricingTooltip.querySelector("ul");
+        ul.innerHTML = "";
+        icon.dataset.tooltipContent.split(",").forEach(function (item) {
+          var li = document.createElement("li");
+          li.textContent = item.trim();
+          ul.appendChild(li);
+        });
+        pricingTooltip.classList.add("visible");
+        pricingTooltip.setAttribute("aria-hidden", "false");
+        pricingTooltip.style.visibility = "hidden";
+        var iconRect = icon.getBoundingClientRect();
+        var tipRect = pricingTooltip.getBoundingClientRect();
+        var top = iconRect.top + window.scrollY + iconRect.height / 2 - tipRect.height / 2;
+        var left = iconRect.right + window.scrollX + 10;
+        if (left + tipRect.width > window.innerWidth - 8) {
+          left = iconRect.left + window.scrollX - tipRect.width - 10;
+        }
+        if (top < window.scrollY + 8) top = window.scrollY + 8;
+        pricingTooltip.style.top = top + "px";
+        pricingTooltip.style.left = left + "px";
+        pricingTooltip.style.visibility = "visible";
+      }
+      function hidePricingTooltip() {
+        if (!pricingTooltip) return;
+        tooltipHideTimeout = setTimeout(function () {
+          pricingTooltip.classList.remove("visible");
+          pricingTooltip.setAttribute("aria-hidden", "true");
+        }, 100);
+      }
+      document.querySelectorAll(".info-tooltip-trigger").forEach(function (icon) {
+        icon.addEventListener("mouseenter", function () { showPricingTooltip(icon); });
+        icon.addEventListener("focus", function () { showPricingTooltip(icon); });
+        icon.addEventListener("mouseleave", hidePricingTooltip);
+        icon.addEventListener("blur", hidePricingTooltip);
+      });
+      if (pricingTooltip) {
+        pricingTooltip.addEventListener("mouseenter", function () { clearTimeout(tooltipHideTimeout); });
+        pricingTooltip.addEventListener("mouseleave", hidePricingTooltip);
+      }
+
+      document.querySelectorAll(".faq-question").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var item = btn.closest(".faq-item");
+          var isOpen = item.classList.contains("open");
+          document.querySelectorAll(".faq-item").forEach(function (el) {
+            el.classList.remove("open");
+            el.querySelector(".faq-question").setAttribute("aria-expanded", "false");
+          });
+          if (!isOpen) {
+            item.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      /* Screenshot carousel */
+      function scrollToSection(id) {
+        var target = document.getElementById(id);
+        if (!target) return;
+        var navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--nav-height"), 10) || 100;
+        var extra = 12;
+        var y = target.getBoundingClientRect().top + window.pageYOffset - navH - extra;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        var href = link.getAttribute("href");
+        if (!href || href === "#") return;
+        var id = href.slice(1);
+        if (!document.getElementById(id)) return;
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          scrollToSection(id);
+          history.pushState(null, "", "#" + id);
+        });
+      });
+
+      if (window.location.hash) {
+        var hashId = window.location.hash.slice(1);
+        if (document.getElementById(hashId)) {
+          requestAnimationFrame(function () { scrollToSection(hashId); });
+        }
+      }
+
+      /* Dashboard mockup live demo */
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.querySelectorAll(".dash-mockup-live").forEach(function (dash) {
+        var tabs = dash.querySelectorAll(".dash-nav-tabs span");
+        var durationEl = dash.querySelector(".dash-duration-val");
+        var assistCount = dash.querySelector(".status-box.red strong");
+        var tabIdx = 0;
+        var mins = 43;
+
+        if (tabs.length) {
+          setInterval(function () {
+            tabs.forEach(function (t) {
+              t.classList.remove("active", "tab-flash");
+            });
+            tabIdx = (tabIdx + 1) % tabs.length;
+            var activeTab = tabs[tabIdx];
+            activeTab.classList.add("active", "tab-flash");
+            setTimeout(function () { activeTab.classList.remove("tab-flash"); }, 400);
+          }, 3200);
+        }
+
+        if (durationEl) {
+          setInterval(function () {
+            mins += 1;
+            durationEl.textContent = mins + " minutes";
+          }, 6000);
+        }
+
+        if (assistCount) {
+          setInterval(function () {
+            assistCount.classList.remove("count-pop");
+            void assistCount.offsetWidth;
+            assistCount.classList.add("count-pop");
+          }, 4500);
+        }
+        });
+      }
+
+      var slides = document.querySelectorAll(".screen-slide");
+      var screenTabs = document.querySelectorAll(".screen-tab");
+      var screenDots = document.querySelectorAll(".screen-dot");
+      var currentSlide = 0;
+      var slideCount = slides.length;
+
+      function goToSlide(index) {
+        if (!slideCount) return;
+        currentSlide = (index + slideCount) % slideCount;
+        slides.forEach(function (slide, i) {
+          slide.classList.toggle("active", i === currentSlide);
+        });
+        screenTabs.forEach(function (tab, i) {
+          tab.classList.toggle("active", i === currentSlide);
+          tab.setAttribute("aria-selected", String(i === currentSlide));
+        });
+        screenDots.forEach(function (dot, i) {
+          dot.classList.toggle("active", i === currentSlide);
+        });
+      }
+
+      screenTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          goToSlide(parseInt(tab.getAttribute("data-slide"), 10));
+        });
+      });
+      screenDots.forEach(function (dot) {
+        dot.addEventListener("click", function () {
+          goToSlide(parseInt(dot.getAttribute("data-slide"), 10));
+        });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        var viewer = document.getElementById("screen-viewer");
+        if (!viewer || !slideCount) return;
+        var rect = viewer.getBoundingClientRect();
+        if (rect.top > window.innerHeight || rect.bottom < 0) return;
+        if (e.key === "ArrowLeft") goToSlide(currentSlide - 1);
+        if (e.key === "ArrowRight") goToSlide(currentSlide + 1);
+      });
+
+      (function initCrisisCarousels() {
+        document.querySelectorAll(".crisis-carousel").forEach(function (carousel) {
+          var frames = carousel.querySelectorAll(".crisis-frame");
+          var dots = carousel.querySelectorAll(".crisis-dot");
+          var prevBtn = carousel.querySelector(".crisis-nav-prev");
+          var nextBtn = carousel.querySelector(".crisis-nav-next");
+          if (!frames.length) return;
+
+          var crisisIndex = 0;
+          var crisisTimer = null;
+          var CRISIS_INTERVAL = 4500;
+
+          function goCrisis(index) {
+            crisisIndex = (index + frames.length) % frames.length;
+            frames.forEach(function (frame, i) {
+              frame.classList.toggle("active", i === crisisIndex);
+            });
+            dots.forEach(function (dot, i) {
+              var active = i === crisisIndex;
+              dot.classList.toggle("active", active);
+              dot.setAttribute("aria-selected", String(active));
+            });
+          }
+
+          function startCrisisAutoplay() {
+            clearInterval(crisisTimer);
+            crisisTimer = setInterval(function () {
+              goCrisis(crisisIndex + 1);
+            }, CRISIS_INTERVAL);
+          }
+
+          function resetCrisisAutoplay() {
+            startCrisisAutoplay();
+          }
+
+          if (prevBtn) {
+            prevBtn.addEventListener("click", function () {
+              goCrisis(crisisIndex - 1);
+              resetCrisisAutoplay();
+            });
+          }
+          if (nextBtn) {
+            nextBtn.addEventListener("click", function () {
+              goCrisis(crisisIndex + 1);
+              resetCrisisAutoplay();
+            });
+          }
+          dots.forEach(function (dot) {
+            dot.addEventListener("click", function () {
+              goCrisis(parseInt(dot.getAttribute("data-crisis"), 10));
+              resetCrisisAutoplay();
+            });
+          });
+
+          carousel.addEventListener("mouseenter", function () {
+            clearInterval(crisisTimer);
+          });
+          carousel.addEventListener("mouseleave", startCrisisAutoplay);
+
+          var crisisObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) startCrisisAutoplay();
+              else clearInterval(crisisTimer);
+            });
+          }, { threshold: 0.25 });
+          crisisObserver.observe(carousel);
+
+          startCrisisAutoplay();
+        });
+      })();
+
+      function showMessageBox(title, message, isSuccess) {
+        var existing = document.querySelector(".message-modal-overlay");
+        if (existing) existing.remove();
+        var overlay = document.createElement("div");
+        overlay.className = "message-modal-overlay";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.innerHTML =
+          '<div class="message-modal">' +
+            '<h3 class="' + (isSuccess ? "success" : "error") + '">' + title + '</h3>' +
+            '<p>' + message + '</p>' +
+            '<button type="button" class="btn btn-primary message-modal-close">Close</button>' +
+          '</div>';
+        document.body.appendChild(overlay);
+        overlay.querySelector(".message-modal-close").addEventListener("click", function () {
+          overlay.remove();
+        });
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) overlay.remove();
+        });
+      }
+
+      function isValidContactEmail(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+      }
+
+      function setContactAlertVisible(id, visible) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.hidden = !visible;
+        el.style.display = "";
+      }
+
+      function setContactFieldError(inputId, message) {
+        var input = document.getElementById(inputId);
+        var error = document.getElementById(inputId + "-error");
+        if (!input || !error) return;
+        if (message) {
+          input.classList.add("is-invalid");
+          input.setAttribute("aria-invalid", "true");
+          error.textContent = message;
+          error.hidden = false;
+        } else {
+          input.classList.remove("is-invalid");
+          input.removeAttribute("aria-invalid");
+          error.textContent = "";
+          error.hidden = true;
+        }
+      }
+
+      function validateContactForm() {
+        var name = document.getElementById("name").value.trim();
+        var email = document.getElementById("email").value.trim();
+        var message = document.getElementById("message").value.trim();
+        var firstInvalid = "";
+
+        if (!name) {
+          setContactFieldError("name", "Please enter your name.");
+          firstInvalid = firstInvalid || "name";
+        } else {
+          setContactFieldError("name", "");
+        }
+
+        if (!email) {
+          setContactFieldError("email", "Please enter your email.");
+          firstInvalid = firstInvalid || "email";
+        } else if (!isValidContactEmail(email)) {
+          setContactFieldError("email", "Please enter a valid email address.");
+          firstInvalid = firstInvalid || "email";
+        } else {
+          setContactFieldError("email", "");
+        }
+
+        if (!message) {
+          setContactFieldError("message", "Please enter a message.");
+          firstInvalid = firstInvalid || "message";
+        } else {
+          setContactFieldError("message", "");
+        }
+
+        return {
+          name: name,
+          email: email,
+          message: message,
+          valid: !firstInvalid,
+          firstInvalid: firstInvalid
+        };
+      }
+
+      if (window.jQuery) {
+        $("#name, #email, #message").on("input", function () {
+          setContactFieldError(this.id, "");
+          setContactAlertVisible("error-message", false);
+          $("#error-message-text").empty();
+        });
+
+        $("form.contactForm").on("submit", function (event) {
+          event.preventDefault();
+          var $form = $(this);
+          var $submit = $("#contact-submit");
+          var fields = validateContactForm();
+
+          setContactAlertVisible("sent-message", false);
+          setContactAlertVisible("error-message", false);
+          $("#error-message-text").empty();
+
+          if (!fields.valid) {
+            $("#error-message-text").text("Please fix the highlighted fields before sending.");
+            setContactAlertVisible("error-message", true);
+            if (fields.firstInvalid) {
+              document.getElementById(fields.firstInvalid).focus();
+            }
+            return;
+          }
+
+          var url =
+            "https://turboaddinsapi20191021060105.azurewebsites.net/api/areyousafe/SendSafetyCheckEnquiryMessage" +
+            "?Name=" + encodeURIComponent(fields.name) +
+            "&Email=" + encodeURIComponent(fields.email) +
+            "&Message=" + encodeURIComponent(fields.message);
+
+          $submit.prop("disabled", true).text("Sending...");
+
+          $.ajax({
+            type: "POST",
+            url: url,
+            dataType: "json",
+            crossDomain: true
+          }).done(function (data) {
+            if (data && data.msgSend) {
+              showMessageBox(
+                "Message Sent!",
+                "Your message has been successfully sent to help@safetycheck.in. We will get back to you shortly.",
+                true
+              );
+              setContactAlertVisible("sent-message", true);
+              $form.find("input, textarea").val("");
+            } else {
+              var errText = (data && data.message) ? data.message : "Unknown error.";
+              showMessageBox("Message Failed!", "There was an issue sending your message: " + errText, false);
+              $("#error-message-text").text(errText);
+              setContactAlertVisible("error-message", true);
+            }
+          }).fail(function (xhr) {
+            var errText = (xhr.responseText || "Server error.");
+            showMessageBox("Message Failed!", "Failed to send request: " + errText, false);
+            $("#error-message-text").text(errText);
+            setContactAlertVisible("error-message", true);
+          }).always(function () {
+            $submit.prop("disabled", false).text("Send Message");
+          });
+        });
+      }
+    })();
+  </script>
+
+  <button type="button" class="scroll-to-top" id="scroll-to-top" aria-label="Back to top" title="Back to top">&#8593;</button>
+  <script>
+    (function () {
+      var btn = document.getElementById("scroll-to-top");
+      if (!btn) return;
+      var showAfter = 320;
+      function toggleScrollTop() {
+        btn.classList.toggle("visible", window.scrollY > showAfter);
+      }
+      window.addEventListener("scroll", toggleScrollTop, { passive: true });
+      toggleScrollTop();
+      btn.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+</body>
+</html>

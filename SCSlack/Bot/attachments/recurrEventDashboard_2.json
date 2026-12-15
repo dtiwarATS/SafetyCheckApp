@@ -1,0 +1,21 @@
+{
+  "color": "#f2c744",
+  "blocks": [
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*Users:*"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Check-In and Check-Out Time:*"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    }
+  ]
+}

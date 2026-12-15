@@ -1,0 +1,181 @@
+{
+  "callback_id": "settingsForm:xxx",
+  "title": {
+    "type": "plain_text",
+    "text": "Settings",
+    "emoji": true
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Submit",
+    "emoji": true
+  },
+  "type": "modal",
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel",
+    "emoji": true
+  },
+  "blocks": [
+    {
+      "type": "divider"
+    },
+    {
+      "type": "input",
+      "block_id": "superUsers_block",
+      "optional": true,
+      "element": {
+        "type": "multi_conversations_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select users",
+          "emoji": true
+        },
+        "filter": {
+          "include": ["im"],
+          "exclude_bot_users": true
+        },
+        "initial_conversations": [],
+        "action_id": "superusers_select_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Select the users who should have the ability to create an incident",
+        "emoji": true
+      }
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "Manage incident responses",
+              "style": {
+                "bold": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "input",
+      "block_id": "Safe_btn",
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "Safe_text_input_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Option 1",
+        "emoji": true
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "Assistance_btn",
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "Assistance_text_input_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Option 2",
+        "emoji": true
+      }
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "input",
+      "block_id": "sendOgMsgVia",
+      "optional": false,
+      "element": {
+        "type": "multi_static_select",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select options",
+          "emoji": false
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Slack",
+              "emoji": false
+            },
+            "value": "Slack"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "SMS",
+              "emoji": false
+            },
+            "value": "SMS"
+          },
+           {
+            "text": {
+              "type": "plain_text",
+              "text": "Voice call",
+              "emoji": false
+            },
+            "value": "Voicecall"
+          }
+        ],
+        "action_id": "send_msg_via_action"
+      },
+      "label": {
+        "type": "plain_text",
+        "text": "Send original message via",
+        "emoji": false
+      }
+    },
+    {
+      "type": "actions",
+      "block_id": "useSingleSmsLinkInSms_block",
+      "elements": [
+        {
+          "type": "checkboxes",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Use a single response link in SMS",
+                "emoji": false
+              },
+              "value": "useSingleSmsLinkInSms"
+            }
+          ],
+          "action_id": "useSingleSmsLinkInSms_action"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "block_id": "sendReminders",
+      "elements": [
+        {
+          "type": "checkboxes",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Send follow-up messages if user does not respond"
+              },
+              "value": "sendReminders"
+            }
+          ],
+          "action_id": "send_Reminder"
+        }
+      ]
+    }
+  ]
+}

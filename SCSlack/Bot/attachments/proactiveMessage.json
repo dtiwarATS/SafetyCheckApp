@@ -1,0 +1,59 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Hi :wave:"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Greetings from Safety Check! "
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "In order to get our latest feature, please re-install the Safety Check app on your workspace"
+      }
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "New Feature added:",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "• Send safety check event messages to members of specific channel(s)"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Note:- Your existing event data will not be lost."
+      },
+      "accessory": {
+        "type": "button",
+        "text": {
+          "type": "plain_text",
+          "text": "Click to Re-install",
+          "emoji": true
+        },
+        "style": "primary",
+        "value": "click_me_123",
+        "url": "https://slack.com/oauth/v2/authorize?client_id=139893764550.530088859633&scope=chat:write,im:history,im:write,users:read,channels:read",
+        "action_id": "button-action"
+      }
+    }
+  ]
+}

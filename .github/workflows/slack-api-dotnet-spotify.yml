@@ -1,0 +1,51 @@
+# Safety Check for Slack: .NET 6 API (SCSlack/API/AreYouSafeAPI) -> Azure App Service
+# Manual only. Target maps to GitHub Environment slack-api-test / slack-api-prod / slack-api-spotify with:
+#   vars.AZURE_WEBAPP_NAME, secrets.AZURE_WEBAPP_PUBLISH_PROFILE
+# Database settings are NOT in appsettings.json: set DB_SERVER, DB_NAME, DB_USR_NAME,
+# DB_PASSWORD in App Service > Configuration (environment variables override appsettings).
+name: "Slack .NET API: deploy [SPOTIFY]"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slack-api-spotify
+  cancel-in-progress: false
+
+env:
+  PROJECT: SCSlack/API/AreYouSafeAPI/AreYouSafeAPI.csproj
+  DOTNET_VERSION: "6.0.x"
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  deploy:
+    name: Build and deploy (spotify)
+    runs-on: ubuntu-latest
+    environment: slack-api-spotify
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore "${{ env.PROJECT }}"
+
+      - name: Publish
+        run: dotnet publish "${{ env.PROJECT }}" -c Release --no-restore -o "${{ runner.temp }}/slack-api"
+
+      - name: Check required settings
+        run: |
+          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment slack-api-spotify"; exit 1; }
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ${{ runner.temp }}/slack-api

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting...</title>
+    <style>
+      /* Base font settings */
+      html {
+        font-size: 16px; /* Desktop base font size */
+      }
+    
+      /* Body and layout styling */
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+    
+      /* Message container styling */
+      .message-container {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px 40px;
+        text-align: center;
+        width: 90%; /* Adjust for smaller screens */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      #divMain{        
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+      .icon {
+        font-size: 2.5rem; /* Scales with root font */
+        color: #28a745;
+        margin-bottom: 1.25rem;
+      }
+    
+      .message-container p {
+        font-size: 1.125rem; /* Readable on both desktop and mobile */
+        color: #333333;
+        margin: 0;
+        line-height: 1.5;
+        width: 100%;
+      }
+    
+      textarea {
+        width: 80%;
+        font-size: 1rem;
+        padding: 0.5rem;
+      }
+    
+      button {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        margin-top: 0.5rem;
+      }
+    
+      #dvComments {
+        width: 100%;
+        margin-top: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+    
+      /* Responsive adjustments for mobile */
+      @media (min-width: 800px) {
+        html {
+          font-size: 2rem; /* Slightly smaller font base */
+        }
+        .message-container p {
+          font-size: 2rem; /* Readable on both desktop and mobile */
+          color: #333333;
+          margin: 0;
+          line-height: 1.5;
+          width: 600px;
+
+        }
+        .message-container {
+          padding: 15px 20px; /* Reduce padding for smaller screens */
+        }
+    
+        .message-container p,
+        textarea,
+        button {
+          font-size: 1rem; /* Consistent, readable size */
+        }
+    
+        .icon {
+          font-size: 2rem; /* Adjust icon size */
+        }
+      }
+    </style>
+    <script>
+      function handleClick() {
+        var comments = document.getElementById("txtComment").value;
+        const url =
+          "https://areyousafeslackapp.azurewebsites.net/smscomment";
+        //const url = "http://localhost:3000/smscomment";
+        const queryParams = new URLSearchParams(window.location.search);
+
+        // Convert query parameters to an object (optional)
+        const params = Object.fromEntries(queryParams.entries());
+        params.comments = comments;
+        // Send the POST request
+        fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json", // Specify content type
+            Authorization: "Bearer YOUR_ACCESS_TOKEN", // Optional: use if needed
+          },
+          body: JSON.stringify(params), // Convert data to JSON
+        })
+          .then((response) => response.json()) // Parse JSON response
+          .then((result) => {
+            console.log("Success:", result);
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+          });
+        document.getElementById("divMain").style.display = "none";
+        document.getElementById("dvSuccess").style.display = "";
+      }
+    </script>
+  </head>
+  <body>
+    <div class="message-container">
+      <div class="icon">&#x2714;</div>
+      <div id="divMain">
+        <p >
+          Your safety status has been recorded and your team has been notified.
+        </p>
+        <textarea
+          id="txtComment"
+          style="width: 80%"
+          rows="5"
+          placeholder="If you have any additional comments, please type them here."
+        ></textarea>
+        <button type="submit" onclick="handleClick()" style="margin-top: 5px">
+          Submit Comment
+        </button>
+      </div>
+      <div id="dvSuccess" style="display: none">
+        <p>Your message has been sent to the team.</p>
+      </div>
+    </div>
+  </body>
+</html>

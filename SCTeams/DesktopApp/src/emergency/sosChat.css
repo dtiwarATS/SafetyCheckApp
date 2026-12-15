@@ -1,0 +1,293 @@
+.sos-chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sos-chat-panel-embedded {
+  height: auto;
+  max-height: none;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+  overflow: visible;
+}
+
+.sos-chat-panel-embedded .sos-chat-messages {
+  flex: none;
+  overflow: visible;
+  min-height: 0;
+  background: #ffffff;
+  padding: 8px 4px 12px;
+}
+
+.sos-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px;
+  background: #ffffff;
+}
+
+.sos-chat-row {
+  display: flex;
+  margin-bottom: 18px;
+}
+
+.sos-chat-row.user {
+  justify-content: flex-end;
+}
+
+.sos-chat-row.bot {
+  align-items: flex-start;
+}
+
+.sos-chat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: fit-content;
+  max-width: min(85%, 100%);
+  min-width: 0;
+}
+
+.sos-chat-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  margin-top: 20px;
+  flex-shrink: 0;
+  border: 1px solid #e5e7eb;
+}
+
+.sos-chat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sos-chat-meta {
+  font-size: 0.75rem;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.sos-chat-meta.user {
+  text-align: right;
+}
+
+.sos-chat-bubble {
+  max-width: 85%;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  forced-color-adjust: none;
+  line-height: 20px;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.sos-chat-bubble.user {
+  width: max-content;
+  max-width: 100%;
+  background: #e8ebfa;
+  color: #111827;
+  border: none;
+}
+
+.sos-chat-bubble.bot {
+  background: #f5f5f5;
+  color: #111827;
+}
+
+.sos-officer-link {
+  color: #4f52b2;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.sos-officer-link:hover {
+  text-decoration: underline;
+}
+
+.sos-accept-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sos-accept-message {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  forced-color-adjust: none;
+  line-height: 20px;
+  color: inherit;
+}
+
+.sos-accept-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.sos-accept-button {
+  flex: 0 0 auto;
+  width: auto;
+  border: none;
+  border-radius: 4px;
+  background: #4f52b2;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sos-accept-button:hover {
+  filter: brightness(1.08);
+}
+
+.sos-chat-input-bar {
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.sos-chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  border-bottom: 2px solid #4f52b2;
+  background: #ffffff;
+  padding: 0 4px 0 12px;
+}
+
+.sos-chat-input {
+  flex: 1;
+  padding: 12px 0;
+  border: none;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: transparent;
+  min-width: 0;
+}
+
+.sos-chat-input:focus {
+  outline: none;
+}
+
+.sos-chat-input::placeholder {
+  color: #9ca3af;
+}
+
+.sos-chat-send-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sos-chat-send-icon-btn:hover:not(:disabled) {
+  color: #4f52b2;
+  background: #f3f4f6;
+}
+
+.sos-chat-send-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sos-chat-send-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.sos-chat-error {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  font-size: 0.875rem;
+}
+
+.sos-chat-messages
+  .sos-chat-row.bot
+  .sos-chat-bubble.bot:has(.chat-typing-bubble) {
+  background: #f5f5f5;
+  padding: 12px 20px;
+  min-width: 64px;
+}
+
+.chat-typing-bubble {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 8px;
+}
+
+.chat-typing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6264a7;
+  animation: chatTypingBounce 1.2s infinite ease-in-out;
+}
+
+.chat-typing-dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.chat-typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.chat-typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes chatTypingBounce {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}

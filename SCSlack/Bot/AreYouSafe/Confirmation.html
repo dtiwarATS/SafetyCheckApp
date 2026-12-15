@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting...</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .message-container {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px 40px;
+        text-align: center;
+        max-width: 600px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .icon {
+        font-size: 40px;
+        color: #28a745;
+        margin-bottom: 20px;
+      }
+
+      .message-container p {
+        font-size: 18px;
+        color: #333333;
+        margin: 0;
+      }
+      #dvComments {
+        width: 100%;
+        margin-top: 40px;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+      }
+    </style>
+    <script>
+      function showCommentBox() {
+        document.getElementById('dvComments').style.display = 'flex';
+        document.getElementById('btnAddDetails').style.display = 'none';
+      }
+
+      function handleClick() {
+        var comments = document.getElementById("txtComment").value;
+        //const url = "https://testareyousafeslackbotservice.azurewebsites.net/smscomment";
+		const url = "http://localhost:3000/smscomment";
+        const queryParams = new URLSearchParams(window.location.search);
+
+        // Convert query parameters to an object (optional)
+        const params = Object.fromEntries(queryParams.entries());
+		params.comments = comments;
+        // Send the POST request
+        fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json", // Specify content type
+            Authorization: "Bearer YOUR_ACCESS_TOKEN", // Optional: use if needed
+          },
+          body: JSON.stringify(params), // Convert data to JSON
+        })
+          .then((response) => response.json()) // Parse JSON response
+          .then((result) => {
+            console.log("Success:", result);
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+          });
+          
+			document.getElementById('dvComments').style.display = 'none';
+			document.getElementById('dvSuccess').style.display = '';
+      }
+
+      function validateComment() {
+        var commentText = document.getElementById("txtComment").value.trim();
+        var submitButton = document.getElementById("btnSubmitComment");
+        if (commentText.length > 0) {
+          submitButton.disabled = false;
+        } else {
+          submitButton.disabled = true;
+        }
+      }
+
+      window.onload = function() {
+        document.getElementById("txtComment").addEventListener("input", validateComment);
+        document.getElementById("txtComment").addEventListener("keyup", validateComment);
+      };
+    </script>
+  </head>
+  <body>
+    <div class="message-container">
+      <div class="icon">&#x2714;</div>
+      <p style="width: 400px">
+        Your safety status has been recorded and your team has been notified.
+      </p>
+      <button id="btnAddDetails" onclick="showCommentBox()" style="margin-top: 20px;">Add details (optional)</button>
+      <div id="dvComments">
+        <textarea id="txtComment" style="width: 80%;" rows="5"
+			placeholder="If you have any additional comments, please type them here."></textarea>
+        <button id="btnSubmitComment" type="submit" onclick="handleClick()" style="margin-top: 5px;" disabled>Submit Comment</button>
+      </div>
+      <div id="dvSuccess" style="display: none">
+        <p>Your comments have been added successfully.</p>
+      </div>
+    </div>
+  </body>
+</html>

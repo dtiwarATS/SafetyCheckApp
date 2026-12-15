@@ -1,0 +1,57 @@
+# Safety Check for Teams: Subscription Management portal (SCTeams/SubscriptionManagement)
+# Manual only. Target maps to GitHub Environment subscription-test / subscription-prod with:
+#   vars.AZURE_WEBAPP_NAME, secrets.AZURE_WEBAPP_PUBLISH_PROFILE
+# Portal settings (DB, Marketplace, SMTP, ...) live in App Service > Configuration.
+name: "Subscription portal: deploy [TEST]"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: subscription-test
+  cancel-in-progress: false
+
+env:
+  APP_DIR: SCTeams/SubscriptionManagement
+  NODE_VERSION: "20.x"
+  NGROK_SKIP_DOWNLOAD: true
+
+jobs:
+  deploy:
+    name: Build and deploy (test)
+    runs-on: ubuntu-latest
+    environment: subscription-test
+    defaults:
+      run:
+        working-directory: ${{ env.APP_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+
+      # Same steps as the previous repo's workflow.
+      - name: Install, build and prune
+        run: |
+          npm config set ignore-scripts true
+          npm install --legacy-peer-deps
+          npm config set ignore-scripts false
+          CI=false npm run build --if-present
+          npm prune --omit=dev --legacy-peer-deps
+
+      - name: Check required settings
+        run: |
+          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment subscription-test"; exit 1; }
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ${{ env.APP_DIR }}

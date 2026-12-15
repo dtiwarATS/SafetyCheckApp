@@ -1,0 +1,9 @@
+{
+  "generator-teams": {
+    "promptValues": {
+      "developer": "Devesh Tiwari"
+    },
+    "libraryName": "areYouSafe",
+    "generator-version": "4.0.1"
+  }
+}

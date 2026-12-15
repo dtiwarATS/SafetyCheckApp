@@ -1,0 +1,67 @@
+{
+	"blocks": [
+		{
+			"type": "section",
+			"text": {
+				"type": "mrkdwn",
+				"text": "Hi,"
+			}
+		},
+		{
+			"type": "section",
+			"text": {
+				"type": "mrkdwn",
+				"text": "We are *excited* to announce that the *premium version* of our app is now *live*! :tada:"
+			}
+		},
+		{
+			"type": "section",
+			"text": {
+				"type": "mrkdwn",
+				"text": "Since your team has more than *10 users*, you will need to purchase the premium version to continue using our app after the complimentary period.\n *As a token of our appreciation for your support, we are extending your access to the free version for the next 3 months.* :free:"
+			}
+		},
+		{
+			"type": "divider"
+		},
+		{
+			"type": "section",
+			"text": {
+				"type": "mrkdwn",
+				"text": "*If you are interested in subscribing?*\n  reach out to us using the *Contact Us* button below, and we will be happy to send you a *customized quotation* for your team."
+			}
+		},
+		{
+			"type": "divider"
+		},
+		{
+			"type": "section",
+			"text": {
+				"type": "mrkdwn",
+				"text": "If you have any questions related to the subscription or need further assistance, feel free to reach out to us. We’re here to help! \n *Thank you* for being a valued user of Safety Check."
+			}
+		},
+		{
+			"type": "section",
+			"text": {
+				"type": "mrkdwn",
+				"text": "Safety Check Support Team"
+			}
+		},
+		{
+			"type": "actions",
+			"elements": [
+				{
+					"type": "button",
+					"text": {
+						"type": "plain_text",
+						"text": "Contact Us",
+						"emoji": true
+					},
+					"value": "contactUs",
+					"action_id": "contactUs_btn_action"
+				}
+			]
+		}
+	]
+}

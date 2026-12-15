@@ -1,0 +1,53 @@
+# Safety Check for Teams: Tab (SCTeams/Tab) -> Azure App Service
+# Manual only. Target maps to GitHub Environment teams-tab-test / teams-tab-prod with:
+#   vars.AZURE_WEBAPP_NAME, secrets.AZURE_WEBAPP_PUBLISH_PROFILE
+# Tab config (SC_SERVICE_URL, keys, ...) is read at runtime from App Service settings
+# (run-from-package build): never baked into the build. See SCTeams/Tab/.env.example.
+name: "Teams Tab: deploy [PROD]"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teams-tab-prod
+  cancel-in-progress: false
+
+env:
+  APP_DIR: SCTeams/Tab
+  NODE_VERSION: "20.x"
+
+jobs:
+  deploy:
+    name: Build and deploy (prod)
+    runs-on: ubuntu-latest
+    environment: teams-tab-prod
+    defaults:
+      run:
+        working-directory: ${{ env.APP_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+
+      - name: Install dependencies and build
+        run: |
+          npm ci --ignore-scripts
+          npm run build --if-present
+
+      - name: Check required settings
+        run: |
+          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment teams-tab-prod"; exit 1; }
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ${{ env.APP_DIR }}

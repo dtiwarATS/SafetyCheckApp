@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Safety Status</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .message-container {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 22px 26px;
+        text-align: center;
+        max-width: 420px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      .brand {
+        font-size: 18px;
+        font-weight: 700;
+        color: #333333;
+        margin-top: 2px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #666666;
+      }
+
+      .message-container p {
+        font-size: 18px;
+        color: #333333;
+        margin: 0;
+      }
+
+      .subtitle {
+        font-size: 13px;
+        color: #666666;
+        margin-top: 10px;
+      }
+
+      .button-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 16px;
+        width: 100%;
+        max-width: 360px;
+      }
+
+      .status-button {
+        padding: 14px 18px;
+        font-size: 18px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.3s;
+        width: 100%;
+      }
+
+      .status-button.safe {
+        background-color: #00553D;
+        color: white;
+      }
+
+      .status-button.safe:hover {
+        background-color: #004734;
+      }
+
+      .status-button.help {
+        background-color: #b41541;
+        color: white;
+      }
+
+      .status-button.help:hover {
+        background-color: #981238;
+      }
+
+      .status-button:disabled {
+        opacity: 0.75;
+        cursor: not-allowed;
+      }
+
+      #dvStatusButtons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+
+      #dvPending {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        margin-top: 12px;
+        color: #666666;
+        font-size: 14px;
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid #dddddd;
+        border-top: 2px solid #28a745;
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+        margin-bottom: 8px;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      #dvConfirmation {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      .confirm-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #eaeaea;
+        width: 100%;
+        max-width: 100%;
+        justify-content: flex-start;
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      .confirm-check {
+        width: 18px;
+        height: 18px;
+        min-width: 18px;
+        border-radius: 50%;
+        background: #28a745;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+
+      .confirm-text {
+        font-size: 13px;
+        color: #555555;
+        text-align: left;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        flex: 1;
+        min-width: 0;
+      }
+
+      #dvComments {
+        width: 100%;
+        margin-top: 14px;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #btnAddDetails {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #1a73e8;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+
+      #btnAddDetails:hover {
+        color: #1558b0;
+      }
+
+      #txtComment {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px;
+        border: 1px solid #e1e1e1;
+        border-radius: 5px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        background: #f6f6f6;
+        color: #333333;
+        box-sizing: border-box;
+      }
+
+      #btnSubmitComment {
+        margin-top: 10px;
+        padding: 12px 20px;
+        font-size: 14px;
+        border: none;
+        background-color: #1a73e8;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        max-width: 100%;
+        font-weight: 700;
+        box-sizing: border-box;
+      }
+
+      #btnSubmitComment:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+      }
+
+      #btnSubmitComment:not(:disabled):hover {
+        background-color: #1558b0;
+      }
+
+      #dvSuccess {
+        margin-top: 8px;
+      }
+
+      #dvSuccess p {
+        margin: 4px 0 0 0;
+      }
+
+      #dvError {
+        display: none;
+        margin-top: 8px;
+        color: #b41541;
+        font-size: 13px;
+      }
+
+      /* Mobile layout tweaks */
+      @media (max-width: 600px) {
+        body {
+          padding: 16px;
+          height: 100vh;
+          overflow-y: auto;
+          overflow-x: hidden;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .message-container {
+          max-width: 100%;
+          width: 100%;
+          padding: 20px 16px;
+          margin: 0 auto;
+        }
+
+        .brand {
+          font-size: 20px;
+        }
+
+        h2 {
+          font-size: 15px;
+        }
+
+        .subtitle {
+          font-size: 13px;
+        }
+
+        .status-button {
+          font-size: 16px;
+          padding: 14px 16px;
+        }
+
+        .confirm-row {
+          width: 100%;
+          padding-left: 0;
+          padding-right: 0;
+        }
+
+        .confirm-text {
+          font-size: 12px;
+        }
+      }
+    </style>
+    <script>
+      var selectedStatus = "";
+
+      function getParamsObject() {
+        // Avoid Object.fromEntries for older/IE-mode browsers
+        var params = {};
+        try {
+          var query = window.location.search || "";
+          if (query && query.indexOf("?") === 0) query = query.substring(1);
+          if (!query) return params;
+          var pairs = query.split("&");
+          for (var i = 0; i < pairs.length; i++) {
+            var kv = pairs[i].split("=");
+            if (!kv[0]) continue;
+            var key = decodeURIComponent(kv[0]);
+            var val = kv.length > 1 ? decodeURIComponent((kv[1] || "").replace(/\+/g, " ")) : "";
+            params[key] = val;
+          }
+        } catch (e) {
+          // ignore
+        }
+        return params;
+      }
+
+      function setPending(isPending, message) {
+        var dvPending = document.getElementById("dvPending");
+        var pendingMsg = document.getElementById("pendingMsg");
+        if (pendingMsg) pendingMsg.textContent = message || "Working...";
+        dvPending.style.display = isPending ? "flex" : "none";
+      }
+
+      function getBotEndPoint(params) {
+        var appName = (params.appName || "").toLowerCase();
+        if (appName === "spotify") {
+          return "https://spotifyslackareyousafebotprod.azurewebsites.net";
+        }
+        if (appName === "test") {
+          return "https://testareyousafeslackbotservice.azurewebsites.net";
+        }
+        // default to prod
+        return "https://areyousafeslackapp.azurewebsites.net";
+      }
+
+      function handleStatusClick(status) {
+        selectedStatus = status;
+        var btnSafe = document.getElementById("btnSafe");
+        var btnHelp = document.getElementById("btnHelp");
+        var btnContainer = document.getElementById("btnContainer");
+       // var subtitleLine = document.getElementById("subtitleLine");
+        var errorBox = document.getElementById("dvError");
+        if (errorBox) {
+          errorBox.style.display = "none";
+          errorBox.textContent = "";
+        }
+        if (btnSafe) btnSafe.disabled = true;
+        if (btnHelp) btnHelp.disabled = true;
+        if (btnContainer) btnContainer.style.display = "none";
+       // if (subtitleLine) subtitleLine.style.display = "none";
+
+        setPending(true, "Recording your response...");
+
+        var params = getParamsObject();
+        // Decide which bot endpoint to hit based on appName sent from server
+        var BOT_END_POINT = getBotEndPoint(params);
+        var userId = params.userId || "";
+        var eventId = params.eventId || "";
+
+        var path = status === "safe" ? "/posresp" : "/negresp";
+        var url =
+          BOT_END_POINT +
+          path +
+          "?userId=" +
+          encodeURIComponent(userId) +
+          "&eventId=" +
+          encodeURIComponent(eventId)+"&isfrom=onelink";
+
+        if (!userId || !eventId) {
+          console.warn("Missing userId/eventId in query string; skipping server call.");
+          if (errorBox) {
+            errorBox.textContent =
+              "We could not identify your safety check link. Please try again from the original message.";
+            errorBox.style.display = "block";
+          }
+          setPending(false, "");
+          return;
+        }
+setPending(false, "");
+        // Show confirmation immediately so user sees feedback even if the network is slow
+        document.getElementById("dvConfirmation").style.display = "flex";
+
+        fetch(url, { method: "GET" })
+          .then(function () {
+            setPending(false, "");
+          })
+          .catch(function (err) {
+            if (errorBox) {
+              errorBox.textContent =
+                "We couldn't record your response. Please try again in a moment.";
+              errorBox.style.display = "block";
+            }
+            setPending(false, "");
+          });
+      }
+
+      function showCommentBox() {
+        document.getElementById('dvComments').style.display = 'flex';
+        document.getElementById('btnAddDetails').style.display = 'none';
+      }
+
+      function handleClick() {
+        var comments = document.getElementById("txtComment").value;
+        var params = getParamsObject();
+        var BOT_END_POINT = getBotEndPoint(params);
+        var url = BOT_END_POINT + "/smscomment";
+        params.comments = comments;
+
+        // Send the POST request
+        setPending(true, "Submitting details...");
+        document.getElementById("btnSubmitComment").disabled = true;
+        fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(params),
+        })
+          .then(function (response) {
+            return response.json();
+          })
+          .then(function (result) {
+            console.log("Success:", result);
+            document.getElementById('dvComments').style.display = 'none';
+            document.getElementById('dvSuccess').style.display = '';
+          })
+          .catch(function (error) {
+            console.error("Error:", error);
+            // Still show success UI so user isn't stuck (backend may have saved anyway)
+            document.getElementById('dvComments').style.display = 'none';
+            document.getElementById('dvSuccess').style.display = '';
+          })
+          .finally(function () {
+            setPending(false, "");
+          });
+      }
+
+      function validateComment() {
+        var commentText = document.getElementById("txtComment").value.trim();
+        var submitButton = document.getElementById("btnSubmitComment");
+        if (commentText.length > 0) {
+          submitButton.disabled = false;
+        } else {
+          submitButton.disabled = true;
+        }
+      }
+
+      window.onload = function() {
+        var txtComment = document.getElementById("txtComment");
+        if (txtComment) {
+          txtComment.addEventListener("input", validateComment);
+          txtComment.addEventListener("keyup", validateComment);
+        }
+
+        var params = getParamsObject();
+        if ((params.isfrom || "").toLowerCase() === "twolink") {
+          var subtitleLine = document.getElementById("subtitleLine");
+          if (subtitleLine) subtitleLine.style.display = "none";
+
+          // Open directly on confirmation screen (skip status buttons)
+          var btnContainer = document.getElementById("btnContainer");
+          if (btnContainer) btnContainer.style.display = "none";
+          var dvConfirmation = document.getElementById("dvConfirmation");
+          if (dvConfirmation) dvConfirmation.style.display = "flex";
+          setPending(false, "");
+        }
+      };
+    </script>
+  </head>
+  <body>
+    <div class="message-container">
+      <div id="dvStatusButtons">
+        <div class="brand">Safety Check</div>
+        
+         <div id="subtitleLine" class="subtitle">Please confirm your safety status.</div>
+        <div id="btnContainer" class="button-container">
+          <button id="btnSafe" class="status-button safe" onclick="handleStatusClick('safe')">I am Safe</button>
+          <button id="btnHelp" class="status-button help" onclick="handleStatusClick('help')">I Need Help</button>
+        </div>
+
+        <div id="dvPending">
+          <div class="spinner"></div>
+          <div id="pendingMsg">Recording your response...</div>
+        </div>
+      </div>
+
+      <div id="dvConfirmation">
+        <div class="confirm-row">
+          <div class="confirm-check">✓</div>
+          <div class="confirm-text">
+            Your safety status has been recorded and your team has been notified.
+          </div>
+        </div>
+        <button id="btnAddDetails" onclick="showCommentBox()">Add details (optional)</button>
+        <div id="dvComments">
+          <textarea id="txtComment" rows="5"
+            placeholder="Add additional details (optional)"></textarea>
+          <button id="btnSubmitComment" type="submit" onclick="handleClick()" disabled>Submit</button>
+        </div>
+        <div id="dvSuccess" style="display: none">
+          <p>Your comments have been added successfully.</p>
+        </div>
+      </div>
+      <div id="dvError"></div>
+    </div>
+  </body>
+</html>
