@@ -23,7 +23,7 @@ share **no code** and use **separate databases**.
 |---|---|---|---|
 | `SCTeams/BOTAPI` | **Teams bot + main REST API + socket server.** Everything else in SCTeams talks to it. | Node 20, Express, Bot Framework. `server/index.js` (port `PORT` or 3978) | `npm install` → `node server/index.js` |
 | `SCTeams/Tab` | **Teams tab** (React dashboard: create incidents, reports, settings, SOS) + a small Node server that serves it and proxies API calls | React + TypeScript, gulp/webpack → `dist/server.js` | `npm install` → `npm run build` → `npm start` |
-| `SCTeams/SubscriptionManagement` | **Subscription portal** (seats, licences, Azure Marketplace SaaS webhook) | CRA React (`src/`) + Express (`server/index.js`) | `npm install --legacy-peer-deps` → `npm run build` → `node server/index.js` |
+| `SCTeams/SubscriptionManagement` | **Receiver API** (`receiver-api-prod.yml`, `SafetyCheckReceiverAPI`, secret `AZURE_RECEIVER_PROD_WEB_APP_PUBLISH_PROFILE`), **Subscription portal** (seats, licences, Azure Marketplace SaaS webhook) | CRA React (`src/`) + Express (`server/index.js`) | `npm install --legacy-peer-deps` → `npm run build` → `node server/index.js` |
 | `SCTeams/DesktopApp` | **Windows desktop agent** (tray app that pops full-screen alerts, SOS hotkey) | Tauri 2 (Rust `src-tauri/`) + Vite/TS (`src/`) | `npm install` → `npm run tauri dev` |
 | `SCTeams/MobileApp` | **Android app** (alerts via FCM, respond, SOS) | React Native, Gradle (`android/`). `backend/` = FCM helper | `npm install` → `npx react-native run-android` |
 | `SCTeams/SchemaScript` | SQL schema scripts for the Teams DB (reference only, nothing deploys from here) | SQL | – |

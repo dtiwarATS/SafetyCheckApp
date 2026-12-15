@@ -1,6 +1,6 @@
 # Safety Check for Slack: bot (SCSlack/Bot) -> Azure App Service
 # Manual only. Target maps to GitHub Environment slack-bot-test / slack-bot-prod with:
-#   vars.AZURE_WEBAPP_NAME, secrets.AZURE_WEBAPP_PUBLISH_PROFILE
+#  secrets.AZURE_WEBAPP_PUBLISH_PROFILE
 # Bot settings (SLACK_*, WORKDAY_*, Twilio, ...) live in App Service > Configuration.
 name: "Slack Bot: deploy [TEST]"
 
@@ -17,6 +17,7 @@ concurrency:
 env:
   APP_DIR: SCSlack/Bot
   NODE_VERSION: "20.x"
+  AZURE_WEBAPP_NAME: TestAreYouSafeSlackBotService
 
 jobs:
   deploy:
@@ -40,11 +41,11 @@ jobs:
 
       - name: Check required settings
         run: |
-          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment slack-bot-test"; exit 1; }
+          test -n "${{ env.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment slack-bot-test"; exit 1; }
 
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
-          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: ${{ env.APP_DIR }}
