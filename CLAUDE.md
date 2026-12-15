@@ -110,6 +110,8 @@ The Teams DB has been redesigned around the **tenant** (an M365 org) instead of 
   IF @tid IS NULL SELECT TOP 1 @tid = TenantId FROM dbo.TenantUser WHERE AadObjectId = @aad ORDER BY IsActive DESC, TenantUserId;
   ```
 - Dev DB: `DevelopmentAreYouSafeTeamsApp`. **Never change the production DB.**
+- `MessageActivityLog` (read through `vw_MessageActivityLogWithUser`) feeds the per-incident export sheet 2 ("User responses"), the Reports tab detailed report and SOS channels. The view's `MessageSendDateTime` is **text** `dd-MM-yyyy  HH:mm:ss`: never compare or sort it as text. Use `TRY_CONVERT(datetime, MessageSendDateTime, 105)`.
+- Dev DB note: `MessageActivityLog` was emptied during a restore. Rows start on 2026-12-14, so older dev incidents export an empty sheet 2 (expected, not a bug).
 
 The Slack product has its own, unrelated DB (accessed only by `SCSlack/API`).
 

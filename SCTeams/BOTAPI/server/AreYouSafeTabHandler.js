@@ -6153,7 +6153,7 @@ const handlerForSafetyBotTab = (app) => {
             SELECT *
             FROM vw_MessageActivityLogWithUser
             WHERE IncidentId IN (${placeholders})
-            ORDER BY IncidentId, MessageSendDateTime DESC
+            ORDER BY IncidentId, TRY_CONVERT(datetime, MessageSendDateTime, 105) DESC
           `),
         ]);
 

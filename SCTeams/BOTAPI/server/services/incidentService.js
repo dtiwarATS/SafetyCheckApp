@@ -410,10 +410,12 @@ const getMessageActivityLogByIncidentId = async (incidentId, runAt = null) => {
           ORDER BY CONVERT(DATETIME, Mmrr.runAt) ASC;
         `);
       const nextRunAt = nextRunRes?.recordset?.[0]?.nextRunAt;
-      filterSql += " AND MessageSendDateTime >= CONVERT(DATETIME, @runAt)";
+      // MessageSendDateTime is text in dd-MM-yyyy (view vw_MessageActivityLogWithUser); compare it as a date
+      // (style 105). Comparing the text directly fails for days 13-31 and swaps day/month otherwise.
+      filterSql += " AND TRY_CONVERT(datetime, MessageSendDateTime, 105) >= CONVERT(DATETIME, @runAt)";
       if (nextRunAt != null && nextRunAt !== "") {
         request.input("nextRunAt", sql.NVarChar(100), String(nextRunAt));
-        filterSql += " AND MessageSendDateTime < CONVERT(DATETIME, @nextRunAt)";
+        filterSql += " AND TRY_CONVERT(datetime, MessageSendDateTime, 105) < CONVERT(DATETIME, @nextRunAt)";
       }
     }
 
@@ -421,7 +423,7 @@ const getMessageActivityLogByIncidentId = async (incidentId, runAt = null) => {
       `SELECT *
        FROM vw_MessageActivityLogWithUser
        ${filterSql}
-       ORDER BY MessageSendDateTime DESC`,
+       ORDER BY TRY_CONVERT(datetime, MessageSendDateTime, 105) DESC`,
     );
     return Promise.resolve(result?.recordset || []);
   } catch (err) {
