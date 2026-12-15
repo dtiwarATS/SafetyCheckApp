@@ -1,51 +1,55 @@
-# Safety Check for Teams: bot + API (SCTeams/BOTAPI) -> Azure App Service
-# Manual only. Deploys to PROD. Uses the GitHub Environment holding:
-#   vars.AZURE_WEBAPP_NAME            (App Service name)
-#   secrets.AZURE_WEBAPP_PUBLISH_PROFILE (publish profile XML)
-# Runtime settings (DB, bot id/password, Twilio, ...) live in App Service > Configuration.
-name: "Teams Bot/API: deploy [PROD]"
+name: Deploy Teams Bot/API to Azure Web App (PROD)
 
+# Manual only: Actions > this workflow > Run workflow.
+# Does what the VS Code Azure extension did: uploads the SCTeams/BOTAPI folder WITHOUT
+# node_modules, and Azure runs `npm install` on deploy (App Service setting
+# SCM_DO_BUILD_DURING_DEPLOYMENT=true), then starts `npm start` (node server/index.js).
+#
+# .env is NOT uploaded (it is git-ignored). Every key from SCTeams/BOTAPI/.env.sample must be
+# set on the web app under Configuration > Application settings.
+#
+# Repo secret needed: AZURE_BOTAPI_PROD_WEB_APP_PUBLISH_PROFILE (publish profile of ProductionAreYouSafeTeamsAPI)
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 concurrency:
-  group: teams-botapi-prod
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 env:
-  APP_DIR: SCTeams/BOTAPI
+  AZURE_WEBAPP_NAME: ProductionAreYouSafeTeamsAPI
+  AZURE_WEBAPP_PACKAGE_PATH: "SCTeams/BOTAPI"
   NODE_VERSION: "20.x"
 
 jobs:
-  deploy:
-    name: Build and deploy (prod)
+  build-and-deploy:
+    name: Build and Deploy (PROD)
     runs-on: ubuntu-latest
-    environment: teams-api-prod
+    environment: production
     defaults:
       run:
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: SCTeams/BOTAPI
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
 
-      - name: Install production dependencies
-        run: npm ci --omit=dev --ignore-scripts
+      - name: Syntax check
+        run: node --check server/index.js
 
-      - name: Check required settings
+      - name: Verify nothing secret or heavy is uploaded
         run: |
-          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment teams-api-prod"; exit 1; }
+          if [ -f .env ]; then echo "::error::.env would be uploaded. Settings belong in App Service Application settings."; exit 1; fi
+          if [ -d node_modules ]; then echo "::error::node_modules would be uploaded. Azure installs dependencies on deploy."; exit 1; fi
+          echo "Package is clean."
 
-      - name: Deploy to Azure Web App
+      - name: "Deploy to Azure WebApp (PROD)"
         uses: azure/webapps-deploy@v3
         with:
-          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: ${{ env.APP_DIR }}
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          slot-name: "Production"
+          publish-profile: ${{ secrets.AZURE_BOTAPI_PROD_WEB_APP_PUBLISH_PROFILE }}
+          package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}

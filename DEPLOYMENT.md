@@ -22,7 +22,7 @@ Azure Portal → App Service → *Configuration / Environment variables*. Each a
 
 | Workflow (`.github/workflows/`) | App folder | Environments | Known App Service names (confirm before first run) |
 |---|---|---|---|
-| `teams-botapi-test.yml`<br>`teams-botapi-prod.yml` | `SCTeams/BOTAPI` | `teams-api-test`, `teams-api-prod` | not recorded; hostnames seen in code: `stagingareyousafeteam`, `prodareyousafeteamsapi` (prod domain `api-teams.safetycheck.in`) |
+| `teams-botapi-test.yml`<br>`teams-botapi-prod.yml` | `SCTeams/BOTAPI` | repo secrets `AZURE_BOTAPI_TEST_WEB_APP_PUBLISH_PROFILE` / `AZURE_BOTAPI_PROD_WEB_APP_PUBLISH_PROFILE`; prod job uses environment `production`. Uploads the folder without node_modules/.env; needs `SCM_DO_BUILD_DURING_DEPLOYMENT=true` | test `stagingSafetyCheckTeamsAPI`, prod `ProductionAreYouSafeTeamsAPI` |
 | `teams-tab-test.yml`<br>`teams-tab-prod.yml` | `SCTeams/Tab` | none (same setup as the old tab repo): app name is in the file; repo secrets `AZURE_TAB_TEST_WEB_APP_PUBLISH_PROFILE` / `AZURE_TAB_PROD_WEB_APP_PUBLISH_PROFILE`; prod job uses environment `production` | test `StagingSafetyCheckTeamTabApp`, prod `AreYouSafeTeamsTabApp` (slot Production, run from package) |
 | `teams-subscription-prod.yml` (prod only) | `SCTeams/SubscriptionManagement` | same setup as the old portal repo: repo secret `AZURE_PORTAL_PROD_WEB_APP_PUBLISH_PROFILE`, environment `production` | `SafetyCheckTeamsMySubscriptionPage` |
 | `receiver-api-prod.yml` (prod only) | `NotificaitionReceiverAPI` | `receiver-prod` | prod `SafetyCheckReceiverAPI` |
