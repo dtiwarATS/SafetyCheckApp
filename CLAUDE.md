@@ -128,8 +128,9 @@ The Slack product has its own, unrelated DB (accessed only by `SCSlack/API`).
 - GitHub push protection is on: a hard-coded key blocks the push.
 
 ## Deployment
-- Workflows are in `.github/workflows/`, one file per app **per environment** (`<app>-test.yml`, `<app>-prod.yml`, Slack also `-spotify`; mobile is a single `teams-mobile-android.yml`), **manual only** (`workflow_dispatch`, no inputs).
+- Workflows are in `.github/workflows/`, one file per app **per environment** (`<app>-test.yml`, `<app>-prod.yml`; mobile is a single `teams-mobile-android.yml`), **manual only** (`workflow_dispatch`, no inputs).
 - Each file deploys to one GitHub Environment with `vars.AZURE_WEBAPP_NAME` + `secrets.AZURE_WEBAPP_PUBLISH_PROFILE`.
+- Exception, **Teams Tab** (`teams-tab-test.yml` / `teams-tab-prod.yml`): keeps the old tab repo setup on purpose: App Service name in the file, repo secrets `AZURE_TAB_TEST_WEB_APP_PUBLISH_PROFILE` / `AZURE_TAB_PROD_WEB_APP_PUBLISH_PROFILE`, `slot-name: Production`, deploys the whole built `SCTeams/Tab` folder (run from package). Don't convert it to the environment-vars pattern. Same for **Subscription portal** (`teams-subscription-prod.yml`, prod only, secret `AZURE_PORTAL_PROD_WEB_APP_PUBLISH_PROFILE`) and **Slack .NET API** (`slack-api-dotnet-test/prod.yml`, app name in the file, secrets `SLACK_API_<TEST|PROD>_PUBLISH_PROFILE`, publish-output secret check).
 - Desktop builds an MSI/NSIS artifact; mobile builds an AAB/APK artifact. Full details: `DEPLOYMENT.md`.
 
 ## Origin of each folder (old repos)

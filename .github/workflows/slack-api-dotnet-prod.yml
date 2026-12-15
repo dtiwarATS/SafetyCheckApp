@@ -1,51 +1,59 @@
-# Safety Check for Slack: .NET 6 API (SCSlack/API/AreYouSafeAPI) -> Azure App Service
-# Manual only. Target maps to GitHub Environment slack-api-test / slack-api-prod / slack-api-spotify with:
-#   vars.AZURE_WEBAPP_NAME, secrets.AZURE_WEBAPP_PUBLISH_PROFILE
-# Database settings are NOT in appsettings.json: set DB_SERVER, DB_NAME, DB_USR_NAME,
-# DB_PASSWORD in App Service > Configuration (environment variables override appsettings).
-name: "Slack .NET API: deploy [PROD]"
+name: Slack API - Deploy Prod
 
+# Manual only: Actions > "Slack API - Deploy Prod" > Run workflow.
+# Repo secret required: SLACK_API_PROD_PUBLISH_PROFILE (publish profile of AreYouSafeSlackAppProductionAPI).
+# The Slack bot that calls this API: areyousafeslackapp (published Slack app) (its API_END_POINT).
+#
+# No settings are deployed (appsettings.json holds no secrets, .env is never committed).
+# Every key in SCSlack/API/AreYouSafeAPI/.env.example (DB_SERVER, DB_NAME, DB_USR_NAME,
+# DB_PASSWORD, ERROR_EMAIL_SMTP_*, ...) must be set on the web app under
+# Configuration > Application settings (they override appsettings.json).
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 concurrency:
-  group: slack-api-prod
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 env:
-  PROJECT: SCSlack/API/AreYouSafeAPI/AreYouSafeAPI.csproj
+  AZURE_WEBAPP_NAME: AreYouSafeSlackAppProductionAPI
+  PROJECT_PATH: SCSlack/API/AreYouSafeAPI/AreYouSafeAPI.csproj
   DOTNET_VERSION: "6.0.x"
-  DOTNET_NOLOGO: true
-  DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  deploy:
-    name: Build and deploy (prod)
-    runs-on: ubuntu-latest
-    environment: slack-api-prod
+  build-and-deploy:
+    name: Build and Deploy
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - name: Set up .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Restore
-        run: dotnet restore "${{ env.PROJECT }}"
+      - name: dotnet publish
+        run: dotnet publish ${{ env.PROJECT_PATH }} -c Release -o "${{ runner.temp }}/api"
 
-      - name: Publish
-        run: dotnet publish "${{ env.PROJECT }}" -c Release --no-restore -o "${{ runner.temp }}/slack-api"
-
-      - name: Check required settings
+      - name: Verify no secrets in the publish output
+        shell: bash
         run: |
-          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment slack-api-prod"; exit 1; }
+          OUT="${{ runner.temp }}/api"
+          # The DB_* keys exist in appsettings.json but must stay empty.
+          if grep -qiE '"(DB_SERVER|DB_USR_NAME|DB_PASSWORD|DB_NAME|ERROR_EMAIL_SMTP_PASSWORD)"[[:space:]]*:[[:space:]]*"[^"]+"' "$OUT"/appsettings*.json; then
+            echo "::error::appsettings*.json contains a DB/SMTP value. Settings belong in App Service Application settings."
+            exit 1
+          fi
+          if [ -f "$OUT/.env" ]; then
+            echo "::error::.env is in the publish output. It must not ship."
+            exit 1
+          fi
+          echo "Publish output has no secrets."
 
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
-          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: ${{ runner.temp }}/slack-api
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          slot-name: Production
+          publish-profile: ${{ secrets.SLACK_API_PROD_PUBLISH_PROFILE }}
+          package: ${{ runner.temp }}/api

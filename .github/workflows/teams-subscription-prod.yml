@@ -1,57 +1,47 @@
-# Safety Check for Teams: Subscription Management portal (SCTeams/SubscriptionManagement)
-# Manual only. Target maps to GitHub Environment subscription-test / subscription-prod with:
-#   vars.AZURE_WEBAPP_NAME, secrets.AZURE_WEBAPP_PUBLISH_PROFILE
-# Portal settings (DB, Marketplace, SMTP, ...) live in App Service > Configuration.
-name: "Subscription portal: deploy [PROD]"
+name: Deploy Subscription Portal to Azure Web App (PROD)
 
+# Same setup as the old SafetyBotSubscriptionPage repo's azure-webapps-node.yml, but
+# triggered manually (Actions > this workflow > Run workflow) instead of on every push to main.
+# There is no test portal: prod only.
+# Runtime settings (DB, Marketplace, handoff key, ...) come from the App Service >
+# Configuration, never from code. See SCTeams/SubscriptionManagement/.env.example.
+#
+# Repo secret needed: AZURE_PORTAL_PROD_WEB_APP_PUBLISH_PROFILE
+#   (publish profile of SafetyCheckTeamsMySubscriptionPage; the old repo called it AZURE_WEB_APP_PROD_PUBLISH_PROFILE)
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
-concurrency:
-  group: subscription-prod
-  cancel-in-progress: false
-
 env:
-  APP_DIR: SCTeams/SubscriptionManagement
+  AZURE_WEBAPP_NAME: SafetyCheckTeamsMySubscriptionPage
+  AZURE_WEBAPP_PACKAGE_PATH: "SCTeams/SubscriptionManagement" # the portal folder in this monorepo (was "." in the old repo)
   NODE_VERSION: "20.x"
   NGROK_SKIP_DOWNLOAD: true
 
 jobs:
-  deploy:
-    name: Build and deploy (prod)
+  build-and-deploy:
+    name: Build and Deploy (PROD)
     runs-on: ubuntu-latest
-    environment: subscription-prod
+    environment: production
     defaults:
       run:
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: SCTeams/SubscriptionManagement
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v3
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v3
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
-
-      # Same steps as the previous repo's workflow.
-      - name: Install, build and prune
+      - name: npm install, build, and test
         run: |
           npm config set ignore-scripts true
           npm install --legacy-peer-deps
           npm config set ignore-scripts false
           CI=false npm run build --if-present
-          npm prune --omit=dev --legacy-peer-deps
-
-      - name: Check required settings
-        run: |
-          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment subscription-prod"; exit 1; }
-
-      - name: Deploy to Azure Web App
-        uses: azure/webapps-deploy@v3
+          npm prune --omit=dev
+      - name: "Deploy to Azure WebApp (PROD)"
+        uses: azure/webapps-deploy@v2
         with:
-          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: ${{ env.APP_DIR }}
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          slot-name: "Production"
+          publish-profile: ${{ secrets.AZURE_PORTAL_PROD_WEB_APP_PUBLISH_PROFILE }}
+          package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}

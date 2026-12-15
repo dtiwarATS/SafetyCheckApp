@@ -1,53 +1,43 @@
-# Safety Check for Teams: Tab (SCTeams/Tab) -> Azure App Service
-# Manual only. Target maps to GitHub Environment teams-tab-test / teams-tab-prod with:
-#   vars.AZURE_WEBAPP_NAME, secrets.AZURE_WEBAPP_PUBLISH_PROFILE
-# Tab config (SC_SERVICE_URL, keys, ...) is read at runtime from App Service settings
-# (run-from-package build): never baked into the build. See SCTeams/Tab/.env.example.
-name: "Teams Tab: deploy [PROD]"
+name: Deploy Tab to Azure Web App (PROD)
 
+# Same setup as the old safetyBotTab repo's deploy-prod.yml, but triggered manually
+# (Actions > this workflow > Run workflow) instead of on every push.
+# The app runs from package: environment-specific values (API URL, app id, keys) come
+# from the PROD app's App Service > Configuration, never from code.
+#
+# Repo secret needed: AZURE_TAB_PROD_WEB_APP_PUBLISH_PROFILE
+#   (publish profile of AreYouSafeTeamsTabApp; the old repo called it AZURE_PROD_WEB_APP_PUBLISH_PROFILE)
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
-concurrency:
-  group: teams-tab-prod
-  cancel-in-progress: false
-
 env:
-  APP_DIR: SCTeams/Tab
+  AZURE_WEBAPP_NAME: AreYouSafeTeamsTabApp
+  AZURE_WEBAPP_PACKAGE_PATH: "SCTeams/Tab" # the Tab folder in this monorepo (was "." in the old repo)
   NODE_VERSION: "20.x"
 
 jobs:
-  deploy:
-    name: Build and deploy (prod)
+  build-and-deploy:
+    name: Build and Deploy (PROD)
     runs-on: ubuntu-latest
-    environment: teams-tab-prod
+    environment: production
     defaults:
       run:
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: SCTeams/Tab
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v3
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v3
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
-
       - name: Install dependencies and build
         run: |
+          # Requires committed package-lock.json.
           npm ci --ignore-scripts
           npm run build --if-present
-
-      - name: Check required settings
-        run: |
-          test -n "${{ vars.AZURE_WEBAPP_NAME }}" || { echo "::error::Set variable AZURE_WEBAPP_NAME on environment teams-tab-prod"; exit 1; }
-
-      - name: Deploy to Azure Web App
-        uses: azure/webapps-deploy@v3
+      - name: "Deploy to Azure WebApp (PROD)"
+        uses: azure/webapps-deploy@v2
         with:
-          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: ${{ env.APP_DIR }}
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          slot-name: "Production"
+          publish-profile: ${{ secrets.AZURE_TAB_PROD_WEB_APP_PUBLISH_PROFILE }}
+          package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}

@@ -23,12 +23,12 @@ Azure Portal → App Service → *Configuration / Environment variables*. Each a
 | Workflow (`.github/workflows/`) | App folder | Environments | Known App Service names (confirm before first run) |
 |---|---|---|---|
 | `teams-botapi-test.yml`<br>`teams-botapi-prod.yml` | `SCTeams/BOTAPI` | `teams-api-test`, `teams-api-prod` | not recorded; hostnames seen in code: `stagingareyousafeteam`, `prodareyousafeteamsapi` (prod domain `api-teams.safetycheck.in`) |
-| `teams-tab-test.yml`<br>`teams-tab-prod.yml` | `SCTeams/Tab` | `teams-tab-test`, `teams-tab-prod` | test `StagingSafetyCheckTeamTabApp`, prod `AreYouSafeTeamsTabApp` |
-| `teams-subscription-test.yml`<br>`teams-subscription-prod.yml` | `SCTeams/SubscriptionManagement` | `subscription-test`, `subscription-prod` | prod `SafetyCheckTeamsMySubscriptionPage` |
-| `receiver-api-test.yml`<br>`receiver-api-prod.yml` | `NotificaitionReceiverAPI` | `receiver-test`, `receiver-prod` | prod `SafetyCheckReceiverAPI` |
-| `slack-bot-test.yml`<br>`slack-bot-prod.yml`<br>`slack-bot-spotify.yml` | `SCSlack/Bot` | `slack-bot-test`, `slack-bot-prod`, `slack-bot-spotify` | hostnames seen in code: `testareyousafeslackbotservice`, `areyousafeslackapp`, `spotifyslackareyousafebotprod` |
-| `slack-api-dotnet-test.yml`<br>`slack-api-dotnet-prod.yml`<br>`slack-api-dotnet-spotify.yml` | `SCSlack/API` (.NET 6) | `slack-api-test`, `slack-api-prod`, `slack-api-spotify` | from the old publish profiles: `TestSlackAreYouSafeAPI`, `AreYouSafeSlackAppDevelopment`, `ProdAreYouSafeSlackAPI`, `AreYouSafeSlackAppProductionAPI`, `SpotifyAreYouSafeProductionAPI` (pick the live ones) |
-| `teams-desktop-test.yml`<br>`teams-desktop-prod.yml` | `SCTeams/DesktopApp` | `desktop-test`, `desktop-prod` | no App Service: builds the MSI/EXE installer as a run artifact |
+| `teams-tab-test.yml`<br>`teams-tab-prod.yml` | `SCTeams/Tab` | none (same setup as the old tab repo): app name is in the file; repo secrets `AZURE_TAB_TEST_WEB_APP_PUBLISH_PROFILE` / `AZURE_TAB_PROD_WEB_APP_PUBLISH_PROFILE`; prod job uses environment `production` | test `StagingSafetyCheckTeamTabApp`, prod `AreYouSafeTeamsTabApp` (slot Production, run from package) |
+| `teams-subscription-prod.yml` (prod only) | `SCTeams/SubscriptionManagement` | same setup as the old portal repo: repo secret `AZURE_PORTAL_PROD_WEB_APP_PUBLISH_PROFILE`, environment `production` | `SafetyCheckTeamsMySubscriptionPage` |
+| `receiver-api-prod.yml` (prod only) | `NotificaitionReceiverAPI` | `receiver-prod` | prod `SafetyCheckReceiverAPI` |
+| `slack-bot-test.yml`<br>`slack-bot-prod.yml` | `SCSlack/Bot` | `slack-bot-test`, `slack-bot-prod` | hostnames seen in code: `testareyousafeslackbotservice`, `areyousafeslackapp` |
+| `slack-api-dotnet-test.yml`<br>`slack-api-dotnet-prod.yml` | `SCSlack/API` (.NET 6) | repo secrets `SLACK_API_TEST_PUBLISH_PROFILE` / `SLACK_API_PROD_PUBLISH_PROFILE` (same style as TeamBoard api-test/api-prod) | test `AreYouSafeSlackAppDevelopment`, prod `AreYouSafeSlackAppProductionAPI`. Old profiles `TestSlackAreYouSafeAPI` / `ProdAreYouSafeSlackAPI` are not used by any bot config |
+| `teams-desktop-prod.yml` (prod only) | `SCTeams/DesktopApp` | `desktop-prod` | no App Service: builds the MSI/EXE installer as a run artifact |
 | `teams-mobile-android.yml` | `SCTeams/MobileApp` | `mobile-android` | no App Service: builds a signed AAB/APK as a run artifact |
 
 ### Desktop agent (`desktop-test` / `desktop-prod`): variables, not secrets

@@ -1,5 +1,5 @@
 # Safety Check for Slack: bot (SCSlack/Bot) -> Azure App Service
-# Manual only. Target maps to GitHub Environment slack-bot-test / slack-bot-prod / slack-bot-spotify with:
+# Manual only. Target maps to GitHub Environment slack-bot-test / slack-bot-prod with:
 #   vars.AZURE_WEBAPP_NAME, secrets.AZURE_WEBAPP_PUBLISH_PROFILE
 # Bot settings (SLACK_*, WORKDAY_*, Twilio, ...) live in App Service > Configuration.
 name: "Slack Bot: deploy [PROD]"
