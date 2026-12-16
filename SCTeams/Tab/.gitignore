@@ -17,10 +17,8 @@ src/manifest/manifest.json
 temp/manifest.json
 temp/manifest.json
 yarn.lock
-src/client/areYouSafeTab/tabConfig.tsx
-webpack.config.js
-src/client/areYouSafeTab/tabConfig.tsx
-src/client/areYouSafeTab/tabConfig.tsx
+# webpack.config.js and src/client/areYouSafeTab/tabConfig.tsx are committed: CI needs them to build.
+# They hold no secrets (per-environment values come from runtime config).
 
 # per-environment settings files (contain secrets); only the example is committed
 .env.*
