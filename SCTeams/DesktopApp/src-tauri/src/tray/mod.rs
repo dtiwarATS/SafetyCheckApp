@@ -7,19 +7,19 @@ use tauri::{
 };
 
 use crate::hotkey::HotkeyStatus;
-use crate::prefs::{load_agent_prefs, save_agent_prefs, AlertPosition, SOS_HOTKEYS};
+use crate::prefs::{
+    load_agent_prefs, parse_alert_sound, save_agent_prefs, AlertPosition, ALERT_SOUNDS,
+    SOS_HOTKEYS,
+};
 use crate::windows::position_window_bottom_right;
 
 pub const MENU_STATUS: &str = "status";
 pub const MENU_OPEN_AGENT: &str = "open_agent";
 pub const MENU_PAIR_OR_RECONNECT: &str = "pair_or_reconnect";
 pub const MENU_UNPAIR: &str = "unpair";
-pub const MENU_SOUND: &str = "play_sound_on_safety_check";
 pub const MENU_LAUNCH_ON_STARTUP: &str = "launch_on_startup";
-pub const MENU_TONE_1: &str = "alert_sound_tone1";
-pub const MENU_TONE_2: &str = "alert_sound_tone2";
-pub const MENU_TONE_3: &str = "alert_sound_tone3";
-pub const MENU_TONE_4: &str = "alert_sound_tone4";
+/// Alert sound items are `alert_sound:<id from ALERT_SOUNDS>` ("none", "tone1"…).
+const MENU_ALERT_SOUND_PREFIX: &str = "alert_sound:";
 pub const MENU_POS_CENTER: &str = "alert_position_center";
 pub const MENU_POS_BOTTOM_RIGHT: &str = "alert_position_bottom_right";
 pub const MENU_POS_TOP_RIGHT: &str = "alert_position_top_right";
@@ -32,7 +32,6 @@ const MENU_SOS_HOTKEY_STATUS: &str = "sos_hotkey_status";
 pub const TRAY_NAVIGATE_EVENT: &str = "tray://navigate";
 pub const TRAY_RECONNECT_EVENT: &str = "tray://reconnect";
 pub const TRAY_UNPAIR_EVENT: &str = "tray://unpair";
-pub const TRAY_PREVIEW_ALERT_SOUND_EVENT: &str = "tray://preview-alert-sound";
 
 static LAST_STATUS: Mutex<String> = Mutex::new(String::new());
 
@@ -90,54 +89,7 @@ fn build_tray_menu<R: Runtime>(app: &AppHandle<R>, status_text: &str) -> tauri::
 
     let unpair = MenuItem::with_id(app, MENU_UNPAIR, "Unpair", true, None::<&str>)?;
 
-    let sound = CheckMenuItem::with_id(
-        app,
-        MENU_SOUND,
-        "Play sound on Safety Check",
-        true,
-        prefs.sound_enabled,
-        None::<&str>,
-    )?;
-
-    let selected_sound = prefs.alert_sound.as_str();
-    let tone_1 = CheckMenuItem::with_id(
-        app,
-        MENU_TONE_1,
-        "Tone 1",
-        true,
-        selected_sound == "tone1",
-        None::<&str>,
-    )?;
-    let tone_2 = CheckMenuItem::with_id(
-        app,
-        MENU_TONE_2,
-        "Tone 2",
-        true,
-        selected_sound == "tone2",
-        None::<&str>,
-    )?;
-    let tone_3 = CheckMenuItem::with_id(
-        app,
-        MENU_TONE_3,
-        "Tone 3",
-        true,
-        selected_sound == "tone3",
-        None::<&str>,
-    )?;
-    let tone_4 = CheckMenuItem::with_id(
-        app,
-        MENU_TONE_4,
-        "Tone 4",
-        true,
-        selected_sound == "tone4",
-        None::<&str>,
-    )?;
-    let alert_tone = Submenu::with_items(
-        app,
-        "Alert tone",
-        true,
-        &[&tone_1, &tone_2, &tone_3, &tone_4],
-    )?;
+    let alert_sound = build_alert_sound_submenu(app, &prefs.alert_sound)?;
 
     let launch_on_startup = CheckMenuItem::with_id(
         app,
@@ -194,8 +146,7 @@ fn build_tray_menu<R: Runtime>(app: &AppHandle<R>, status_text: &str) -> tauri::
         items.push(&unpair);
     }
     items.extend_from_slice(&[
-        &sound as &dyn IsMenuItem<R>,
-        &alert_tone,
+        &alert_sound as &dyn IsMenuItem<R>,
         &sos_hotkey,
         &launch_on_startup,
         &alert_position,
@@ -203,6 +154,36 @@ fn build_tray_menu<R: Runtime>(app: &AppHandle<R>, status_text: &str) -> tauri::
         &exit,
     ]);
     Menu::with_items(app, &items)
+}
+
+/// "Alert sound": None first (never the default), then the tones; exactly one is ticked.
+fn build_alert_sound_submenu<R: Runtime>(
+    app: &AppHandle<R>,
+    selected: &str,
+) -> tauri::Result<Submenu<R>> {
+    let items = ALERT_SOUNDS
+        .iter()
+        .map(|id| {
+            let label = match *id {
+                "none" => "None",
+                "tone1" => "Tone 1",
+                "tone2" => "Tone 2",
+                "tone3" => "Tone 3",
+                _ => "Tone 4",
+            };
+            CheckMenuItem::with_id(
+                app,
+                format!("{MENU_ALERT_SOUND_PREFIX}{id}"),
+                label,
+                true,
+                selected == *id,
+                None::<&str>,
+            )
+        })
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let refs: Vec<&dyn IsMenuItem<R>> =
+        items.iter().map(|item| item as &dyn IsMenuItem<R>).collect();
+    Submenu::with_items(app, "Alert sound", true, &refs)
 }
 
 fn build_sos_hotkey_submenu<R: Runtime>(
@@ -312,29 +293,6 @@ fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, menu_id: &str) {
         MENU_UNPAIR => {
             let _ = app.emit(TRAY_UNPAIR_EVENT, serde_json::json!({}));
         }
-        MENU_SOUND => {
-            let mut prefs = load_agent_prefs();
-            prefs.sound_enabled = !prefs.sound_enabled;
-            if let Err(error) = save_agent_prefs(&prefs) {
-                tracing::warn!(
-                    target = "agent::system",
-                    error = %error,
-                    "failed to save sound preference"
-                );
-                return;
-            }
-            if let Err(error) = refresh_tray_menu(app) {
-                tracing::warn!(
-                    target = "agent::system",
-                    error = %error,
-                    "failed to refresh tray after sound toggle"
-                );
-            }
-        }
-        MENU_TONE_1 => set_alert_sound_from_tray(app, "tone1"),
-        MENU_TONE_2 => set_alert_sound_from_tray(app, "tone2"),
-        MENU_TONE_3 => set_alert_sound_from_tray(app, "tone3"),
-        MENU_TONE_4 => set_alert_sound_from_tray(app, "tone4"),
         MENU_LAUNCH_ON_STARTUP => {
             let mut prefs = load_agent_prefs();
             prefs.launch_on_startup = !prefs.launch_on_startup;
@@ -372,7 +330,12 @@ fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, menu_id: &str) {
             app.exit(0);
         }
         other => {
-            if let Some(combo) = other
+            if let Some(sound) = other
+                .strip_prefix(MENU_ALERT_SOUND_PREFIX)
+                .and_then(parse_alert_sound)
+            {
+                set_alert_sound_from_tray(app, sound);
+            } else if let Some(combo) = other
                 .strip_prefix(MENU_SOS_HOTKEY_PREFIX)
                 .and_then(|index| index.parse::<usize>().ok())
                 .and_then(|index| SOS_HOTKEYS.get(index))
@@ -423,11 +386,8 @@ fn set_alert_sound_from_tray<R: Runtime>(app: &AppHandle<R>, sound: &str) {
         );
     }
 
-    // Preview once so the user hears the selected tone.
-    let _ = app.emit(
-        TRAY_PREVIEW_ALERT_SOUND_EVENT,
-        serde_json::json!({ "sound": sound }),
-    );
+    // Preview once so the user hears the selected tone (nothing for None).
+    crate::sound::play(sound);
 }
 
 fn set_position_from_tray<R: Runtime>(app: &AppHandle<R>, position: AlertPosition) {

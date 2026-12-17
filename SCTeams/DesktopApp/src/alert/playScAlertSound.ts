@@ -1,53 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
 
-export type AlertSoundId = "tone1" | "tone2" | "tone3" | "tone4";
-
-const ALERT_SOUND_FILES: Record<AlertSoundId, string> = {
-  tone1: "/sounds/tone-1.wav",
-  tone2: "/sounds/tone-2.wav",
-  tone3: "/sounds/tone-3.wav",
-  tone4: "/sounds/tone-4.wav",
-};
-
-function isAlertSoundId(value: unknown): value is AlertSoundId {
-  return (
-    value === "tone1" ||
-    value === "tone2" ||
-    value === "tone3" ||
-    value === "tone4"
-  );
-}
-
-async function resolveAlertSoundId(soundId?: string): Promise<AlertSoundId> {
-  if (isAlertSoundId(soundId)) {
-    return soundId;
-  }
-
-  try {
-    const prefs = await invoke<{ alertSound?: string }>("get_agent_prefs");
-    if (isAlertSoundId(prefs.alertSound)) {
-      return prefs.alertSound;
-    }
-  } catch {
-    // Fall through to default.
-  }
-
-  return "tone4";
-}
+export type AlertSoundId = "none" | "tone1" | "tone2" | "tone3" | "tone4";
 
 /**
- * Play the selected Safety Check alert tone once (no loop).
- * Failures are swallowed so alert UI still opens.
+ * Play the alert tone chosen in the tray ("Alert sound"), or `soundId` if given, once.
+ * Played natively by the Rust side (src-tauri/src/sound): the hidden webview could not
+ * play audio reliably. "None" plays nothing. Failures are swallowed so the alert UI still
+ * opens (the Rust side logs them).
  */
-export async function playScAlertSound(soundId?: string): Promise<void> {
+export async function playScAlertSound(soundId?: AlertSoundId): Promise<void> {
   try {
-    const id = await resolveAlertSoundId(soundId);
-    const audio = new Audio(ALERT_SOUND_FILES[id]);
-    audio.loop = false;
-    void audio.play().catch(() => {
-      // Ignore autoplay / decode failures.
-    });
+    await invoke("play_alert_sound", { sound: soundId ?? null });
   } catch {
-    // Ignore Audio constructor failures.
+    // Ignore: sound must never block the alert.
   }
 }

@@ -1,4 +1,3 @@
-import { invoke } from "@tauri-apps/api/core";
 import { logger } from "../../logging";
 import {
   notifyActiveIncidentsChanged,
@@ -17,12 +16,6 @@ import type {
 } from "../../types/notification";
 import type { CommandHandler } from "../types";
 
-type AgentPrefs = {
-  soundEnabled: boolean;
-  alertPosition: "center" | "bottom_right" | "top_right";
-  alertSound?: string;
-};
-
 function isNotificationLevel(value: unknown): value is NotificationLevel {
   return (
     value === "information" ||
@@ -30,15 +23,6 @@ function isNotificationLevel(value: unknown): value is NotificationLevel {
     value === "warning" ||
     value === "critical"
   );
-}
-
-async function shouldPlayScAlertSound(): Promise<boolean> {
-  try {
-    const prefs = await invoke<AgentPrefs>("get_agent_prefs");
-    return prefs.soundEnabled !== false;
-  } catch {
-    return true;
-  }
 }
 
 export const showPopupHandler: CommandHandler<IncidentNotificationPayload> = {
@@ -69,9 +53,8 @@ export const showPopupHandler: CommandHandler<IncidentNotificationPayload> = {
     });
     await notifyActiveIncidentsChanged();
 
-    if (await shouldPlayScAlertSound()) {
-      await playScAlertSound();
-    }
+    // Tray "Alert sound" (None = silent) is applied on the Rust side.
+    await playScAlertSound();
 
     const agentOpen = await isMainAgentOpen();
     if (agentOpen) {
@@ -92,7 +75,7 @@ export const showPopupHandler: CommandHandler<IncidentNotificationPayload> = {
       id: command.payload.incId,
       sortAt: new Date().toISOString(),
     });
-    await showAlertSession();
+    await showAlertSession(true);
 
     const body =
       command.payload.messageBody?.trim() ||

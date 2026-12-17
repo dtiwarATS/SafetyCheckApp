@@ -36,7 +36,7 @@ npm run dev:stop                  # free ports 1420/1421 if a dev server is stuc
 
 All local data lives in `%LOCALAPPDATA%\AIS\SOSDesktopAgent\`:
 - `pairing.json`: paired user and device id.
-- `agent_prefs.json`: sound, alert tone and position, start with Windows, SOS shortcut.
+- `agent_prefs.json`: alert sound (`none` or a tone, played natively by `src-tauri/src/sound`), alert position (Safety Check / SOS popups; other notices stay bottom-right), start with Windows, SOS shortcut.
 - `active_incidents.json`: open Safety Check incidents.
 - `logs\agent.log`: JSON log, rolled daily. Set the level with `RUST_LOG`.
 

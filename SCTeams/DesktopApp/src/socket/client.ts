@@ -345,6 +345,9 @@ class DesktopSocketClient {
       );
       upsertIncomingOfficerSos(payload);
 
+      const { playScAlertSound } = await import("../alert/playScAlertSound");
+      await playScAlertSound();
+
       const { isMainAgentOpen } = await import("../windows/isMainAgentOpen");
       if (await isMainAgentOpen()) {
         const { openMainChatTab } = await import("../alert/openMainChatTab");
@@ -369,7 +372,7 @@ class DesktopSocketClient {
         id: sosId,
         sortAt: new Date().toISOString(),
       });
-      await showAlertSession();
+      await showAlertSession(true);
 
       const name = payload.userName?.trim();
       const { showOsAlertToast } = await import("../notifications/osToast");
@@ -433,7 +436,7 @@ class DesktopSocketClient {
           id: sosId,
           sortAt: new Date().toISOString(),
         });
-        await showAlertSession();
+        await showAlertSession(true);
       }
 
       const name = payload.userName?.trim();
@@ -504,7 +507,7 @@ class DesktopSocketClient {
           id: sosId,
           sortAt: new Date().toISOString(),
         });
-        await showAlertSession();
+        await showAlertSession(true);
       }
 
       await logger.info("sos", "SOS taken updated (session if open)", {

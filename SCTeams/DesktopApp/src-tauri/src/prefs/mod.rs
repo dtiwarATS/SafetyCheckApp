@@ -43,7 +43,10 @@ fn default_alert_sound() -> String {
     "tone4".to_string()
 }
 
-pub const ALERT_SOUNDS: [&str; 4] = ["tone1", "tone2", "tone3", "tone4"];
+/// "No sound" choice in the tray's Alert sound menu (listed first, never the default).
+pub const ALERT_SOUND_NONE: &str = "none";
+
+pub const ALERT_SOUNDS: [&str; 5] = [ALERT_SOUND_NONE, "tone1", "tone2", "tone3", "tone4"];
 
 pub fn parse_alert_sound(value: &str) -> Option<&'static str> {
     ALERT_SOUNDS.iter().copied().find(|id| *id == value)
@@ -64,12 +67,15 @@ pub fn parse_sos_hotkey(value: &str) -> Option<&'static str> {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentPrefs {
+    /// Legacy "Play sound on Safety Check" toggle, now folded into `alert_sound` ("none").
+    /// Only read, to migrate old files: false → alert_sound "none". Never written back.
+    #[serde(default = "default_true", skip_serializing)]
     pub sound_enabled: bool,
     pub alert_position: AlertPosition,
     /// Launch agent when the user signs in to Windows. Defaults to true.
     #[serde(default = "default_true")]
     pub launch_on_startup: bool,
-    /// Selected Safety Check alert tone id. Defaults to tone4.
+    /// Selected alert tone id, or "none" for no sound. Defaults to tone4.
     #[serde(default = "default_alert_sound")]
     pub alert_sound: String,
     /// Global SOS shortcut. Missing or no longer a preset → default; `null` → off.
@@ -110,6 +116,12 @@ pub fn load_agent_prefs() -> AgentPrefs {
         prefs.alert_sound = default_alert_sound();
     }
 
+    // Old file with "Play sound on Safety Check" unticked → keep it silent as "None".
+    if !prefs.sound_enabled {
+        prefs.alert_sound = ALERT_SOUND_NONE.to_string();
+        prefs.sound_enabled = true;
+    }
+
     if let Some(hotkey) = prefs.sos_hotkey.as_deref() {
         if parse_sos_hotkey(hotkey).is_none() {
             prefs.sos_hotkey = default_sos_hotkey();
@@ -130,7 +142,6 @@ pub fn save_agent_prefs(prefs: &AgentPrefs) -> Result<(), String> {
 
     tracing::info!(
         target = "agent::system",
-        sound_enabled = prefs.sound_enabled,
         alert_position = prefs.alert_position.as_str(),
         launch_on_startup = prefs.launch_on_startup,
         alert_sound = %prefs.alert_sound,
@@ -181,15 +192,6 @@ pub fn sync_launch_on_startup_from_prefs<R: Runtime>(app: &AppHandle<R>) {
 #[tauri::command]
 pub fn get_agent_prefs() -> AgentPrefs {
     load_agent_prefs()
-}
-
-#[tauri::command]
-pub fn set_sound_enabled(enabled: bool, app: tauri::AppHandle) -> Result<AgentPrefs, String> {
-    let mut prefs = load_agent_prefs();
-    prefs.sound_enabled = enabled;
-    save_agent_prefs(&prefs)?;
-    crate::tray::refresh_tray_menu(&app)?;
-    Ok(prefs)
 }
 
 #[tauri::command]

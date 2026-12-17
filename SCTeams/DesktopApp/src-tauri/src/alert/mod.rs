@@ -1,7 +1,5 @@
-use crate::prefs::load_agent_prefs;
-use crate::windows::{
-    apply_alert_position, get_or_create_window, position_window_bottom_right,
-};
+use crate::prefs::{load_agent_prefs, AlertPosition};
+use crate::windows::{get_or_create_window, show_alert_window_at};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, LogicalSize, Size, WebviewWindow};
 
@@ -11,7 +9,7 @@ const ALERT_WINDOW_WIDTH: f64 = 760.0;
 const ALERT_WINDOW_HEIGHT: f64 = 620.0;
 const INCOMING_SOS_WINDOW_WIDTH: f64 = 530.0;
 const INCOMING_SOS_WINDOW_HEIGHT: f64 = 440.0;
-/// Compact bottom-right toast for newly arrived SC/SOS (session popup).
+/// Compact session popup for newly arrived SC/SOS (and the offline notice).
 const ALERT_SESSION_WINDOW_WIDTH: f64 = 530.0;
 const ALERT_SESSION_WINDOW_HEIGHT: f64 = 260.0;
 const SOS_CLOSED_WINDOW_WIDTH: f64 = 440.0;
@@ -48,13 +46,12 @@ pub fn show_incident_alert(app: AppHandle, payload: Value) -> Result<(), String>
     window
         .emit("incident-alert:show", payload)
         .map_err(|error| format!("Failed to emit incident alert payload: {error}"))?;
-    apply_alert_position(&window, load_agent_prefs().alert_position);
-    window
-        .show()
-        .map_err(|error| format!("Failed to show incident alert: {error}"))?;
-    window
-        .set_focus()
-        .map_err(|error| format!("Failed to focus incident alert: {error}"))?;
+    show_alert_window_at(
+        &window,
+        load_agent_prefs().alert_position,
+        ALERT_WINDOW_WIDTH,
+        ALERT_WINDOW_HEIGHT,
+    )?;
 
     tracing::info!(
         target = "agent::alert",
@@ -75,13 +72,12 @@ pub fn show_unified_incident_alert(app: AppHandle) -> Result<(), String> {
     window
         .emit("incident-alert:show-unified", ())
         .map_err(|error| format!("Failed to emit unified incident alert: {error}"))?;
-    apply_alert_position(&window, load_agent_prefs().alert_position);
-    window
-        .show()
-        .map_err(|error| format!("Failed to show incident alert: {error}"))?;
-    window
-        .set_focus()
-        .map_err(|error| format!("Failed to focus incident alert: {error}"))?;
+    show_alert_window_at(
+        &window,
+        load_agent_prefs().alert_position,
+        ALERT_WINDOW_WIDTH,
+        ALERT_WINDOW_HEIGHT,
+    )?;
 
     tracing::info!(
         target = "agent::alert",
@@ -92,8 +88,13 @@ pub fn show_unified_incident_alert(app: AppHandle) -> Result<(), String> {
 }
 
 /// Session popup: only newly arrived SC/SOS stacked in one window (not full Chat history).
+/// `follow_alert_position`: true for Safety Check / SOS popups (tray "Alert position"),
+/// false or missing for other notices (offline), which stay bottom-right.
 #[tauri::command]
-pub fn show_alert_session(app: AppHandle) -> Result<(), String> {
+pub fn show_alert_session(
+    app: AppHandle,
+    follow_alert_position: Option<bool>,
+) -> Result<(), String> {
     let window = get_alert_window(&app)?;
 
     apply_window_size(
@@ -105,19 +106,23 @@ pub fn show_alert_session(app: AppHandle) -> Result<(), String> {
     window
         .emit("incident-alert:show-session", ())
         .map_err(|error| format!("Failed to emit alert session: {error}"))?;
-    // Arrival toasts always sit bottom-right like desktop alerts (ignore Alert position pref).
-    position_window_bottom_right(&window);
-    window
-        .show()
-        .map_err(|error| format!("Failed to show alert session: {error}"))?;
-    window
-        .set_focus()
-        .map_err(|error| format!("Failed to focus alert session: {error}"))?;
+    let position = if follow_alert_position.unwrap_or(false) {
+        load_agent_prefs().alert_position
+    } else {
+        AlertPosition::BottomRight
+    };
+    show_alert_window_at(
+        &window,
+        position,
+        ALERT_SESSION_WINDOW_WIDTH,
+        ALERT_SESSION_WINDOW_HEIGHT,
+    )?;
 
     tracing::info!(
         target = "agent::alert",
         width = ALERT_SESSION_WINDOW_WIDTH,
         height = ALERT_SESSION_WINDOW_HEIGHT,
+        position = position.as_str(),
         "Alert session window shown"
     );
 
@@ -134,14 +139,13 @@ pub fn show_sos_closed_alert(app: AppHandle, payload: Value) -> Result<(), Strin
         .emit("incident-alert:show-sos-closed", payload)
         .map_err(|error| format!("Failed to emit SOS closed alert: {error}"))?;
 
-    position_window_bottom_right(&window);
-
-    window
-        .show()
-        .map_err(|error| format!("Failed to show SOS closed alert: {error}"))?;
-    window
-        .set_focus()
-        .map_err(|error| format!("Failed to focus SOS closed alert: {error}"))?;
+    // Informational notice: always bottom-right (tray "Alert position" is for SC/SOS only).
+    show_alert_window_at(
+        &window,
+        AlertPosition::BottomRight,
+        SOS_CLOSED_WINDOW_WIDTH,
+        SOS_CLOSED_WINDOW_HEIGHT,
+    )?;
 
     tracing::info!(
         target = "agent::alert",
@@ -163,14 +167,12 @@ pub fn show_incoming_sos_alert(app: AppHandle, payload: Value) -> Result<(), Str
         .emit("incident-alert:show-incoming-sos", payload)
         .map_err(|error| format!("Failed to emit incoming SOS alert: {error}"))?;
 
-    apply_alert_position(&window, load_agent_prefs().alert_position);
-
-    window
-        .show()
-        .map_err(|error| format!("Failed to show incoming SOS alert: {error}"))?;
-    window
-        .set_focus()
-        .map_err(|error| format!("Failed to focus incoming SOS alert: {error}"))?;
+    show_alert_window_at(
+        &window,
+        load_agent_prefs().alert_position,
+        INCOMING_SOS_WINDOW_WIDTH,
+        INCOMING_SOS_WINDOW_HEIGHT,
+    )?;
 
     tracing::info!(
         target = "agent::alert",

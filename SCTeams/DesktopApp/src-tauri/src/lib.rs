@@ -7,6 +7,7 @@ mod incidents;
 mod logging;
 mod pairing;
 mod prefs;
+mod sound;
 mod tray;
 mod windows;
 
@@ -65,7 +66,7 @@ pub fn run() {
             logging::open_log_folder,
             tray::set_tray_status,
             prefs::get_agent_prefs,
-            prefs::set_sound_enabled,
+            sound::play_alert_sound,
             prefs::set_alert_position,
             prefs::set_launch_on_startup,
             prefs::set_alert_sound,

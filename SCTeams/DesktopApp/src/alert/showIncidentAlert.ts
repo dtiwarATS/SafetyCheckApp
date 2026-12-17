@@ -26,9 +26,15 @@ export async function showUnifiedIncidentChat(): Promise<void> {
   await invoke("show_unified_incident_alert");
 }
 
-/** Show/focus the session popup (only alerts in the current open session). */
-export async function showAlertSession(): Promise<void> {
-  await invoke("show_alert_session");
+/**
+ * Show/focus the session popup (only alerts in the current open session).
+ * `followAlertPosition`: true for Safety Check / SOS (tray "Alert position"); other
+ * notices (offline) leave it false and stay bottom-right.
+ */
+export async function showAlertSession(
+  followAlertPosition = false,
+): Promise<void> {
+  await invoke("show_alert_session", { followAlertPosition });
 }
 
 export async function showSosClosedAlert(

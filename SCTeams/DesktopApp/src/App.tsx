@@ -14,7 +14,6 @@ import { registerCommandHandlers } from "./commands";
 import { HomePanel } from "./home";
 import { startHotkeySosController } from "./emergency/hotkeySosController";
 import { cancelSosCountdown } from "./emergency/sosCountdown";
-import { playScAlertSound } from "./alert/playScAlertSound";
 import { reconnectSocket, startConnectionWatchdog } from "./socket";
 import { startSocketEventBridges } from "./socket/bridges";
 import { startPendingIncidentResponseBridge } from "./alert/pendingIncidentResponse";
@@ -26,7 +25,6 @@ import {
 import { useAppStore, type AppView } from "./stores/appStore";
 import {
   TRAY_NAVIGATE_EVENT,
-  TRAY_PREVIEW_ALERT_SOUND_EVENT,
   TRAY_RECONNECT_EVENT,
   TRAY_UNPAIR_EVENT,
 } from "./tray";
@@ -368,19 +366,6 @@ function App() {
         }
       })();
     });
-
-    return () => {
-      void unlistenPromise.then((unlisten) => unlisten());
-    };
-  }, []);
-
-  useEffect(() => {
-    const unlistenPromise = listen<{ sound?: string }>(
-      TRAY_PREVIEW_ALERT_SOUND_EVENT,
-      (event) => {
-        void playScAlertSound(event.payload?.sound);
-      },
-    );
 
     return () => {
       void unlistenPromise.then((unlisten) => unlisten());

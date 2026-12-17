@@ -32,3 +32,5 @@ hex = "0.4"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.55"
+# PlaySoundW for the alert tones (src/sound). Same version already in Cargo.lock via tauri.
+windows-sys = { version = "0.60", features = ["Win32_Media_Audio"] }
