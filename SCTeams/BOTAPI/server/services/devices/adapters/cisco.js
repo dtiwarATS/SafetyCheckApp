@@ -13,6 +13,14 @@ const CONCURRENCY = 5;
 
 const verify = async (cfg) => ({ callSid: await sip.probe(cfg) });
 
+/** Settings "Test" with a test extension: rings that desk phone and plays a short message. */
+const test = async (cfg, ext) =>
+  sip.testCall(
+    cfg,
+    ext,
+    '<Response><Pause length="1"/><Say voice="alice">This is a test call from Safety Check. Your desk phone is set up to receive safety checks. Goodbye.</Say></Response>',
+  );
+
 const send = async (cfg, targets, ctx) =>
   mapLimit(targets, CONCURRENCY, async (t) => {
     try {
@@ -29,4 +37,4 @@ const send = async (cfg, targets, ctx) =>
     }
   });
 
-module.exports = { verify, send };
+module.exports = { verify, test, send };

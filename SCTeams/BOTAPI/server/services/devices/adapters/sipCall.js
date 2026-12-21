@@ -152,20 +152,51 @@ const probe = async (cfg) => {
   return call.sid;
 };
 
+/**
+ * Test call to one extension (Settings "Test" with a test extension): rings that phone / speaker
+ * and plays `twiml`. Not billed (tenantId null). Poll with probeResult() like a probe.
+ */
+const testCall = async (cfg, ext, twiml) => {
+  cleanProbes();
+  const call = await place({ ...cfg, tenantId: null }, ext, {
+    twiml,
+    timeout: 30,
+    statusCallback: apiBase() + "/devices/sip-probe",
+    statusCallbackMethod: "POST",
+    statusCallbackEvent: ["answered", "completed"],
+  });
+  probes.set(call.sid, { created: Date.now(), ext: String(ext) });
+  return call.sid;
+};
+
 /** Twilio status callback (only CallSids we created are accepted). */
 const recordProbe = (body) => {
   const p = probes.get(String(body?.CallSid || ""));
   if (!p) return false;
+  const status = String(body.CallStatus || "");
+  if (status === "in-progress") {
+    // "answered" event of a test call: keep waiting for "completed".
+    p.answered = true;
+    return true;
+  }
   p.code = body.SipResponseCode ? Number(body.SipResponseCode) : null;
-  p.status = String(body.CallStatus || "");
+  p.status = status;
   return true;
 };
 
 const REACHABLE = new Set([200, 404, 480, 484, 486, 487, 600, 603, 604]);
 
-const describe = (code, status) => {
-  if (REACHABLE.has(code) || status === "completed" || status === "busy")
-    return { kind: "success", text: "Connected" };
+const describe = (code, status, p = {}) => {
+  if (p.ext) {
+    // Test call to an extension.
+    if (p.answered || status === "completed") return { kind: "success", text: `Connected. Test call answered on ${p.ext}.` };
+    if (code === 404 || code === 484 || code === 604)
+      return { kind: "error", text: `Your phone system answered, but extension ${p.ext} wasn't found.` };
+    if (REACHABLE.has(code) || status === "busy" || status === "no-answer")
+      return { kind: "success", text: `Connected, but ${p.ext} didn't answer.` };
+  }
+  if (!p.ext && (REACHABLE.has(code) || status === "completed" || status === "busy"))
+    return { kind: "success", text: "Connected. Your phone system answered." };
   if (code === 401 || code === 407)
     return { kind: "error", text: "The phone system rejected the username or password." };
   if (code === 403)
@@ -176,20 +207,24 @@ const describe = (code, status) => {
 /** { status: 'waiting' } or { kind, text, code } */
 const probeResult = async (callSid) => {
   const p = probes.get(String(callSid || ""));
-  if (!p) return { kind: "error", text: "This check has expired. Verify again." };
-  if (p.status) return { ...describe(p.code, p.status), code: p.code };
+  if (!p) return { kind: "error", text: "This check has expired. Select Test again." };
+  if (p.status) return { ...describe(p.code, p.status, p), code: p.code };
+  // A test call that was answered is a success; no need to wait for the hang-up.
+  if (p.ext && p.answered) return describe(null, "in-progress", p);
   // No callback yet: after 40 s fall back to the call's final status (callback may not reach this instance).
   if (Date.now() - p.created > 40000) {
     try {
       const c = await twilio().calls(callSid).fetch();
+      if (p.ext && c.status === "in-progress") p.answered = true;
       if (["completed", "busy", "failed", "no-answer", "canceled"].includes(c.status)) {
         p.status = c.status;
-        return describe(null, c.status);
+        return describe(null, c.status, p);
       }
+      if (p.answered) return describe(null, c.status, p);
     } catch (e) {
       /* keep waiting */
     }
-    if (Date.now() - p.created > 90000) return describe(null, "failed");
+    if (Date.now() - p.created > 90000) return describe(null, "failed", p);
   }
   return { status: "waiting" };
 };
@@ -202,6 +237,7 @@ module.exports = {
   safetyCheckStatusCallback,
   place,
   probe,
+  testCall,
   recordProbe,
   probeResult,
   setOnCallPlaced,

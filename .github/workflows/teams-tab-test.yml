@@ -1,4 +1,4 @@
-name: Deploy Tab to Azure Web App (TEST)
+name: TEST - Tab
 
 # Same setup as the old safetyBotTab repo's deploy-test.yml, but triggered manually
 # (Actions > this workflow > Run workflow) instead of on every push.

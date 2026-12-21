@@ -11,6 +11,10 @@ const CONCURRENCY = 5;
 
 const verify = async (cfg) => ({ callSid: await sip.probe(cfg) });
 
+/** Settings "Test" with a test extension: plays the tone and a test announcement on that speaker. */
+const test = async (cfg, ext) =>
+  sip.testCall(cfg, ext, sip.announcementTwiml("This is a test announcement from Safety Check. No action is needed.", 1));
+
 const send = async (cfg, targets, { title, text }) => {
   const spoken = [title, text && text !== title ? text : ""].filter(Boolean).join(". ").slice(0, 1000);
   const twiml = sip.announcementTwiml(spoken, 2);
@@ -24,4 +28,4 @@ const send = async (cfg, targets, { title, text }) => {
   });
 };
 
-module.exports = { verify, send };
+module.exports = { verify, test, send };

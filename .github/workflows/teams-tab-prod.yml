@@ -1,4 +1,4 @@
-name: Deploy Tab to Azure Web App (PROD)
+name: PROD - Tab 
 
 # Same setup as the old safetyBotTab repo's deploy-prod.yml, but triggered manually
 # (Actions > this workflow > Run workflow) instead of on every push.

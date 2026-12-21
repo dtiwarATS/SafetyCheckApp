@@ -73,6 +73,8 @@ export interface SaveBody {
   clearPassword?: boolean;
   sharedSecret?: string;
   clearSharedSecret?: boolean;
+  /** Cisco / Speakers Test: ring this extension (not saved). */
+  testExtension?: string;
 }
 
 export const saveConfig = (c: Ctx, type: DeviceType, body: SaveBody) =>
@@ -87,16 +89,20 @@ export const verifyConfig = (c: Ctx, type: DeviceType, body: SaveBody) =>
 export const getVerifyStatus = (c: Ctx, type: DeviceType, callSid: string) =>
   unwrap<VerifyResult>(axios.get(`${base()}/config/${type}/verify-status`, { params: { ...c, callSid } }));
 
-export const getAlarmTestStatus = (c: Ctx, since: string) =>
-  unwrap<{ status: "waiting" | "received" | "auth_failed"; kind?: "success" | "error"; text?: string }>(
-    axios.get(`${base()}/alarm-test`, { params: { ...c, since } }),
-  );
+export interface LastAlarmAlert {
+  status: "none" | "test" | "sos_started" | "duplicate" | "auth_failed" | "rejected" | "error";
+  kind: "success" | "error" | "info";
+  text: string;
+  at?: string;
+  source?: string | null;
+  sourceName?: string | null;
+}
+
+/** Alarms "Test": the latest alert that reached the alert URL (time + source). */
+export const getLastAlarmAlert = (c: Ctx) => unwrap<LastAlarmAlert>(axios.get(`${base()}/alarm-last`, { params: c }));
 
 export const regenerateAlarmUrl = (c: Ctx) =>
   unwrap<{ alertUrl: string }>(axios.post(`${base()}/alarms/regenerate`, { ...c }));
-
-export const getDeskPhones = (c: Ctx) =>
-  unwrap<{ rows: { name: string; email: string; phone: string }[] }>(axios.get(`${base()}/desk-phones`, { params: c }));
 
 export const importDeskPhones = (c: Ctx, rows: { line: number; email: string; phone: string }[]) =>
   unwrap<{
@@ -109,6 +115,16 @@ export const importDeskPhones = (c: Ctx, rows: { line: number; email: string; ph
 
 export const getSpeakers = (c: Ctx) =>
   unwrap<{ rows: { name: string; extension: string }[] }>(axios.get(`${base()}/speakers`, { params: c }));
+
+export type SpeakerRow = { name: string; extension: string };
+
+/** "+ Add" in the speaker list (saved straight away). */
+export const addSpeaker = (c: Ctx, speaker: SpeakerRow) =>
+  unwrap<{ rows: SpeakerRow[]; count: number }>(axios.post(`${base()}/speakers`, { ...c, ...speaker }));
+
+/** Delete icon in the speaker list (saved straight away). */
+export const deleteSpeaker = (c: Ctx, extension: string) =>
+  unwrap<{ rows: SpeakerRow[]; count: number }>(axios.post(`${base()}/speakers/delete`, { ...c, extension }));
 
 export const importSpeakers = (c: Ctx, rows: { line: number; name: string; extension: string }[]) =>
   unwrap<{ count: number; skipped: number; errors: ImportError[] }>(axios.post(`${base()}/speakers/import`, { ...c, rows }));

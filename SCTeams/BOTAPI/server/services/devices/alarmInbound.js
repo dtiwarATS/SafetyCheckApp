@@ -4,7 +4,8 @@
  *   POST /v1/alerts/:publicId          (Settings shows this URL; "Regenerate" issues a new one)
  *   Shared secret (optional): X-API-Key header, or Authorization: Bearer <secret>, or ?key=<secret>.
  *   Without a shared secret the unguessable URL is the credential.
- *   Body: JSON { title, message, severity?, location?, id?, test? }  or  CAP 1.2 XML
+ *   Body: JSON { title, message, severity?, location?, id?, test?, source?, sourceName? }  or  CAP 1.2 XML
+ *   Source (shown by Settings "Test"): CAP <sender>/<senderName>; JSON source|sourceId|deviceId, sourceName|deviceName.
  *
  * Test alert (JSON test:true / CAP <status>Test</status>) → recorded for "Verify", no SOS.
  * Real alert → SOS for the responders of all teams of the tenant (same rules as a user SOS),
@@ -47,6 +48,8 @@ const parseAlert = (body, contentType) => {
       message: decodeXml(xmlTag(info, "description")),
       location: decodeXml(xmlTag(xmlTag(info, "area"), "areaDesc")),
       severity: decodeXml(xmlTag(info, "severity")),
+      source: decodeXml(xmlTag(text.replace(xmlTag(text, "info"), ""), "sender")),
+      sourceName: decodeXml(xmlTag(info, "senderName")),
     };
   }
   let obj = body;
@@ -60,6 +63,8 @@ const parseAlert = (body, contentType) => {
     message: String(obj.message || obj.description || "").trim(),
     location: String(obj.location || "").trim(),
     severity: String(obj.severity || "").trim(),
+    source: String(obj.source || obj.sourceId || obj.deviceId || "").trim(),
+    sourceName: String(obj.sourceName || obj.deviceName || "").trim(),
   };
 };
 
@@ -122,7 +127,14 @@ const handleAlert = async (req, res) => {
     const raw = typeof req.body === "string" ? req.body : JSON.stringify(req.body || {});
     const key = keyFrom(req);
     if (group.apiKey && (!key || !safeEqual(key, group.apiKey))) {
-      await repo.logAlert({ groupId: group.id, isTest: false, format: null, raw: raw.slice(0, 2000), result: "auth_failed" });
+      let src = {};
+      try {
+        const p = parseAlert(req.body, req.headers["content-type"]);
+        src = { source: p.source, sourceName: p.sourceName };
+      } catch (e) {
+        /* unreadable body: no source */
+      }
+      await repo.logAlert({ groupId: group.id, isTest: false, format: null, raw: raw.slice(0, 2000), result: "auth_failed", ...src });
       return res.status(401).json({ error: "Invalid shared secret." });
     }
 
@@ -134,28 +146,30 @@ const handleAlert = async (req, res) => {
       return res.status(400).json({ error: "Send JSON ({\"title\":\"…\",\"message\":\"…\"}) or a CAP 1.2 alert." });
     }
 
+    const src = { source: alert.source, sourceName: alert.sourceName };
+
     if (alert.isTest) {
-      await repo.logAlert({ groupId: group.id, isTest: true, format: alert.format, alertRef: alert.ref, raw, result: "test" });
+      await repo.logAlert({ groupId: group.id, isTest: true, format: alert.format, alertRef: alert.ref, raw, result: "test", ...src });
       return res.status(200).json({ ok: true, test: true, message: "Test alert received. No SOS was started." });
     }
 
     const ref = alert.ref || crypto.createHash("sha256").update(`${alert.title}|${alert.message}|${alert.location}`).digest("hex");
     if (await repo.isDuplicateAlert(group.id, ref, DEDUPE_SECONDS)) {
-      await repo.logAlert({ groupId: group.id, format: alert.format, alertRef: ref, raw, result: "duplicate" });
+      await repo.logAlert({ groupId: group.id, format: alert.format, alertRef: ref, raw, result: "duplicate", ...src });
       return res.status(200).json({ ok: true, duplicate: true });
     }
     if ((await repo.countRecentSosAlerts(group.id, 60)) >= MAX_SOS_PER_MINUTE) {
-      await repo.logAlert({ groupId: group.id, format: alert.format, alertRef: ref, raw, result: "rejected" });
+      await repo.logAlert({ groupId: group.id, format: alert.format, alertRef: ref, raw, result: "rejected", ...src });
       return res.status(429).json({ error: "Too many alerts. Try again in a minute." });
     }
 
     const result = await startSystemSos(group, alert);
     if (result.error) {
-      await repo.logAlert({ groupId: group.id, format: alert.format, alertRef: ref, raw, result: "error" });
+      await repo.logAlert({ groupId: group.id, format: alert.format, alertRef: ref, raw, result: "error", ...src });
       const msg = result.error === "no_responders" ? "No emergency responders are set up." : "Could not start the SOS.";
       return res.status(result.error === "no_responders" ? 422 : 500).json({ error: msg });
     }
-    await repo.logAlert({ groupId: group.id, format: alert.format, alertRef: ref, raw, result: "sos_started", sosId: result.sosId });
+    await repo.logAlert({ groupId: group.id, format: alert.format, alertRef: ref, raw, result: "sos_started", sosId: result.sosId, ...src });
     return res.status(202).json({ ok: true, sosId: result.sosId });
   } catch (err) {
     processSafetyBotError(err, "", "", "", `POST /v1/alerts/${req.params.publicId}`);

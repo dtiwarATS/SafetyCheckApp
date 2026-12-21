@@ -118,13 +118,17 @@ const verify = async (tenantId, type, body = {}) => {
   const cfg = await effectiveConfig(tenantId, type, body);
   const errors = defs.validate(type, cfg.values, { any: true }, { hasPassword: cfg.hasPassword });
   delete errors._notify;
-  if (Object.keys(errors).length) return { kind: "error", text: "Fix the highlighted fields, then verify again.", errors };
+  // Optional test extension (Cisco / Speakers): ring that phone or speaker instead of the silent probe.
+  const testExt = type === "signage" ? "" : defs.normalizeDial(body.testExtension);
+  if (testExt && !defs.DIAL_RE.test(testExt)) errors.testExtension = "Enter a valid extension.";
+  if (Object.keys(errors).length) return { kind: "error", text: "Fix the highlighted fields, then test again.", errors };
   if (type === "signage") {
     const result = await adapters.signage.verify(cfg);
     if (result.kind === "success") repo.setVerifyResult(tenantId, type, result.text).catch(() => {});
     return result;
   }
   try {
+    if (testExt) return { status: "waiting", callSid: await adapters[type].test(cfg, testExt) };
     return { status: "waiting", callSid: await adapters[type].verify(cfg).then((r) => r.callSid) };
   } catch (err) {
     // Twilio rejects malformed SIP addresses synchronously.
@@ -149,16 +153,43 @@ const regenerateAlarmUrl = async (tenantId, user) => {
   return { alertUrl: alertBaseUrl() + publicId };
 };
 
-const alarmTestStatus = async (tenantId, since) => {
+const ago = (d) => {
+  const s = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 1000));
+  if (s < 60) return "just now";
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} ${h === 1 ? "hour" : "hours"} ago`;
+  const days = Math.round(h / 24);
+  return `${days} ${days === 1 ? "day" : "days"} ago`;
+};
+
+/** Alarms "Test": the latest alert that reached the URL, with its time and source. */
+const lastAlarmAlert = async (tenantId) => {
   const cfg = await repo.getConfigRow(tenantId, "alarms");
   if (!cfg) throw new DeviceError(404, "Save Alarms & Sensors first.");
-  const t = Date.parse(since);
-  if (!Number.isFinite(t)) throw new DeviceError(400, "Invalid 'since'.");
-  const s = await repo.getAlertTestStatus(cfg.id, new Date(t).toISOString());
-  if (s.status === "received") return { ...s, kind: "success", text: "Test alert received. No SOS was started." };
-  if (s.status === "auth_failed")
-    return { ...s, kind: "error", text: "A test alert arrived with a wrong shared secret. Check the secret in your alarm system." };
-  return s;
+  const a = await repo.getLastAlert(cfg.id);
+  if (!a) {
+    return { status: "none", kind: "info", text: "No alert received yet. Trigger a test alert in your alarm system, then select Test." };
+  }
+  const from = a.sourceRef && a.sourceName ? `${a.sourceRef} (${a.sourceName})` : a.sourceRef || a.sourceName || "";
+  const when = ago(a.receivedAt);
+  const tail = from ? ` from ${from}` : "";
+  const base = { status: a.result, at: a.receivedAt, source: a.sourceRef || null, sourceName: a.sourceName || null };
+  switch (a.result) {
+    case "test":
+      return { ...base, kind: "success", text: `Test alert received ${when}${tail}` };
+    case "sos_started":
+      return { ...base, kind: "success", text: `Alert received ${when}${tail} – SOS started` };
+    case "duplicate":
+      return { ...base, kind: "success", text: `Alert received ${when}${tail} – same as the previous alert, no new SOS` };
+    case "auth_failed":
+      return { ...base, kind: "error", text: `An alert arrived ${when} with a wrong shared secret. Check the secret in your alarm system.` };
+    case "rejected":
+      return { ...base, kind: "error", text: `An alert arrived ${when}${tail} but couldn't be read. Send JSON or a CAP 1.2 alert.` };
+    default:
+      return { ...base, kind: "error", text: `An alert arrived ${when}${tail} but the SOS couldn't be started. Check that emergency responders are set up.` };
+  }
 };
 
 /* ------------------------------ Desk phone numbers ----------------------------- */
@@ -229,6 +260,37 @@ const importSpeakers = async (tenantId, user, rows) => {
   if (!devices.length) throw new DeviceError(400, "No valid speakers in the file.", { errors: skipped.slice(0, 500) });
   await repo.saveConfig({ tenantId, type: "speakers", devices, user });
   return { count: devices.length, skipped: skipped.length, errors: skipped.slice(0, 500) };
+};
+
+/** "+ Add" in the speaker list: saved straight away. */
+const addSpeaker = async (tenantId, user, { name, extension } = {}) => {
+  const ext = defs.normalizeDial(extension);
+  const label = String(name || "").trim().slice(0, 200);
+  const errors = {};
+  if (!label) errors.name = "Enter a name.";
+  if (!ext) errors.extension = "Enter an extension.";
+  else if (!defs.DIAL_RE.test(ext)) errors.extension = "Enter a valid extension.";
+  if (Object.keys(errors).length) throw new DeviceError(400, "Fix the highlighted fields.", { errors });
+  const cfg = await repo.getConfigRow(tenantId, "speakers");
+  const devices = [...(cfg?.devices || [])];
+  if (devices.some((d) => d.ref === ext)) {
+    throw new DeviceError(400, "This extension is already in the list.", { errors: { extension: "This extension is already in the list." } });
+  }
+  if (devices.length >= defs.MAX_SPEAKERS) throw new DeviceError(400, `Add ${defs.MAX_SPEAKERS.toLocaleString()} speakers at most.`);
+  devices.push({ ref: ext, label });
+  await repo.saveConfig({ tenantId, type: "speakers", devices, user });
+  return { rows: devices.map((d) => ({ name: d.label, extension: d.ref })), count: devices.length };
+};
+
+/** Delete icon in the speaker list: saved straight away. */
+const deleteSpeaker = async (tenantId, user, extension) => {
+  const ext = defs.normalizeDial(extension);
+  if (!ext) throw new DeviceError(400, "extension is required.");
+  const cfg = await repo.getConfigRow(tenantId, "speakers");
+  const before = cfg?.devices || [];
+  const devices = before.filter((d) => d.ref !== ext);
+  if (devices.length !== before.length) await repo.saveConfig({ tenantId, type: "speakers", devices, user });
+  return { rows: devices.map((d) => ({ name: d.label, extension: d.ref })), count: devices.length };
 };
 
 /* ------------------------------- New Incident ---------------------------------- */
@@ -331,11 +393,13 @@ module.exports = {
   verify,
   verifyStatus,
   regenerateAlarmUrl,
-  alarmTestStatus,
+  lastAlarmAlert,
   listDeskPhones,
   importDeskPhones,
   listSpeakers,
   importSpeakers,
+  addSpeaker,
+  deleteSpeaker,
   incidentPreview,
   saveIncidentDevices,
   getDeliverySummaries,

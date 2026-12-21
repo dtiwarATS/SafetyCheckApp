@@ -1,4 +1,4 @@
-name: Deploy Teams Bot/API to Azure Web App (PROD)
+name: PROD -  Teams Bot/API
 
 # Manual only: Actions > this workflow > Run workflow.
 # Does what the VS Code Azure extension did: uploads the SCTeams/BOTAPI folder WITHOUT

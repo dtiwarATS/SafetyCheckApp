@@ -97,7 +97,7 @@ router.get(
   handle("/verify-status", (req) => svc.verifyStatus(req.device.tenantId, req.params.type, param(req, "callSid"))),
 );
 
-router.get(`${BASE}/alarm-test`, admin, handle("/alarm-test", (req) => svc.alarmTestStatus(req.device.tenantId, param(req, "since"))));
+router.get(`${BASE}/alarm-last`, admin, handle("/alarm-last", (req) => svc.lastAlarmAlert(req.device.tenantId)));
 
 router.post(`${BASE}/alarms/regenerate`, admin, handle("/alarms/regenerate", (req) => svc.regenerateAlarmUrl(req.device.tenantId, req.device.userId)));
 
@@ -110,6 +110,18 @@ router.post(
 );
 
 router.get(`${BASE}/speakers`, admin, handle("/speakers", (req) => svc.listSpeakers(req.device.tenantId)));
+
+router.post(
+  `${BASE}/speakers`,
+  admin,
+  handle("/speakers", (req) => svc.addSpeaker(req.device.tenantId, req.device.userId, { name: req.body?.name, extension: req.body?.extension })),
+);
+
+router.post(
+  `${BASE}/speakers/delete`,
+  admin,
+  handle("/speakers/delete", (req) => svc.deleteSpeaker(req.device.tenantId, req.device.userId, req.body?.extension)),
+);
 
 router.post(
   `${BASE}/speakers/import`,

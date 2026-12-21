@@ -82,6 +82,11 @@ environment variables or `dotnet user-secrets`.
 
 ---
 
+## Database scripts to run before deploying
+| App | Script | Why |
+|---|---|---|
+| Teams Bot/API | `SCTeams/BOTAPI/server/migrations/device-integrations-v5.sql` | adds `DEVICE_ALERT_LOG.source_ref` / `source_name` (Alarms & Sensors "Test" shows the alert's source). Additive, safe to re-run. Without it, incoming alarm alerts fail to log. |
+
 ## Known gaps
 - **Slack .NET API source of truth is TFS.** `SCSlack/API` is a copy of the TFS workspace
   (`AreYouSafeAPISlack`, including `AreYouSafe.Common`). When re-copying, keep `appsettings.json` DB values

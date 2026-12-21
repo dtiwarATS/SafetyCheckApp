@@ -1,4 +1,4 @@
-name: Deploy Subscription Portal to Azure Web App (PROD)
+name: PROD - Team's Subscription Portal
 
 # Same setup as the old SafetyBotSubscriptionPage repo's azure-webapps-node.yml, but
 # triggered manually (Actions > this workflow > Run workflow) instead of on every push to main.

@@ -182,7 +182,9 @@ const getGroupByPublicId = async (publicId) => {
 const saveConfig = async ({ tenantId, type, values, notify, password, devices, sharedSecret, user }) => {
   const existing = await getConfigRow(tenantId, type, { withSecrets: true });
   const config = { ...(existing ? existing.values : {}), ...(values || {}), v: 4 };
+  // toGroup() moves notify out of values: keep the saved choice when only devices / secrets change.
   if (notify) config.notify = notify;
+  else if (existing) config.notify = existing.notify;
   delete config.name;
   delete config.country;
   delete config.city;
@@ -342,18 +344,23 @@ const getDeskPhonesForUsers = async (tenantId, aadIds) => {
 /* Alarm alert log                                                     */
 /* ------------------------------------------------------------------ */
 
-const logAlert = async ({ groupId, isTest, format, alertRef, raw, result, sosId }) => {
+const cut = (v, n) => (v ? String(v).slice(0, n) : null);
+
+/** source / sourceName: the alarm system or device that sent it (device-integrations-v5.sql). */
+const logAlert = async ({ groupId, isTest, format, alertRef, raw, result, sosId, source, sourceName }) => {
   await q(
-    `INSERT INTO DEVICE_ALERT_LOG (group_id, is_test, payload_format, alert_ref, raw_payload, result, sos_id)
-     VALUES (@g, @t, @f, @ref, @raw, @res, @sos)`,
+    `INSERT INTO DEVICE_ALERT_LOG (group_id, is_test, payload_format, alert_ref, raw_payload, result, sos_id, source_ref, source_name)
+     VALUES (@g, @t, @f, @ref, @raw, @res, @sos, @src, @srcName)`,
     {
       g: { type: sql.UniqueIdentifier, value: groupId },
       t: { type: sql.Bit, value: isTest ? 1 : 0 },
       f: { type: sql.VarChar(10), value: format || null },
-      ref: { type: sql.NVarChar(255), value: alertRef ? String(alertRef).slice(0, 255) : null },
+      ref: { type: sql.NVarChar(255), value: cut(alertRef, 255) },
       raw: { type: sql.NVarChar(sql.MAX), value: raw ? String(raw).slice(0, 20000) : null },
       res: { type: sql.VarChar(20), value: result },
       sos: { type: sql.Int, value: sosId || null },
+      src: { type: sql.NVarChar(255), value: cut(source, 255) },
+      srcName: { type: sql.NVarChar(255), value: cut(sourceName, 255) },
     },
     "logAlert",
   );
@@ -390,18 +397,24 @@ const countRecentSosAlerts = async (groupId, windowSeconds = 60) => {
   return r.recordset[0]?.n || 0;
 };
 
-/** For Alarms "Verify": what arrived since `since` (ISO)? */
-const getAlertTestStatus = async (groupId, since) => {
+/** For Alarms "Test": the latest alert that reached this configuration's URL. */
+const getLastAlert = async (groupId) => {
   const r = await q(
-    `SELECT TOP 1 result, is_test, received_at FROM DEVICE_ALERT_LOG
-     WHERE group_id = @g AND received_at >= @since AND result IN ('test', 'auth_failed')
-     ORDER BY CASE result WHEN 'test' THEN 0 ELSE 1 END, received_at DESC`,
-    { g: { type: sql.UniqueIdentifier, value: groupId }, since: { type: sql.DateTime2, value: new Date(since) } },
-    "getAlertTestStatus",
+    `SELECT TOP 1 result, is_test, received_at, source_ref, source_name, sos_id FROM DEVICE_ALERT_LOG
+     WHERE group_id = @g ORDER BY received_at DESC, id DESC`,
+    { g: { type: sql.UniqueIdentifier, value: groupId } },
+    "getLastAlert",
   );
   const row = r.recordset[0];
-  if (!row) return { status: "waiting" };
-  return { status: row.result === "test" ? "received" : "auth_failed", at: row.received_at };
+  if (!row) return null;
+  return {
+    result: row.result,
+    isTest: !!row.is_test,
+    receivedAt: row.received_at,
+    sourceRef: row.source_ref || "",
+    sourceName: row.source_name || "",
+    sosId: row.sos_id || null,
+  };
 };
 
 /* ------------------------------------------------------------------ */
@@ -570,7 +583,7 @@ module.exports = {
   logAlert,
   isDuplicateAlert,
   countRecentSosAlerts,
-  getAlertTestStatus,
+  getLastAlert,
   saveIncidentRecipients,
   setRecipientStatus,
   getDeliverySummaries,
