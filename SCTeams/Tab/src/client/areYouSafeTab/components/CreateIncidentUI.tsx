@@ -1688,15 +1688,15 @@ export const CreateIncidentUi: React.FC<IncidentType> = (props) => {
             console.log({ cityCountry });
             let countries: any = [];
             countries = Array.from(
-              new Set(cityCountry.map((item) => item.country)),
+              new Set(cityCountry.map((item) => String(item?.country ?? "").trim()).filter(Boolean)),
             );
             let cities: any = [];
             cities = Array.from(
               new Map(
-                cityCountry.map((item) => [item.city.toLowerCase(), item]),
+                cityCountry.map((item) => [String(item?.city ?? "").toLowerCase(), item]),
               ).values(),
             );
-            cities = cities.filter((item) => item.city != "");
+            cities = cities.filter((item) => String(item?.city ?? "").trim() !== "");
             console.log({ countries, cities });
             setCountryList(countries);
             setCityList(cities);
@@ -3342,12 +3342,12 @@ export const CreateIncidentUi: React.FC<IncidentType> = (props) => {
         setDepartments(department ?? []);
         console.log({ cityCountry });
         let countries: any = [];
-        countries = Array.from(new Set(cityCountry.map((item) => item.country)));
+        countries = Array.from(new Set(cityCountry.map((item) => String(item?.country ?? "").trim()).filter(Boolean)));
         let cities: any = [];
         cities = Array.from(
-          new Map(cityCountry.map((item) => [item.city.toLowerCase(), item])).values(),
+          new Map(cityCountry.map((item) => [String(item?.city ?? "").toLowerCase(), item])).values(),
         );
-        cities = cities.filter((item) => item.city != "");
+        cities = cities.filter((item) => String(item?.city ?? "").trim() !== "");
         console.log({ countries, cities });
         setCountryList(countries);
         setCityList(cities);

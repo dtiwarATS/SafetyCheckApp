@@ -757,7 +757,7 @@ export const RecipientSelectorPopup: React.FC<any> = ({
     ? Array.from(
         new Map(
           filteredDepartments.map((item) => [
-            item.department.toLowerCase(),
+            String(item?.department ?? "").toLowerCase(),
             item,
           ]),
         ).values(),

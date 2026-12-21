@@ -2220,10 +2220,15 @@ const getFilterData = async (teamId, source, tenantScope = false) => {
     const scopeSql = tenantScope
       ? `tenantid = (SELECT TenantId FROM dbo.Team WHERE TeamId = '${safeTeamId}')`
       : `team_id = '${safeTeamId}'`;
+    // Tenant model: TenantUser has NULL (the old MSTeamsTeamsUsers had '') for a missing city /
+    // country / department. The Tab calls .toLowerCase() on these, so always return strings.
+    const deptSql = `select distinct ISNULL(LTRIM(RTRIM(department)), '') AS department, ISNULL(LTRIM(RTRIM(city)), '') AS city, ISNULL(LTRIM(RTRIM(country)), '') AS country
+      from vw_LegacyTeamsUser where ${scopeSql} and LTRIM(RTRIM(ISNULL(department, ''))) <> '' order by department`;
     if (source === "manual") {
-      sqlTeamInfo = `SELECT DISTINCT 
-    MTU.CITY as city,
-    MTU.COUNTRY as country
+      sqlTeamInfo = `SELECT city, country FROM (
+SELECT DISTINCT
+    ISNULL(LTRIM(RTRIM(MTU.CITY)), '') as city,
+    ISNULL(LTRIM(RTRIM(MTU.COUNTRY)), '') as country
 FROM vw_LegacyTeamsUser MTU
 WHERE MTU.${scopeSql}
     AND (
@@ -2234,25 +2239,25 @@ WHERE MTU.${scopeSql}
 
 UNION
 
-SELECT DISTINCT 
-    LC.CITY as city,
-    LC.COUNTRY as country
+SELECT DISTINCT
+    ISNULL(LTRIM(RTRIM(LC.CITY)), '') as city,
+    ISNULL(LTRIM(RTRIM(LC.COUNTRY)), '') as country
 FROM LOCATION_CONFIGURATION LC
 INNER JOIN vw_LegacyInstallation ID
     ON LC.TenantId = ID.user_tenant_id
-WHERE ID.TEAM_ID = '${teamId}'
+WHERE ID.TEAM_ID = '${safeTeamId}'
     AND (
         (LC.COUNTRY IS NOT NULL AND LC.COUNTRY <> '')
         OR
         (LC.CITY IS NOT NULL AND LC.CITY <> '')
     )
-
-ORDER BY COUNTRY, CITY;
-      select distinct department, city, country from vw_LegacyTeamsUser where ${scopeSql} and department is not null and department != '' order by department`;
+) loc
+ORDER BY country, city;
+      ${deptSql}`;
       //result = await db.getDataFromDB(sqlTeamInfo, "", false);
     } else {
-      sqlTeamInfo = `select distinct city, country from vw_LegacyTeamsUser where ${scopeSql} and ((country is not null and country != '') or (city is not null and city != '')) order by country, city;
-          select distinct department, city, country from vw_LegacyTeamsUser where ${scopeSql} and department is not null and department != '' order by department`;
+      sqlTeamInfo = `select distinct ISNULL(LTRIM(RTRIM(city)), '') AS city, ISNULL(LTRIM(RTRIM(country)), '') AS country from vw_LegacyTeamsUser where ${scopeSql} and ((country is not null and country != '') or (city is not null and city != '')) order by country, city;
+          ${deptSql}`;
       //result = await db.getDataFromDB(sqlTeamInfo, "", false);
     }
 
