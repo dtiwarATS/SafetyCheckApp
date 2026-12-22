@@ -43,7 +43,13 @@ export function isSubscriptionOrTrialExpired(
     return true;
   }
 
-  if (banner.bannerType !== "trial" && banner.bannerType !== "renewal") {
+  // Paid/renewal lockout follows the backend flag so the 3-day grace stays usable
+  // even after the stored ExpiryDate (and daysRemaining) has passed.
+  if (banner.bannerType === "renewal") {
+    return false;
+  }
+
+  if (banner.bannerType !== "trial") {
     return false;
   }
 

@@ -7,7 +7,7 @@ const { sendProactiveMessaageToUser } = require("../api/apiMethods");
 const { processSafetyBotError } = require("../models/processError");
 const dashboard = require("../models/dashboard");
 const { runGuardedJob, processConcurrently } = require("../utils/jobGuard");
-const { activeTeamSql } = require("../utils/activeTenantFilter");
+const { activeTeamSql, effectiveExpirySql } = require("../utils/activeTenantFilter");
 
 const SOS_CONCURRENCY = 3;
 
@@ -107,7 +107,7 @@ OUTER APPLY (
       AND NOT (
             sd.SubscriptionType IN (2, 3)
         AND sd.ExpiryDate IS NOT NULL
-        AND GETDATE() > sd.ExpiryDate
+        AND GETDATE() > ${effectiveExpirySql("sd")}
       )
     ORDER BY t.team_id
 ) t

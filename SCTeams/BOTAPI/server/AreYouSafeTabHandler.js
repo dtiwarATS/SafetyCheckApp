@@ -36,6 +36,7 @@ const {
   buildIncFileContentUrl,
   isAllowedFileViewUrl,
 } = require("./utils/incidentFileViewer");
+const { effectiveExpirySql } = require("./utils/activeTenantFilter");
 const {
   buildDesktopSafeResponseFollowUp,
   buildDesktopSubmitCommentFollowUp,
@@ -7981,6 +7982,11 @@ WHERE ID.user_obj_id = @userAadObjId;
     const isTeamSubscriptionExpired = (row) => {
       const subscriptionType = Number(row.SubscriptionType);
       const daysRemaining = Number(row.DAYS_REMAINING);
+      const accessDaysRemaining = Number(
+        row.ACCESS_DAYS_REMAINING != null
+          ? row.ACCESS_DAYS_REMAINING
+          : row.DAYS_REMAINING,
+      );
       const hasExpiryDate = row.ExpiryDate != null;
       const afterExpiryMessageSent =
         row.isAfterExpiryMessageSent === true ||
@@ -7990,15 +7996,19 @@ WHERE ID.user_obj_id = @userAadObjId;
         return afterExpiryMessageSent;
       }
 
+      // Paid plans stay usable until ExpiryDate + 3 days. Countdown still uses stored ExpiryDate.
+      if (subscriptionType === 3) {
+        if (!Number.isNaN(accessDaysRemaining) && accessDaysRemaining > 0) {
+          return false;
+        }
+        return true;
+      }
+
       if (daysRemaining > 0) {
         return false;
       }
 
-      return (
-        subscriptionType === 2 ||
-        subscriptionType === 3 ||
-        afterExpiryMessageSent
-      );
+      return subscriptionType === 2 || afterExpiryMessageSent;
     };
 
     const buildResponse = (row) => {
@@ -8082,6 +8092,7 @@ WHERE ID.user_obj_id = @userAadObjId;
             SD.TenantId,
             SD.isAfterExpiryMessageSent,
             DATEDIFF(day, CAST(GETDATE() AS date), CAST(SD.ExpiryDate AS date)) AS DAYS_REMAINING,
+            DATEDIFF(day, CAST(GETDATE() AS date), CAST(${effectiveExpirySql("SD")} AS date)) AS ACCESS_DAYS_REMAINING,
             (SELECT COUNT(id) FROM dbo.vw_LegacyTeamsUser WHERE team_id = ID.TEAM_ID) AS MEMBER_COUNT
           FROM dbo.vw_LegacyInstallation ID
           INNER JOIN dbo.vw_LegacySubscription SD
@@ -8098,6 +8109,7 @@ WHERE ID.user_obj_id = @userAadObjId;
             SD.TenantId,
             SD.isAfterExpiryMessageSent,
             DATEDIFF(day, CAST(GETDATE() AS date), CAST(SD.ExpiryDate AS date)) AS DAYS_REMAINING,
+            DATEDIFF(day, CAST(GETDATE() AS date), CAST(${effectiveExpirySql("SD")} AS date)) AS ACCESS_DAYS_REMAINING,
             (SELECT COUNT(id) FROM dbo.vw_LegacyTeamsUser WHERE team_id = ID.TEAM_ID) AS MEMBER_COUNT
           FROM dbo.vw_LegacyTeamsUser TU
           INNER JOIN dbo.vw_LegacyInstallation ID

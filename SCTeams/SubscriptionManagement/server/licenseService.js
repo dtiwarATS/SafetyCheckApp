@@ -1,6 +1,7 @@
 const { sql, getPool } = require("./db");
 
 const PAID_SUBSCRIPTION_TYPE = 3;
+const PAID_EXPIRY_GRACE_DAYS = 3;
 const MAX_UPDATE_USERS = 5000;
 const IN_CHUNK_SIZE = 500;
 
@@ -66,7 +67,13 @@ const computeStatus = (sub) => {
   if (sub.Status === "Unsubscribed" || /^unsubscribe/i.test(action)) return "Unsubscribed";
   if (sub.ExpiryDate) {
     const expiry = new Date(sub.ExpiryDate);
-    if (!Number.isNaN(expiry.getTime()) && expiry < new Date()) return "Expired";
+    if (!Number.isNaN(expiry.getTime())) {
+      // Paid plans stay Active until ExpiryDate + 3 days. Display still uses stored ExpiryDate.
+      const graceExpiry = new Date(
+        expiry.getTime() + PAID_EXPIRY_GRACE_DAYS * 24 * 60 * 60 * 1000,
+      );
+      if (graceExpiry < new Date()) return "Expired";
+    }
   }
   return "Active";
 };

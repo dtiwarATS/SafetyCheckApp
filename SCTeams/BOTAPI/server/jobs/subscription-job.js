@@ -17,6 +17,7 @@ const {
 } = require("../bot/subscriptionCard");
 const { processSafetyBotError } = require("../models/processError");
 const { runGuardedJob } = require("../utils/jobGuard");
+const { effectiveExpirySql } = require("../utils/activeTenantFilter");
 (async () => {
   await runGuardedJob(
     "subscription",
@@ -221,8 +222,7 @@ const { runGuardedJob } = require("../utils/jobGuard");
             sqlWhere = ` where sd.SubscriptionType in (2) and DATEDIFF(day, GETDATE(), sd.ExpiryDate) = 7 and ISNULL(sd.isSevenDayBeforeMessageSent, 0) <> 1 `;
           }
         } else {
-          sqlWhere =
-            " where sd.SubscriptionType in (2,3) and GETDATE() > sd.ExpiryDate and ISNULL(sd.isAfterExpiryMessageSent, 0) <> 1 ";
+          sqlWhere = ` where sd.SubscriptionType in (2,3) and GETDATE() > ${effectiveExpirySql("sd")} and ISNULL(sd.isAfterExpiryMessageSent, 0) <> 1 `;
         }
 
         return (sqlBeforeExpiry = `select distinct sd.ID, usr.user_aadobject_id, usr.user_id, usr.user_name,sd.TenantId tenantid, inst.serviceUrl, sd.SubscriptionType, 

@@ -8,7 +8,7 @@ const { getCompanyDataByTeamId } = require("../db/dbOperations");
 const { processSafetyBotError } = require("../models/processError");
 const dashboard = require("../models/dashboard");
 const { runGuardedJob, processConcurrently } = require("../utils/jobGuard");
-const { activeTeamSql } = require("../utils/activeTenantFilter");
+const { activeTeamSql, effectiveExpirySql } = require("../utils/activeTenantFilter");
 
 const SOS_CONCURRENCY = 3;
 const { buildIncomingSosOfficerCopy } = require("../utils/desktopSosChatCopy");
@@ -105,7 +105,7 @@ OUTER APPLY (
       AND NOT (
             sd.SubscriptionType IN (2, 3)
         AND sd.ExpiryDate IS NOT NULL
-        AND GETDATE() > sd.ExpiryDate
+        AND GETDATE() > ${effectiveExpirySql("sd")}
       )
     ORDER BY t.team_id   -- optional: priority / created date
 ) t

@@ -4,6 +4,7 @@ const sql = require("mssql");
 const { getActivePoolPromise } = require("../db/dbContext");
 const { processSafetyBotError } = require("../models/processError");
 const { saveInstalledUsers } = require("./installedUsersService");
+const { effectiveExpirySql } = require("../utils/activeTenantFilter");
 
 const REQUIRED_SCOPES = [
   "User.Read.All",
@@ -30,7 +31,7 @@ const ELIGIBLE_TEAMS_SQL = `
     AND sd.SubscriptionType IN (2, 3)
     AND NOT (
       sd.ExpiryDate IS NOT NULL
-      AND GETDATE() > sd.ExpiryDate
+      AND GETDATE() > ${effectiveExpirySql("sd")}
     ) and i.user_tenant_id in ('881cba72-13a2-4400-bac5-c05dd4730675','60b4016c-366c-4f2f-af05-dc2fda09d07b')
 `;
 
