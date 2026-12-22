@@ -358,7 +358,7 @@ const sendSetupMessageToAllMembers = async (members, companyDataObj) => {
       {
         type: "Action.OpenUrl",
         title: "Get Started",
-        url: "https://teams.microsoft.com/l/app/884e521a-dadc-41e9-a8af-fcaa907e783e?source=app-details-dialog",
+        openUrl: "https://teams.microsoft.com/l/app/884e521a-dadc-41e9-a8af-fcaa907e783e?source=app-details-dialog",
       },
     ],
   };
