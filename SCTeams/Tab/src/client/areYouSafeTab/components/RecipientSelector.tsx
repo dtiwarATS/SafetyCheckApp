@@ -344,6 +344,9 @@ export const RecipientSelectorPopup: React.FC<any> = ({
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [alertDialogText, setAlertDialogText] = useState("");
   const hasInitializedFromSelectedUsers = React.useRef(false);
+  // Set when the user changes a country/city/department/team filter: the selection then becomes
+  // exactly the licensed users matching all current filters (incident creation only).
+  const filterChangedRef = React.useRef(false);
 
   // Saved Filters (incident creation only)
   const [savedFilters, setSavedFilters] = useState<any[]>([]);
@@ -414,6 +417,12 @@ export const RecipientSelectorPopup: React.FC<any> = ({
         (fromSettings || userInSelectedTeams(u)),
     );
     setFilteredUsers(filusers);
+    if (!fromSettings && filterChangedRef.current) {
+      filterChangedRef.current = false;
+      setSelectedItems(
+        filusers.filter((u) => u.hasLicense !== false).map((u) => u.userAadObjId),
+      );
+    }
     if (!fromSettings) {
       // Initialize from selectedUsers only once when popup opens
       if (openPopup && !hasInitializedFromSelectedUsers.current) {
@@ -1195,6 +1204,7 @@ export const RecipientSelectorPopup: React.FC<any> = ({
     if (fromSettings && selectedDepartments.length > 0) {
       setSelectedDepartments([]);
     }
+    filterChangedRef.current = true;
     setSelectedItems([]);
 
     const isSelectAll = newSelected.some((s) => s.value === "select_all");
@@ -1216,6 +1226,7 @@ export const RecipientSelectorPopup: React.FC<any> = ({
     if (fromSettings && selectedDepartments.length > 0) {
       setSelectedDepartments([]);
     }
+    filterChangedRef.current = true;
     setSelectedItems([]);
     // ✅ Normal behavior: just store exactly what user clicked
     setSelectedCities(cityValues);
@@ -1237,6 +1248,7 @@ export const RecipientSelectorPopup: React.FC<any> = ({
   const teamValue = teamOptions.filter((o: any) => selectedTeams.includes(o.value));
   const onChangeTeam = (selectedList: { label: string; value: string }[]) => {
     const values = selectedList.map((item) => item.value);
+    filterChangedRef.current = true;
     setSelectedItems([]);
     setSelectedTeams(
       values.includes("select_all") ? teamOptions.map((o: any) => o.value) : values,
@@ -1262,6 +1274,7 @@ export const RecipientSelectorPopup: React.FC<any> = ({
       setSelectedCities([]); // Reset cities when department changes
       setSelectedCountries([]); // Reset countries when department changes
     }
+    filterChangedRef.current = true;
     setSelectedItems([]); // Reset items when department changes
 
     if (deptValues.includes("select_all")) {
@@ -1478,6 +1491,7 @@ export const RecipientSelectorPopup: React.FC<any> = ({
                       if (fromSettings && selectedDepartments.length > 0) {
                         setSelectedDepartments([]); // Reset department when country changes
                       }
+                      filterChangedRef.current = true;
                       setSelectedItems([]); // Reset selected items when department changes
                       if (data.optionValue === "select_all") {
                         let selCountries: any = [];
@@ -1554,6 +1568,7 @@ export const RecipientSelectorPopup: React.FC<any> = ({
                       if (fromSettings && selectedDepartments.length > 0) {
                         setSelectedDepartments([]); // Reset department when country changes
                       }
+                      filterChangedRef.current = true;
                       setSelectedItems([]); // Reset selected items when department changes
                       if (data.optionValue === "select_all") {
                         let selCities: any = [];

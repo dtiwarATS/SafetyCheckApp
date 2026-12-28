@@ -7259,6 +7259,12 @@ export const Settings: React.FC<any> = (props) => {
   };
 
   const onIncMemberSelectDeselect = (selectedList, selectedItem) => {
+    // You can't remove yourself from the admins (the API keeps you anyway): put yourself back.
+    const me = props.userId;
+    const meRow = (incidentMembers.current || []).find((m) => m?.userAadObjId === me);
+    if (me && meRow && !(selectedList || []).some((m) => m?.userAadObjId === me)) {
+      selectedList = [...(selectedList || []), meRow];
+    }
     setIncSelectedMembers(selectedList);
     incidentMembers.current = selectedList;
     incMemberObjRef.current[incSelectedTeam.current]["superUsers"] =
@@ -7337,9 +7343,10 @@ export const Settings: React.FC<any> = (props) => {
           (member) => member.userAadObjId,
         );
 
-        const adminAadObjId = getAdminAadObjId();
-        if (adminAadObjId != null && !superUsers.includes(adminAadObjId)) {
-          superUsers.push(adminAadObjId);
+        // Owners/installers can be removed; the person saving always stays an admin.
+        const myAadObjId = props.userId;
+        if (myAadObjId != null && !superUsers.includes(myAadObjId)) {
+          superUsers.push(myAadObjId);
         }
       }
 

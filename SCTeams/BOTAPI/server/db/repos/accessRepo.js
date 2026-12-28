@@ -26,23 +26,47 @@ const addOwner = (tenantId, tenantUserId, by = null) =>
   );
 
 /**
- * Replace the Admin list from a legacy super_users CSV/array of aad ids.
- * Owners are kept. Unknown aad ids are ignored.
+ * Replace the admin list from a legacy super_users CSV/array of aad ids.
+ * Owners (installers) can be removed too, with two safeguards:
+ *  - the person saving (`by`: aad id or bot user id) stays an admin if they are one now;
+ *  - the tenant is never left without an admin: if no listed user is found, nothing changes.
+ * Listed users who are already Owner/Admin keep their role; new ones are added as Admin.
+ * Unknown aad ids are ignored. Returns true when the list was applied.
  */
-const setAdmins = (tenantId, aadIds, by = null) => {
+const setAdmins = async (tenantId, aadIds, by = null) => {
   const ids = (Array.isArray(aadIds) ? aadIds : String(aadIds || "").split(","))
     .map((s) => String(s).trim()).filter(Boolean);
-  return q(
-    `DELETE a FROM dbo.TenantAdmin a WHERE a.TenantId = @tenantId AND a.Role = 'Admin'
-       AND a.TenantUserId NOT IN (SELECT u.TenantUserId FROM dbo.TenantUser u
-                                  WHERE u.TenantId = @tenantId AND u.AadObjectId IN (SELECT value FROM OPENJSON(@ids)));
-     INSERT dbo.TenantAdmin (TenantId, TenantUserId, Role, AddedBy)
-     SELECT @tenantId, u.TenantUserId, 'Admin', @by FROM dbo.TenantUser u
-     WHERE u.TenantId = @tenantId AND u.AadObjectId IN (SELECT value FROM OPENJSON(@ids))
-       AND NOT EXISTS (SELECT 1 FROM dbo.TenantAdmin a WHERE a.TenantId = @tenantId AND a.TenantUserId = u.TenantUserId);`,
-    { ...T(tenantId), ids: json(ids), by: { type: sql.NVarChar(64), value: by } },
+  const r = await one(
+    `
+SET XACT_ABORT ON;
+BEGIN TRAN;
+DECLARE @keep TABLE (TenantUserId int PRIMARY KEY);
+INSERT @keep (TenantUserId)
+SELECT DISTINCT u.TenantUserId FROM dbo.TenantUser u
+WHERE u.TenantId = @tenantId AND u.AadObjectId IN (SELECT value FROM OPENJSON(@ids));
+-- safeguard 1: the saver can not remove themselves
+INSERT @keep (TenantUserId)
+SELECT DISTINCT a.TenantUserId FROM dbo.TenantAdmin a WITH (UPDLOCK)
+JOIN dbo.TenantUser u ON u.TenantUserId = a.TenantUserId
+WHERE a.TenantId = @tenantId AND @by IS NOT NULL AND (u.AadObjectId = @by OR u.BotUserId = @by)
+  AND NOT EXISTS (SELECT 1 FROM @keep k WHERE k.TenantUserId = a.TenantUserId);
+DECLARE @applied bit = 0;
+-- safeguard 2: at least one admin remains
+IF EXISTS (SELECT 1 FROM @keep)
+BEGIN
+  DELETE a FROM dbo.TenantAdmin a
+  WHERE a.TenantId = @tenantId AND a.TenantUserId NOT IN (SELECT TenantUserId FROM @keep);
+  INSERT dbo.TenantAdmin (TenantId, TenantUserId, Role, AddedBy)
+  SELECT @tenantId, k.TenantUserId, 'Admin', @by FROM @keep k
+  WHERE NOT EXISTS (SELECT 1 FROM dbo.TenantAdmin a WHERE a.TenantId = @tenantId AND a.TenantUserId = k.TenantUserId);
+  SET @applied = 1;
+END
+COMMIT;
+SELECT @applied AS applied;`,
+    { ...T(tenantId), ids: json(ids), by: { type: sql.NVarChar(256), value: by } },
     "accessRepo.setAdmins",
   );
+  return !!r?.applied;
 };
 
 /**
