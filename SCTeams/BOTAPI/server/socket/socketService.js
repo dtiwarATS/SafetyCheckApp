@@ -157,10 +157,8 @@ async function handleSosRequest(payload, ack) {
       safeAck({ success: false, error: "userId and userName required" });
       return;
     }
-    if (!Array.isArray(adminlist) || adminlist.length === 0) {
-      safeAck({ success: false, error: "adminlist must be a non-empty array" });
-      return;
-    }
+    // adminlist from the desktop is no longer used to pick recipients: the server chooses them
+    // (requestAssistance / sendNeedAssistanceProactiveMessage). An empty cache must not block the SOS.
     const teamIdParam = teamId != null && teamId !== "null" ? teamId : "null";
     const ts = moment().format("MM-DD-YYYY hh:mm A");
 
@@ -179,7 +177,7 @@ async function handleSosRequest(payload, ack) {
       initiator && initiator.user_id
         ? initiator
         : null;
-    const usableAdmins = adminlist.filter(
+    const usableAdmins = (Array.isArray(adminlist) ? adminlist : []).filter(
       (a) => a && a.serviceUrl != null && a.user_tenant_id != null,
     );
     const useFastPath = Boolean(initiatorUser?.user_id) && usableAdmins.length > 0;
@@ -228,7 +226,17 @@ async function handleSosRequest(payload, ack) {
 
     // Background notify using the same adminlist (no second contacts SQL).
     void (async () => {
-      const notifyList = Array.isArray(adminlist) ? adminlist : [];
+      // push recipients = the server's SOS recipients (not the desktop's cached list)
+      let notifyList = [];
+      try {
+        const contacts = await require("../services/incidentService").getAdminsOrEmergencyContacts(
+          userId,
+          teamIdParam,
+        );
+        notifyList = Array.isArray(contacts?.[0]) ? contacts[0] : [];
+      } catch (e) {
+        console.log("[SOCKET][desktop] SOS recipients lookup failed", e?.message || e);
+      }
       const initiatorForNotify = initiatorUser || {
         user_id: userId,
         user_name: userName,

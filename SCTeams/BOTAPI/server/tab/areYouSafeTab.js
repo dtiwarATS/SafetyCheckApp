@@ -703,9 +703,50 @@ order by u.DisplayName;`;
           process.env.BASE_URL ||
           process.env.serviceUrl?.replace("/api/messages", "") ||
           "http://localhost:3978";
+        // Client-supplied lists (Tab / desktop / mobile caches) can hold a contact without a bot id or chat
+        // (e.g. a user who never opened the bot). Fill them from TenantUser; skip the Teams send if still unknown.
+        try {
+          const missing = admins.filter(
+            (a) => a && !a.user_id && !a.conversationId && a.user_aadobject_id,
+          );
+          if (missing.length > 0) {
+            const { q, sql } = require("../db/repos/sql");
+            const rows = await q(
+              `SELECT u.TenantId, u.AadObjectId, u.BotUserId, u.DisplayName, u.ConversationId
+               FROM dbo.TenantUser u
+               WHERE u.AadObjectId IN (SELECT value FROM OPENJSON(@ids)) AND u.IsActive = 1`,
+              {
+                ids: {
+                  type: sql.NVarChar(sql.MAX),
+                  value: JSON.stringify(missing.map((a) => String(a.user_aadobject_id))),
+                },
+              },
+              "requestAssistance.fillContacts",
+            );
+            for (const a of missing) {
+              const r =
+                rows.find((x) => x.AadObjectId === a.user_aadobject_id && x.TenantId === a.user_tenant_id) ||
+                rows.find((x) => x.AadObjectId === a.user_aadobject_id);
+              if (!r) continue;
+              a.user_id = r.BotUserId || null;
+              a.conversationId = a.conversationId || r.ConversationId || null;
+              a.user_name = a.user_name || r.DisplayName || null;
+            }
+          }
+        } catch (fillErr) {
+          console.log("[requestAssistance] fill contacts failed", fillErr?.message || fillErr);
+        }
+
         const adminArr = [];
         const emittedTenants = new Set();
         for (let i = 0; i < admins.length; i++) {
+          if (!admins[i]?.user_id && !admins[i]?.conversationId) {
+            console.log("[requestAssistance] skip Teams send: contact has no bot id/chat", {
+              aad: admins[i]?.user_aadobject_id,
+              requestAssistanceid,
+            });
+            continue;
+          }
           if (adminArr.includes(admins[i].user_id)) {
             continue;
           }
