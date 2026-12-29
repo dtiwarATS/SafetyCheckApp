@@ -609,6 +609,22 @@ const isBuiltInDefaultConsentMessage = (message: string | null | undefined) => {
   return false;
 };
 
+/** True only while the stored copy is still an untouched built-in default. */
+const isUnchangedBuiltInConsentMessage = (
+  message: string | null | undefined,
+  defaultConsentMessage: string,
+  cachedDefaults: string[],
+) => {
+  const raw = String(message ?? "");
+  // Leading/trailing spaces mean the admin is editing, so keep the typed text.
+  if (raw !== raw.trim()) return false;
+  const text = raw.trim();
+  if (!text) return false;
+  if (isBuiltInDefaultConsentMessage(text)) return true;
+  if (text === defaultConsentMessage) return true;
+  return cachedDefaults.includes(text);
+};
+
 /** True when every eligible user for a channel has already opted in. */
 const isChannelFullyConsentedStats = (
   s: { total?: number; optedIn?: number } | null | undefined,
@@ -4869,14 +4885,13 @@ export const Settings: React.FC<any> = (props) => {
       ["sms", "whatsapp", "voice", "email"] as IntegrationChannelId[]
     );
     const storedConsentMessage = String(
-      integrationPanelDraft?.userConsent?.message || "",
-    ).trim();
-    const useDynamicDefaultConsentMessage =
-      isBuiltInDefaultConsentMessage(storedConsentMessage) ||
-      storedConsentMessage === defaultConsentMessage ||
-      getCachedValuesForKey("defaultConsentMessage").includes(
-        storedConsentMessage,
-      );
+      integrationPanelDraft?.userConsent?.message ?? "",
+    );
+    const useDynamicDefaultConsentMessage = isUnchangedBuiltInConsentMessage(
+      storedConsentMessage,
+      defaultConsentMessage,
+      getCachedValuesForKey("defaultConsentMessage"),
+    );
     const consentMessageValue = useDynamicDefaultConsentMessage
       ? buildDefaultConsentMessage(checkedConsentChannelIds, t)
       : storedConsentMessage;
