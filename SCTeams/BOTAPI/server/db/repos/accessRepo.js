@@ -50,16 +50,24 @@ SELECT DISTINCT a.TenantUserId FROM dbo.TenantAdmin a WITH (UPDLOCK)
 JOIN dbo.TenantUser u ON u.TenantUserId = a.TenantUserId
 WHERE a.TenantId = @tenantId AND @by IS NOT NULL AND (u.AadObjectId = @by OR u.BotUserId = @by)
   AND NOT EXISTS (SELECT 1 FROM @keep k WHERE k.TenantUserId = a.TenantUserId);
-DECLARE @applied bit = 0;
+DECLARE @applied bit = 0, @before nvarchar(max), @after nvarchar(max);
 -- safeguard 2: at least one admin remains
 IF EXISTS (SELECT 1 FROM @keep)
 BEGIN
+  SELECT @before = STRING_AGG(CAST(u.AadObjectId AS nvarchar(max)), ',') WITHIN GROUP (ORDER BY u.AadObjectId)
+  FROM dbo.TenantAdmin a JOIN dbo.TenantUser u ON u.TenantUserId = a.TenantUserId WHERE a.TenantId = @tenantId;
   DELETE a FROM dbo.TenantAdmin a
   WHERE a.TenantId = @tenantId AND a.TenantUserId NOT IN (SELECT TenantUserId FROM @keep);
   INSERT dbo.TenantAdmin (TenantId, TenantUserId, Role, AddedBy)
   SELECT @tenantId, k.TenantUserId, 'Admin', @by FROM @keep k
   WHERE NOT EXISTS (SELECT 1 FROM dbo.TenantAdmin a WHERE a.TenantId = @tenantId AND a.TenantUserId = k.TenantUserId);
   SET @applied = 1;
+  SELECT @after = STRING_AGG(CAST(u.AadObjectId AS nvarchar(max)), ',') WITHIN GROUP (ORDER BY u.AadObjectId)
+  FROM dbo.TenantAdmin a JOIN dbo.TenantUser u ON u.TenantUserId = a.TenantUserId WHERE a.TenantId = @tenantId;
+  -- audit trail (Settings > Audit trail): TenantAdmin has no audit trigger
+  IF ISNULL(@before, N'') <> ISNULL(@after, N'')
+    INSERT dbo.AUDIT_TRAIL (UPDATED_IN, ENTITY_ID, ACTION, TEAM_ID, TenantId, FIELD_NAME, [FROM], [TO], UPDATED_BY, UPDATED_DATETIME)
+    VALUES ('TenantSetting', @tenantId, 'UPDATE', @tenantId, @tenantId, 'super_users', @before, @after, @by, SYSDATETIME());
 END
 COMMIT;
 SELECT @applied AS applied;`,

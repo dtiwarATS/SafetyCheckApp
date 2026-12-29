@@ -8257,31 +8257,76 @@ WHERE ID.user_obj_id = @userAadObjId;
       const pool = await poolPromise;
       const sql = require("mssql");
 
+      const { TENANT_OF_SQL } = require("./db/repos/tenantRepo");
+      // Tenant-level audit trail (settings are per tenant since the tenant model):
+      //  - new rows: UPDATED_IN 'TenantSetting' (trg_Audit_TenantSetting, accessRepo.setAdmins), ENTITY_ID = tenant id;
+      //    FIELD_NAME is mapped back to the legacy key so the Tab's labels/formatting keep working;
+      //  - history: migrated 'MSTeamsInstallationDetails' / 'SETTINGS' rows of the tenant's teams, settings fields only,
+      //    the same change saved on several team rows shown once.
       const query = `
-          SELECT DISTINCT
-    A.AUDIT_TRAIL_ID,
-    A.UPDATED_IN,
-    A.ENTITY_ID,
-    A.ACTION,
-    A.TEAM_ID,
-    A.FIELD_NAME,
-    A.[FROM],
-    A.[TO],
-	A.UPDATED_BY,
-    ISNULL(UB.user_name, A.UPDATED_BY) AS UPDATED_BY_NAME,
-    A.UPDATED_DATETIME
-FROM AUDIT_TRAIL A
-LEFT JOIN dbo.vw_LegacyTeamsUser UB 
-    ON UB.user_aadobject_id = A.UPDATED_BY
-WHERE 
-    A.ENTITY_ID = '${teamId}'
-    AND A.UPDATED_IN = 'dbo.vw_LegacyInstallation' and A.UPDATED_BY IS NOT NULL
-ORDER BY 
-    A.UPDATED_DATETIME DESC;
+DECLARE @tid nvarchar(64) = ${TENANT_OF_SQL};
+;WITH src AS (
+  SELECT A.UPDATED_IN, A.ACTION, A.UPDATED_BY, A.UPDATED_DATETIME, A.[FROM], A.[TO],
+    CASE A.FIELD_NAME
+      WHEN 'SendSms' THEN 'send_sms' WHEN 'SendWhatsapp' THEN 'SEND_WHATSAPP' WHEN 'SendEmail' THEN 'SEND_EMAIL'
+      WHEN 'PhoneField' THEN 'PHONE_FIELD' WHEN 'SmsInfoDisplay' THEN 'SMS_INFO_DISPLAY'
+      WHEN 'LocationFilterEnabled' THEN 'FILTER_ENABLED' WHEN 'EmergencyContactsJson' THEN 'EMERGENCY_CONTACTS'
+      WHEN 'IncidentChannels' THEN 'SEND_INCIDENT_MESSAGES_VIA' WHEN 'FollowUpChannels' THEN 'FOLLOW_UP_INCIDENT_NOTIFICATION'
+      WHEN 'SosChannels' THEN 'SOS_NOTIFICATION' WHEN 'WhoCanCreateIncident' THEN 'WHO_CAN_CREATE_INCIDENT'
+      WHEN 'DefaultLanguage' THEN 'LANGUAGE' WHEN 'ShowSosButton' THEN 'SHOW_SOS_BUTTON'
+      WHEN 'DisableAiGenerateMessage' THEN 'DisableAIGenerateMessage'
+      WHEN 'VisitorCheckEnabled' THEN 'EnableSafetyCheckForVisitors'
+      WHEN 'VisitorQuestion1' THEN 'SafetycheckForVisitorsQuestion1' WHEN 'VisitorQuestion2' THEN 'SafetycheckForVisitorsQuestion2'
+      WHEN 'VisitorQuestion3' THEN 'SafetycheckForVisitorsQuestion3'
+      WHEN 'SosRemindBeforeAckEnabled' THEN 'IsReminderEnabledBeforeAcknowledgement'
+      WHEN 'SosRemindBeforeAckMaxCount' THEN 'MaxReminderCountBeforeAcknowledgement'
+      WHEN 'SosRemindBeforeAckIntervalMin' THEN 'ReminderIntervalMinutesBeforeAcknowledgement'
+      WHEN 'SosRemindBeforeAckNotifyInitiator' THEN 'NotifyInitiatorIfNoResponseBeforeAcknowledgement'
+      WHEN 'SosRemindBeforeAckMessage' THEN 'NotifyNoResponseBeforeAcknowledgementMessage'
+      WHEN 'SosRemindAfterAckEnabled' THEN 'IsReminderEnabledAfterAcknowledgement'
+      WHEN 'SosRemindAfterAckMaxCount' THEN 'MaxReminderCountAfterAcknowledgement'
+      WHEN 'SosRemindAfterAckIntervalMin' THEN 'ReminderIntervalMinutesAfterAcknowledgement'
+      WHEN 'SosRemindAfterAckNotifyBoth' THEN 'NotifyInitiatorAndResponderIfNoResponseAfterAcknowledgement'
+      WHEN 'SosRemindAfterAckMessage' THEN 'NotifyNoResponseAfterAcknowledgementMessage'
+      ELSE A.FIELD_NAME END AS FIELD_NAME
+  FROM dbo.AUDIT_TRAIL A
+  WHERE @tid IS NOT NULL AND A.TenantId = @tid AND A.UPDATED_BY IS NOT NULL
+    AND (
+      (A.UPDATED_IN = 'TenantSetting'
+        AND A.FIELD_NAME NOT IN ('WhatsappTokenEnc','WhatsappPhoneNumberId','IntegrationConfigJson',
+                                 'SosReminderBeforeUpdatedOn','SosReminderAfterUpdatedOn','TenantId'))
+      OR (A.UPDATED_IN = 'MSTeamsInstallationDetails'
+        AND A.FIELD_NAME IN ('super_users','WHO_CAN_CREATE_INCIDENT','EMERGENCY_CONTACTS','FILTER_ENABLED','AVAILABLE_FOR',
+          'SMS_INFO_DISPLAY','LANGUAGE','PHONE_FIELD','SEND_EMAIL','send_sms','SEND_WHATSAPP','SHOW_SOS_BUTTON',
+          'SOS_NOTIFICATION','SEND_INCIDENT_MESSAGES_VIA','FOLLOW_UP_INCIDENT_NOTIFICATION',
+          'EnableSafetyCheckForVisitors','SafetycheckForVisitorsQuestion1','SafetycheckForVisitorsQuestion2',
+          'SafetycheckForVisitorsQuestion3','IsReminderEnabledBeforeAcknowledgement','MaxReminderCountBeforeAcknowledgement',
+          'ReminderIntervalMinutesBeforeAcknowledgement','NotifyInitiatorIfNoResponseBeforeAcknowledgement',
+          'NotifyNoResponseBeforeAcknowledgementMessage','IsReminderEnabledAfterAcknowledgement',
+          'MaxReminderCountAfterAcknowledgement','ReminderIntervalMinutesAfterAcknowledgement',
+          'NotifyInitiatorAndResponderIfNoResponseAfterAcknowledgement','NotifyNoResponseAfterAcknowledgementMessage'))
+      OR (A.UPDATED_IN = 'SETTINGS' AND A.FIELD_NAME = 'DisableAIGenerateMessage')
+    )
+), d AS (
+  SELECT DISTINCT UPDATED_IN, ACTION, FIELD_NAME, [FROM], [TO], UPDATED_BY, UPDATED_DATETIME FROM src
+)
+SELECT TOP 2000
+  ROW_NUMBER() OVER (ORDER BY d.UPDATED_DATETIME DESC) AS AUDIT_TRAIL_ID,
+  d.UPDATED_IN, @tid AS ENTITY_ID, d.ACTION, @tid AS TEAM_ID, d.FIELD_NAME, d.[FROM], d.[TO], d.UPDATED_BY,
+  CASE WHEN d.UPDATED_BY LIKE 'fix:%' THEN 'Safety Check (data migration)'
+       ELSE ISNULL(ub.DisplayName, d.UPDATED_BY) END AS UPDATED_BY_NAME,
+  d.UPDATED_DATETIME
+FROM d
+OUTER APPLY (SELECT TOP 1 u.DisplayName FROM dbo.TenantUser u
+             WHERE u.TenantId = @tid AND (u.AadObjectId = d.UPDATED_BY OR u.BotUserId = d.UPDATED_BY)
+             ORDER BY u.IsActive DESC, u.TenantUserId) ub
+ORDER BY d.UPDATED_DATETIME DESC;
       `;
 
       const request = pool.request();
-      request.input("teamId", sql.NVarChar, String(teamId));
+      const nullIfBlank = (v) => (v && v !== "null" && v !== "undefined" && v !== "-1" ? String(v) : null);
+      request.input("teamId", sql.NVarChar(256), nullIfBlank(teamId));
+      request.input("aad", sql.NVarChar(64), nullIfBlank(userAadObjId));
 
       const result = await request.query(query);
 
