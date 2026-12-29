@@ -5048,6 +5048,10 @@ div[id^="tooltip-"] {
   box-sizing: border-box;
 }
 
+.settings-dialog-surface {
+  border: none !important;
+}
+
 @media screen and (max-height: 600px) {
   .settings-dialog-surface {
     padding: 12px 16px !important;

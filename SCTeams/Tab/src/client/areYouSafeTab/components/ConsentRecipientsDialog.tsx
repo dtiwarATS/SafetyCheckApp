@@ -1,12 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  tokens,
-  Button,
-  Input,
-  Spinner,
-  Checkbox,
-} from "@fluentui/react-components";
-import { Dismiss24Regular } from "@fluentui/react-icons";
+import * as ReactDOM from "react-dom";
+import { Spinner } from "@fluentui/react-components";
 import type { ConsentRecipient, ConsentRecipientChannel } from "../service/botService";
 import { useTranslation } from "../utils/translations";
 import {
@@ -22,6 +16,18 @@ import {
 } from "./userConsentHelpers";
 
 const PAGE_SIZE = 100;
+const LINE = "#d1d1d1";
+const SOFT = "#f5f5f5";
+const INK = "#242424";
+const MUTED = "#5c5c5c";
+const ACCENT = "#5b5fc7";
+
+const cellNowrap: React.CSSProperties = {
+  minWidth: 0,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+};
 
 type SortKey = "name" | "team" | "email" | "phone" | "date";
 
@@ -35,13 +41,6 @@ type ConsentRecipientsDialogProps = {
   onExcludedUserIdsChange: (next: Record<string, true>) => void;
 };
 
-const cellNowrap: React.CSSProperties = {
-  minWidth: 0,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-};
-
 const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
   open,
   onClose,
@@ -53,6 +52,7 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
 }) => {
   const { t } = useTranslation();
   const searchRef = useRef<HTMLInputElement | null>(null);
+  const selectAllRef = useRef<HTMLInputElement | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<ConsentRecipientFilter>("all");
   const [page, setPage] = useState(0);
@@ -160,6 +160,13 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
     userIsSelectedRecipient(u, selectedChannels, excludedUserIds),
   );
 
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate =
+        someNeedingSelected && !allNeedingSelected;
+    }
+  }, [someNeedingSelected, allNeedingSelected, open]);
+
   const toggleSort = (key: SortKey) => {
     setSort((prev) =>
       prev && prev.key === key
@@ -193,19 +200,31 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
     cursor: "pointer",
     color: "inherit",
     textAlign: "start",
+    font: "inherit",
     minWidth: 0,
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   };
 
+  const fieldStyle: React.CSSProperties = {
+    border: "1px solid " + LINE,
+    borderRadius: 5,
+    background: "#fff",
+    minHeight: 40,
+    padding: "0 12px",
+    color: INK,
+    font: "inherit",
+    boxSizing: "border-box",
+  };
+
   const gridTemplate = [
-    "28px",
-    "minmax(0, 1.15fr)",
-    "minmax(0, 1fr)",
-    showEmail ? "minmax(0, 1.7fr)" : "",
-    showPhone ? "minmax(0, 1fr)" : "",
-    "minmax(0, 1.2fr)",
+    "18px",
+    "1.15fr",
+    "0.85fr",
+    showEmail ? "2.15fr" : "",
+    showPhone ? "1.1fr" : "",
+    "1.6fr",
   ]
     .filter(Boolean)
     .join(" ");
@@ -214,21 +233,21 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
 
   if (!open) return null;
 
-  return (
+  const dialog = (
     <div
       role="presentation"
       onClick={onClose}
       style={{
         position: "fixed",
         inset: 0,
-        zIndex: 1000,
-        background: "rgba(0,0,0,0.45)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        zIndex: 1000001,
+        background: "rgba(0,0,0,0.47)",
+        display: "grid",
+        placeItems: "center",
         padding: 16,
         boxSizing: "border-box",
-        overflow: "hidden",
+        fontFamily: '"Segoe UI", system-ui, sans-serif',
+        color: INK,
       }}
     >
       <div
@@ -237,28 +256,23 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
         aria-labelledby="consent-recipients-title"
         onClick={(event) => event.stopPropagation()}
         style={{
-          width: "min(960px, 100%)",
-          maxWidth: 960,
-          maxHeight: "min(92vh, 100%)",
-          minWidth: 0,
-          background: tokens.colorNeutralBackground1,
-          color: tokens.colorNeutralForeground1,
+          background: "#fff",
           borderRadius: 8,
-          boxShadow: "0 16px 40px rgba(0,0,0,0.28)",
+          width: "min(960px, 100%)",
+          maxHeight: "92vh",
           display: "flex",
           flexDirection: "column",
           gap: 12,
-          padding: "16px 18px",
+          padding: "18px 22px",
           boxSizing: "border-box",
-          overflow: "hidden",
+          boxShadow: "0 16px 40px rgba(0,0,0,0.28)",
         }}
       >
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 8,
-            flexShrink: 0,
+            gap: 10,
           }}
         >
           <h2
@@ -267,19 +281,29 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
               margin: 0,
               flex: 1,
               minWidth: 0,
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: 600,
-              lineHeight: 1.3,
             }}
           >
             {title}
           </h2>
-          <Button
-            appearance="subtle"
-            icon={<Dismiss24Regular />}
+          <button
+            type="button"
             aria-label={t("close") || "Close"}
             onClick={onClose}
-          />
+            style={{
+              border: 0,
+              background: "none",
+              width: 40,
+              height: 40,
+              fontSize: 26,
+              lineHeight: 1,
+              cursor: "pointer",
+              color: INK,
+            }}
+          >
+            ×
+          </button>
         </div>
 
         <div
@@ -288,12 +312,11 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
             gap: 10,
             alignItems: "center",
             flexWrap: "wrap",
-            flexShrink: 0,
           }}
         >
-          <Input
+          <input
             ref={searchRef}
-            style={{ flex: "1 1 200px" }}
+            style={{ ...fieldStyle, flex: "1 1 200px" }}
             placeholder={
               t("searchByNameEmailOrTeam") || "Search by name, email or team"
             }
@@ -301,8 +324,8 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
               t("searchByNameEmailOrTeam") || "Search by name, email or team"
             }
             value={search}
-            onChange={(_, d) => {
-              setSearch(d.value);
+            onChange={(e) => {
+              setSearch(e.target.value);
               setPage(0);
             }}
           />
@@ -313,14 +336,7 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
               setFilter(e.target.value as ConsentRecipientFilter);
               setPage(0);
             }}
-            style={{
-              minHeight: 32,
-              border: "1px solid " + tokens.colorNeutralStroke1,
-              borderRadius: 4,
-              padding: "0 8px",
-              background: tokens.colorNeutralBackground1,
-              color: tokens.colorNeutralForeground1,
-            }}
+            style={{ ...fieldStyle, minWidth: 180 }}
           >
             {(
               [
@@ -341,15 +357,11 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
 
         <div
           style={{
-            flex: "1 1 auto",
             height: 380,
-            maxHeight: "min(380px, 46vh)",
             overflow: "auto",
-            border: "1px solid " + tokens.colorNeutralStroke1,
+            border: "1px solid " + LINE,
             borderRadius: 6,
-            fontSize: 14,
-            minHeight: 0,
-            minWidth: 0,
+            fontSize: 14.5,
           }}
         >
           {loading ? (
@@ -370,26 +382,28 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
                   gridTemplateColumns: gridTemplate,
                   gap: 12,
                   padding: "10px 14px",
-                  borderBottom: "1px solid " + tokens.colorNeutralStroke1,
+                  borderBottom: "1px solid " + LINE,
                   fontWeight: 600,
-                  background: tokens.colorNeutralBackground3,
+                  background: SOFT,
                   position: "sticky",
                   top: 0,
                   zIndex: 1,
-                  minWidth: 0,
+                  alignItems: "center",
                 }}
               >
-                <Checkbox
-                  checked={
-                    allNeedingSelected
-                      ? true
-                      : someNeedingSelected
-                        ? "mixed"
-                        : false
-                  }
+                <input
+                  ref={selectAllRef}
+                  type="checkbox"
+                  checked={allNeedingSelected}
                   disabled={!needing.length}
-                  onChange={(_, d) => toggleSelectAll(!!d.checked)}
+                  onChange={(e) => toggleSelectAll(e.target.checked)}
                   aria-label={t("selectAll") || "Select all"}
+                  style={{
+                    width: 18,
+                    height: 18,
+                    margin: 0,
+                    accentColor: ACCENT,
+                  }}
                 />
                 <button type="button" style={headerBtn} onClick={() => toggleSort("name")}>
                   {t("name") || "Name"}
@@ -433,39 +447,40 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
                         gridTemplateColumns: gridTemplate,
                         gap: 12,
                         padding: "10px 14px",
-                        borderBottom:
-                          "1px solid " + tokens.colorNeutralStroke1,
+                        borderBottom: "1px solid " + LINE,
                         alignItems: "center",
-                        minWidth: 0,
                         cursor: needs ? "pointer" : "not-allowed",
-                        background: user.hasLicense
-                          ? "transparent"
-                          : tokens.colorNeutralBackground3,
-                        color: user.hasLicense
-                          ? tokens.colorNeutralForeground1
-                          : tokens.colorNeutralForeground3,
+                        background: user.hasLicense ? "transparent" : SOFT,
+                        color: user.hasLicense ? INK : MUTED,
                       }}
                     >
-                      <Checkbox
+                      <input
+                        type="checkbox"
                         checked={checked}
                         disabled={!needs}
-                        onChange={(_, d) =>
-                          setUserExcluded(user.userId, !d.checked)
+                        onChange={(e) =>
+                          setUserExcluded(user.userId, !e.target.checked)
                         }
+                        style={{
+                          width: 18,
+                          height: 18,
+                          margin: 0,
+                          accentColor: ACCENT,
+                        }}
                       />
-                      <span style={{ ...cellNowrap }}>
+                      <span style={cellNowrap}>
                         {user.userName || "—"}
                         {!user.hasLicense ? (
                           <span
                             style={{
                               display: "inline-block",
                               marginLeft: 6,
-                              border:
-                                "1px solid " + tokens.colorNeutralStroke1,
+                              border: "1px solid " + LINE,
                               borderRadius: 10,
                               padding: "0 8px",
-                              fontSize: 12,
-                              color: tokens.colorNeutralForeground3,
+                              fontSize: 12.5,
+                              color: MUTED,
+                              background: "#fff",
                             }}
                           >
                             {t("noLicense") || "No license"}
@@ -494,11 +509,7 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
                                 <span style={{ color: "#0e700e" }}>
                                   {line.dateLabel}
                                 </span>{" "}
-                                <span
-                                  style={{
-                                    color: tokens.colorNeutralForeground3,
-                                  }}
-                                >
+                                <span style={{ color: MUTED }}>
                                   ({line.methodsLabel})
                                 </span>
                               </div>
@@ -519,25 +530,46 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
               display: "flex",
               alignItems: "center",
               gap: 8,
-              flexShrink: 0,
             }}
           >
-            <span style={{ color: tokens.colorNeutralForeground3 }}>
+            <span style={{ color: MUTED }}>
               {`${pageStart + 1} to ${pageStart + pageUsers.length} of ${shown.length}`}
             </span>
             <span style={{ flex: 1 }} />
-            <Button
+            <button
+              type="button"
               disabled={safePage <= 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
+              style={{
+                minHeight: 40,
+                padding: "0 20px",
+                border: "1px solid " + LINE,
+                borderRadius: 5,
+                background: "#fff",
+                fontWeight: 600,
+                cursor: safePage <= 0 ? "default" : "pointer",
+                opacity: safePage <= 0 ? 0.45 : 1,
+              }}
             >
               {t("previous") || "Previous"}
-            </Button>
-            <Button
+            </button>
+            <button
+              type="button"
               disabled={safePage >= lastPage}
               onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
+              style={{
+                minHeight: 40,
+                padding: "0 20px",
+                border: "1px solid " + LINE,
+                borderRadius: 5,
+                background: "#fff",
+                fontWeight: 600,
+                cursor: safePage >= lastPage ? "default" : "pointer",
+                opacity: safePage >= lastPage ? 0.45 : 1,
+              }}
             >
               {t("next") || "Next"}
-            </Button>
+            </button>
           </div>
         ) : null}
 
@@ -545,7 +577,6 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
           style={{
             display: "flex",
             alignItems: "center",
-            flexShrink: 0,
           }}
         >
           <span>
@@ -555,13 +586,28 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
             )}
           </span>
           <span style={{ flex: 1 }} />
-          <Button appearance="primary" onClick={onClose}>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{
+              minHeight: 40,
+              padding: "0 20px",
+              border: "1px solid " + ACCENT,
+              borderRadius: 5,
+              background: ACCENT,
+              color: "#fff",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
             {t("done") || "Done"}
-          </Button>
+          </button>
         </div>
       </div>
     </div>
   );
+
+  return ReactDOM.createPortal(dialog, document.body);
 };
 
 export default ConsentRecipientsDialog;

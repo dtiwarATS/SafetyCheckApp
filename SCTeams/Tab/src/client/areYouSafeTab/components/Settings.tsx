@@ -7976,13 +7976,14 @@ export const Settings: React.FC<any> = (props) => {
             aria-labelledby={settingsDialogTitleId}
             aria-describedby={settingsDialogDescriptionId}
             style={{
-              maxWidth: 880,
+              maxWidth: window.innerWidth - 792 ,
               width: "90vw",
               maxHeight: "min(780px, calc(100vh - 24px))",
               height: "min(780px, calc(100vh - 24px))",
               overflow: "hidden",
               display: "flex",
               flexDirection: "column",
+              border: "none",
             }}
           >
             <DialogBody
