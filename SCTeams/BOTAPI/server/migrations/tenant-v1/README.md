@@ -5,6 +5,7 @@ Design: `SC_Teams/docs/TENANT_DB_REDESIGN.md`. The scripts target Azure SQL Data
 | Step | Script | When | Writes? |
 |---|---|---|---|
 | 1 | Backup | Before anything: bacpac export plus a note of the point-in-time-restore timestamp | – |
+| 1b | Feature scripts on **legacy** tables: `../add-phone-number-column.sql`, `../sos-trigger-source.sql` | Before 02 (02 reads `MSTeamsTeamsUsers.PHONE_NUMBER` and `MSTeamsAssistance.trigger_source` and stops with error 50003/50004 if they are missing) | Nullable columns on legacy tables |
 | 2 | `01-schema.sql` | Any time; safe while the current release runs | New tables; nullable columns on MessageActivityLog / EMAIL_LOGS / AUDIT_TRAIL |
 | 3 | Export `MSTeamsSMSlogs` | Before step 6 (Q6); e.g. `bcp dbo.MSTeamsSMSlogs out smslogs.dat -n` to blob storage | – |
 | 4 | `02-migrate.sql` | Dry-run on a prod copy, then for real in the window. Re-runnable until step 6 | New tables only (wipes and rebuilds them) |
@@ -13,6 +14,8 @@ Design: `SC_Teams/docs/TENANT_DB_REDESIGN.md`. The scripts target Azure SQL Data
 | 6b | `06-compat-views.sql` | Right after 04, before the new release starts | Transitional **read-only** legacy-shaped views (`vw_Legacy*`) used by not-yet-converted read queries; removed in the performance phase |
 | 6c | `07-compat-writes.sql` | Right after 6b | INSTEAD OF triggers on the `vw_Legacy*` views (install, user, subscription, SOS, SOS responder) so remaining legacy UPDATE/DELETE statements write to the new tables; plus `vw_LegacySettings` (read). Removed with the views |
 | – | `04-rollback.sql` | Only if the new release must be pulled (inside the rollback window) | Restores legacy names |
+| 6d | Other feature scripts in `../` the new release needs (device-integrations*, travel-advisory*, countries, seeds, delivery-status indexes) and the portal's `SubscriptionManagement/server/sql/*.sql` | After 07, before the new release starts; skip any already applied on the source DB | New tables / seed rows |
+| 6e | Partner Center: point the SaaS **webhook** and **landing page** URLs at the Subscription portal | Same window. The old webhook service writes `MSTeamsSubscriptionDetails`, which no longer exists after 04 | – |
 | 7 | `05-drop-legacy.sql` | After the rollback window | Irreversible |
 
 Notes:

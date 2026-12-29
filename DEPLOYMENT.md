@@ -59,6 +59,7 @@ new code, or the feature stops working.**
 | Teams Tab | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | weather alerts route (`src/server/travelServices/weather-alert-routes.js`; was placeholder text, so it never worked) |
 | Teams Bot/API | `WHATSAPP_VERIFY_TOKEN` | Meta webhook verification (`GET /whatsapp`) |
 | Teams Bot/API | `DEVICE_SIMULATOR_USER`, `DEVICE_SIMULATOR_PASSWORD` | device simulator only (test) |
+| Teams Bot/API | `SOS_REMINDERS_START_AT` | SOS reminder jobs: only SOS requests raised (after-ack: first responder replies) from this UTC time get reminders, e.g. `2027-01-10T18:00:00Z`. Open older requests are not reminded. Optional: not set (or invalid) = `2026-12-30T06:30:00Z` (30 Dec 2026, 12:00 PM IST). |
 | Receiver API | `WHATSAPP_VERIFY_TOKEN` | Meta webhook verification |
 | Slack Bot | `SLACK_USER_TOKEN` | `team.accessLogs` call in `commands.js` |
 | Slack Bot | `SLACK_SPECIAL_WORKSPACE_BOT_TOKEN` | the one workspace that skips the full member fetch in `lib/bot.js` (if unset, that workspace just takes the normal, slower path) |

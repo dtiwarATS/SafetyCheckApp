@@ -29,7 +29,9 @@ const activeTenantSql = (tenantIdColumn) => `EXISTS (
     SELECT 1 FROM dbo.vw_LegacyInstallation aid
     LEFT JOIN dbo.vw_LegacySubscription asd ON asd.ID = aid.SubscriptionDetailsId
     WHERE aid.user_tenant_id = ${tenantIdColumn}
-      AND aid.uninstallation_date IS NULL
+      -- tenant model: active while the tenant is installed (a team or a personal install);
+      -- a tenant whose teams were all removed but still has personal installs stays active
+      AND aid.TenantStatus <> 'Uninstalled'
       AND ${ACTIVE_SUBSCRIPTION_SQL})`;
 
 module.exports = {

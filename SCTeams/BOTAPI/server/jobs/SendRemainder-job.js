@@ -100,6 +100,9 @@ const { runGuardedJob } = require("../utils/jobGuard");
                   );
                   const companyData = await getCompanyDataByTeamId(
                     member.team_id,
+                    member.user_aadobj_id,
+                    // mstm.* and mst.* both carry TenantId: mssql returns a duplicate column as an array
+                    [].concat(member.TenantId)[0],
                   );
                   let responseOptionData = {
                     responseOptions: [

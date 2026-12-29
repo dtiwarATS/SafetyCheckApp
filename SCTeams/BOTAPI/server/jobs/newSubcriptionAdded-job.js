@@ -102,12 +102,18 @@ const { runGuardedJob } = require("../utils/jobGuard");
     }
   };
 
-  let sqlNewSubcription = `select distinct sd.ID, usr.user_aadobject_id, usr.user_id, usr.user_name, sd.TenantId tenantid, inst.serviceUrl, sd.SubscriptionType, 
+  // Tenant model: the views have one row per team / per user per team. Pick ONE install row and ONE
+  // purchaser row so each new subscription gets one message, not one per team.
+  let sqlNewSubcription = `select sd.ID, usr.user_aadobject_id, usr.user_id, usr.user_name, sd.TenantId tenantid, inst.serviceUrl, sd.SubscriptionType,
     sd.TermUnit, convert(varchar, sd.SubscriptionDate, 101) SubscriptionDate, convert(varchar, sd.ExpiryDate, 101) ExpiryDate,
     sd.UserLimit memberCount
     from dbo.vw_LegacySubscription sd
-    left join dbo.vw_LegacyInstallation inst on inst.SubscriptionDetailsId = sd.ID
-    left join dbo.vw_LegacyTeamsUser usr on usr.user_aadobject_id = sd.UserAadObjId
+    outer apply (select top 1 i.serviceUrl from dbo.vw_LegacyInstallation i
+                 where i.SubscriptionDetailsId = sd.ID and i.serviceUrl is not null
+                 order by case when i.uninstallation_date is null then 0 else 1 end, i.created_date) inst
+    outer apply (select top 1 u.user_aadobject_id, u.user_id, u.user_name from dbo.vw_LegacyTeamsUser u
+                 where u.user_aadobject_id = sd.UserAadObjId and u.tenantid = sd.TenantId
+                 order by case when u.user_id is null then 1 else 0 end) usr
     where sd.SubscriptionType in (3) and isProcessed = 0`;
   await sendProactiveMessage(sqlNewSubcription, "newSubscription");
     },

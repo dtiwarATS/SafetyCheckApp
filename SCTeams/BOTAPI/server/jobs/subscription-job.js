@@ -225,15 +225,21 @@ const { effectiveExpirySql } = require("../utils/activeTenantFilter");
           sqlWhere = ` where sd.SubscriptionType in (2,3) and GETDATE() > ${effectiveExpirySql("sd")} and ISNULL(sd.isAfterExpiryMessageSent, 0) <> 1 `;
         }
 
-        return (sqlBeforeExpiry = `select distinct sd.ID, usr.user_aadobject_id, usr.user_id, usr.user_name,sd.TenantId tenantid, inst.serviceUrl, sd.SubscriptionType, 
+        // Tenant model: one subscription per tenant, shared by all its teams, and the views have one row
+        // per team / per user per team. Pick ONE installed team and ONE purchaser row so each subscription
+        // gets one message (vw_LegacyInstallation.id is always NULL, so it is not used as a filter).
+        return (sqlBeforeExpiry = `select sd.ID, usr.user_aadobject_id, usr.user_id, usr.user_name, sd.TenantId tenantid, inst.serviceUrl, sd.SubscriptionType,
           sd.TermUnit, convert(varchar, sd.ExpiryDate, 101) ExpiryDate,
-          (select count (user_aadobject_id) from (
-          select distinct user_aadobject_id from dbo.vw_LegacyTeamsUser where tenantid = sd.TenantId and hasLicense = 1
-          ) t) memberCount, inst.team_id, inst.email, inst.team_name
+          (select count(distinct user_aadobject_id) from dbo.vw_LegacyTeamsUser where tenantid = sd.TenantId and hasLicense = 1) memberCount,
+          inst.team_id, inst.email, inst.team_name
           from dbo.vw_LegacySubscription sd
-          left join dbo.vw_LegacyInstallation inst on inst.SubscriptionDetailsId = sd.ID
-          left join dbo.vw_LegacyTeamsUser usr on usr.user_aadobject_id = sd.UserAadObjId
-          ${sqlWhere} and serviceUrl is not null and INST.team_id IS NOT NULL AND INST.team_id!='' AND USR.user_id IS NOT NULL AND INST.id IS NOT NULL  and inst.uninstallation_date is null AND sd.TenantId IS NOT NULL`);
+          cross apply (select top 1 i.serviceUrl, i.team_id, i.email, i.team_name from dbo.vw_LegacyInstallation i
+                       where i.SubscriptionDetailsId = sd.ID and i.serviceUrl is not null and i.team_id is not null and i.team_id <> ''
+                         and i.uninstallation_date is null
+                       order by i.created_date) inst
+          cross apply (select top 1 u.user_aadobject_id, u.user_id, u.user_name from dbo.vw_LegacyTeamsUser u
+                       where u.user_aadobject_id = sd.UserAadObjId and u.tenantid = sd.TenantId and u.user_id is not null) usr
+          ${sqlWhere} AND sd.TenantId IS NOT NULL`);
       };
 
       let sqlFiveDayBeforeExpiry = beforeExpiryQuery(true, 5);

@@ -66,6 +66,14 @@ INSERT @r (Status, CheckName, Actual)
 SELECT CASE WHEN COUNT(*) = 0 THEN 'PASS' ELSE 'WARN' END, 'Tenants without a current subscription', COUNT(*)
 FROM dbo.Tenant t WHERE NOT EXISTS (SELECT 1 FROM dbo.TenantSubscription s WHERE s.TenantId = t.TenantId AND s.IsCurrent = 1);
 
+INSERT @r (Status, CheckName, Actual, Note)
+SELECT CASE WHEN COUNT(*) = 0 THEN 'PASS' ELSE 'WARN' END, 'Current subscription is an expired paid plan while the tenant has another row', COUNT(*),
+       'expected 0: 02 prefers a live paid plan, else the newest row'
+FROM dbo.TenantSubscription s
+WHERE s.IsCurrent = 1 AND s.SubscriptionType = 3 AND s.ExpiryDate IS NOT NULL
+  AND DATEADD(DAY, 3, s.ExpiryDate) < CAST(SYSUTCDATETIME() AS date)
+  AND EXISTS (SELECT 1 FROM dbo.TenantSubscription o WHERE o.TenantId = s.TenantId AND o.TenantSubscriptionId > s.TenantSubscriptionId);
+
 INSERT @r (Status, CheckName, Actual)
 SELECT CASE WHEN COUNT(*) = 0 THEN 'PASS' ELSE 'FAIL' END, 'Tenants with licensed users > UserLimit', COUNT(*)
 FROM (SELECT tu.TenantId FROM dbo.TenantUser tu

@@ -1208,9 +1208,25 @@ const getAllInc = async (teamId) => {
 
 const getCompanyData = async (teamId) => {
   let companyDataObj = {};
-  let companyDataSql = `SELECT top 1  ind.*, sd.SubscriptionType FROM vw_LegacyInstallation ind
-left join vw_LegacySubscription sd on sd.id = ind.SubscriptionDetailsId where team_id = '${teamId}'`;
-  const result = await db.getDataFromDB(companyDataSql);
+  // Tenant model: settings are per tenant. Prefer the team's own row; if the team no longer exists
+  // (old incidents keep a removed team's id) use the tenant the incident/SOS was stored under.
+  let result = null;
+  try {
+    const pool = await getActivePoolPromise();
+    result = (
+      await pool
+        .request()
+        .input("teamId", sql.NVarChar(256), teamId == null ? null : String(teamId))
+        .query(`SELECT TOP 1 ind.*, sd.SubscriptionType FROM vw_LegacyInstallation ind
+          LEFT JOIN vw_LegacySubscription sd ON sd.id = ind.SubscriptionDetailsId
+          WHERE ind.user_tenant_id = ${tenantRepo.TEAM_TENANT_SQL}
+          ORDER BY CASE WHEN ind.team_id = @teamId THEN 0 ELSE 1 END,
+                   CASE WHEN ind.uninstallation_date IS NULL THEN 0 ELSE 1 END, ind.team_id`)
+    ).recordset;
+  } catch (err) {
+    console.log(err);
+    processSafetyBotError(err, teamId, "", "", "error in getCompanyData");
+  }
   if (result != null && result.length > 0) {
     companyDataObj = {
       userId: result[0].user_id,

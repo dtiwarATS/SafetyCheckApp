@@ -8,9 +8,10 @@ const { getCompanyDataByTeamId } = require("../db/dbOperations");
 const { processSafetyBotError } = require("../models/processError");
 const dashboard = require("../models/dashboard");
 const { runGuardedJob, processConcurrently } = require("../utils/jobGuard");
-const { activeTeamSql, effectiveExpirySql } = require("../utils/activeTenantFilter");
+const { effectiveExpirySql } = require("../utils/activeTenantFilter");
 
 const SOS_CONCURRENCY = 3;
+const { getSosRemindersStartSql } = require("../utils/sosReminderStart");
 const { buildIncomingSosOfficerCopy } = require("../utils/desktopSosChatCopy");
 
 (async () => {
@@ -31,6 +32,8 @@ const { buildIncomingSosOfficerCopy } = require("../utils/desktopSosChatCopy");
         currentDateTime,
     );
 
+    const remindersStartSql = getSosRemindersStartSql();
+
     const pendingSos = await db.getDataFromDB(`
       SELECT TOP 1 1 AS hasWork
       FROM vw_LegacyAssistance a
@@ -38,9 +41,7 @@ const { buildIncomingSosOfficerCopy } = require("../utils/desktopSosChatCopy");
         AND a.FIRST_RESPONDER IS NULL
         AND a.FIRST_RESPONDER_RESPONDED_AT IS NULL
         AND (a.status IS NULL OR a.status <> 'Closed')
-        AND EXISTS (SELECT 1 FROM dbo.vw_LegacyTeamsUser tu
-                    WHERE tu.user_id = a.user_id
-                      AND ${activeTeamSql("tu.team_id")})
+        AND EXISTS (SELECT 1 FROM dbo.Tenant tn WHERE tn.TenantId = a.TenantId AND tn.Status <> 'Uninstalled')
     `);
 
     if (!pendingSos?.length) {
@@ -94,20 +95,18 @@ OUTER APPLY (
 -- ✅ Get ONE eligible team config (single row); skip expired subscriptions
 OUTER APPLY (
     SELECT TOP 1 t.*
-    FROM dbo.vw_LegacyTeamsUser tu
-    INNER JOIN dbo.vw_LegacyInstallation t
-        ON t.team_id = tu.team_id
-        AND t.uninstallation_date IS NULL
+    FROM dbo.vw_LegacyInstallation t   -- tenant model: settings are per tenant, the requester may be in no team
     INNER JOIN dbo.vw_LegacySubscription sd
         ON sd.ID = t.SubscriptionDetailsId
-    WHERE tu.user_id = a.user_id
+    WHERE t.user_tenant_id = a.TenantId
+      AND t.TenantStatus <> 'Uninstalled'
       AND t.IsReminderEnabledBeforeAcknowledgement = 1
       AND NOT (
             sd.SubscriptionType IN (2, 3)
         AND sd.ExpiryDate IS NOT NULL
         AND GETDATE() > ${effectiveExpirySql("sd")}
       )
-    ORDER BY t.team_id   -- optional: priority / created date
+    ORDER BY CASE WHEN t.uninstallation_date IS NULL THEN 0 ELSE 1 END, t.team_id
 ) t
 
 WHERE 
@@ -117,8 +116,9 @@ WHERE
     AND (a.status IS NULL OR a.status <> 'Closed')
     AND   t.SOS_REMINDER_BEFORE_ACKNOWLEDGEMENT_UPDATED_AT IS NOT NULL
 AND a.requested_date >= t.SOS_REMINDER_BEFORE_ACKNOWLEDGEMENT_UPDATED_AT
-AND a.requested_date <= DATEADD(MINUTE, 5, t.SOS_REMINDER_BEFORE_ACKNOWLEDGEMENT_UPDATED_AT)
-    AND t.team_id IS NOT NULL;   -- ensures eligible config exists
+-- going forward only: nothing from before SOS_REMINDERS_START_AT (utils/sosReminderStart.js)
+AND a.requested_date >= ${remindersStartSql}
+    AND t.user_tenant_id IS NOT NULL;   -- ensures eligible (tenant) config exists
 
     `;
 
@@ -269,12 +269,12 @@ OUTER APPLY (
         t.user_tenant_id
     FROM dbo.vw_LegacyTeamsUser tu
     INNER JOIN dbo.vw_LegacyInstallation t
-        ON t.team_id = tu.team_id
-        AND t.uninstallation_date IS NULL
+        ON t.user_tenant_id = tu.tenantid
+        AND t.TenantStatus <> 'Uninstalled'
     WHERE tu.user_id = u.user_id
       AND t.serviceUrl IS NOT NULL
       AND t.user_tenant_id IS NOT NULL
-    ORDER BY t.team_id   -- or priority / created date
+    ORDER BY CASE WHEN t.uninstallation_date IS NULL THEN 0 ELSE 1 END, t.team_id
 ) t
 
 WHERE t.serviceUrl IS NOT NULL
@@ -494,9 +494,8 @@ WHERE t.serviceUrl IS NOT NULL
       const checkQuery = `
         SELECT BeforeAcknowledgementReminderCount, MaxReminderCountBeforeAcknowledgement
         FROM vw_LegacyAssistance a
-        INNER JOIN dbo.vw_LegacyInstallation t ON (
-          t.team_id IN (SELECT value FROM STRING_SPLIT(a.team_ids, ',', 1))
-        )
+        CROSS APPLY (SELECT TOP 1 x.MaxReminderCountBeforeAcknowledgement FROM dbo.vw_LegacyInstallation x
+                     WHERE x.user_tenant_id = a.TenantId) t   -- tenant settings (team_ids is empty for tenants without teams)
         WHERE a.id = ${assistanceId}
       `;
       const checkResult = await db.getDataFromDB(checkQuery);

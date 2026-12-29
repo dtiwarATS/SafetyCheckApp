@@ -114,13 +114,22 @@ const tenantInput = (tenantId) => ({ tenantId: { type: sql.NVarChar(64), value: 
 const getCompany = (tenantId, teamId = null) =>
   one(`${COMPANY_SELECT} WHERE t.TenantId = @tenantId`, { ...tenantInput(tenantId), teamId: { type: sql.NVarChar(256), value: teamId } }, "tenantRepo.getCompany");
 
+/**
+ * Tenant of a team id (SQL expression on @teamId). Old incidents and SOS requests can carry the id of a
+ * team that no longer has a Team row (removed before the migration); they still store their TenantId.
+ */
+const TEAM_TENANT_SQL = `COALESCE(
+  (SELECT TenantId FROM dbo.Team WHERE TeamId = @teamId),
+  (SELECT TOP 1 TenantId FROM dbo.Incident WHERE OriginTeamId = @teamId AND TenantId IS NOT NULL),
+  (SELECT TOP 1 TenantId FROM dbo.SosRequest WHERE OriginTeamId = @teamId))`;
+
 /** Same, resolved from a team id (transition helper for callers that only have teamId). */
 const getCompanyByTeam = (teamId) =>
-  one(`${COMPANY_SELECT} WHERE t.TenantId = (SELECT TenantId FROM dbo.Team WHERE TeamId = @teamId)`,
+  one(`${COMPANY_SELECT} WHERE t.TenantId = ${TEAM_TENANT_SQL}`,
     { teamId: { type: sql.NVarChar(256), value: teamId } }, "tenantRepo.getCompanyByTeam");
 
 const getTenantIdByTeam = async (teamId) =>
-  (await one("SELECT TenantId FROM dbo.Team WHERE TeamId = @teamId", { teamId: { type: sql.NVarChar(256), value: teamId } }))?.TenantId || null;
+  (await one(`SELECT ${TEAM_TENANT_SQL} AS TenantId`, { teamId: { type: sql.NVarChar(256), value: teamId } }))?.TenantId || null;
 
 const getTenant = (tenantId) => one("SELECT * FROM dbo.Tenant WHERE TenantId = @tenantId", tenantInput(tenantId));
 
@@ -230,6 +239,6 @@ const isSuspended = async (tenantId) =>
 
 module.exports = {
   SETTING_COLUMNS, TENANT_COLUMNS, USAGE_COLUMNS,
-  getCompany, getCompanyByTeam, getTenantIdByTeam, getTenant, ensureTenant, refreshInstallStatus,
+  TEAM_TENANT_SQL, getCompany, getCompanyByTeam, getTenantIdByTeam, getTenant, ensureTenant, refreshInstallStatus,
   updateSettings, updateTenantFlags, incrementUsage, isSuspended,
 };

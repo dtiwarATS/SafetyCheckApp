@@ -226,10 +226,26 @@ const getCompaniesData = async (userObjId, teamId = null, filterByTeamID = false
   }
 };
 
-const getCompanyDataByTeamId = async (teamId, userAadObjId) => {
+/**
+ * Company (tenant) data for a team. Tenant model: the team may no longer exist (old incidents keep the
+ * id of a team that was removed), so fall back to the given tenant, then to the user's tenant.
+ */
+const getCompanyDataByTeamId = async (teamId, userAadObjId, tenantId = null) => {
   let companyData = null;
   try {
-    companyData = parseCompanyData([await tenantRepo.getCompanyByTeam(teamId)].filter(Boolean));
+    let row = teamId ? await tenantRepo.getCompanyByTeam(teamId) : null;
+    if (!row) {
+      let tid = tenantId || null;
+      if (!tid && userAadObjId) {
+        tid = (await one(
+          `SELECT TOP 1 TenantId FROM dbo.TenantUser WHERE AadObjectId = @aad ORDER BY IsActive DESC, TenantUserId`,
+          { aad: nv(userAadObjId) },
+          "dbOperations.getCompanyDataByTeamId.tenant",
+        ))?.TenantId;
+      }
+      if (tid) row = await tenantRepo.getCompany(tid, teamId || null);
+    }
+    companyData = parseCompanyData([row].filter(Boolean));
   } catch (err) {
     console.log(err);
     processSafetyBotError(err, teamId, "", userAadObjId, "error in getCompanyDataByTeamId");

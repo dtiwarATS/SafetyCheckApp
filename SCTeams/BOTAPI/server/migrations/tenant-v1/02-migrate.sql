@@ -13,6 +13,12 @@ GO
 IF OBJECT_ID('mig.Cutover','U') IS NOT NULL
   THROW 50001, 'Cutover already done (mig.Cutover exists). 02-migrate must not run again.', 1;
 GO
+-- Prerequisites: legacy columns added by the feature scripts in server/migrations (run them first).
+IF COL_LENGTH('dbo.MSTeamsTeamsUsers', 'PHONE_NUMBER') IS NULL
+  THROW 50003, 'Run server/migrations/add-phone-number-column.sql before 02-migrate (MSTeamsTeamsUsers.PHONE_NUMBER missing).', 1;
+IF COL_LENGTH('dbo.MSTeamsAssistance', 'trigger_source') IS NULL
+  THROW 50004, 'Run server/migrations/sos-trigger-source.sql before 02-migrate (MSTeamsAssistance.trigger_source missing).', 1;
+GO
 
 /* ---------- helpers ---------- */
 CREATE OR ALTER FUNCTION mig.fnDt (@s nvarchar(200)) RETURNS datetime2 AS
@@ -334,8 +340,15 @@ GROUP BY n.tenantId, n.channelId;
    ===================================================================== */
 SET IDENTITY_INSERT dbo.TenantSubscription ON;
 ;WITH s AS (
+  -- Current row: a live paid plan first (type 3, not unsubscribed, not past ExpiryDate + 3 days grace,
+  -- same grace as utils/activeTenantFilter); suspended paid plans count as live so a Reinstate webhook
+  -- still finds them. Otherwise the newest row: an expired paid plan must not win over the free row
+  -- the tenant fell back to.
   SELECT d.*, ROW_NUMBER() OVER (PARTITION BY d.TenantId
-           ORDER BY CASE WHEN d.SubscriptionType = 3 THEN 0 ELSE 1 END, d.ID DESC) rnCurrent   -- same preference as portal licenseService
+           ORDER BY CASE WHEN d.SubscriptionType = 3
+                          AND ISNULL(d.Action,'') NOT IN ('Unsubscribe','Unsubscribed')
+                          AND (d.ExpiryDate IS NULL OR DATEADD(DAY, 3, d.ExpiryDate) >= CAST(SYSUTCDATETIME() AS date))
+                         THEN 0 ELSE 1 END, d.ID DESC) rnCurrent
   FROM dbo.MSTeamsSubscriptionDetails d
   WHERE EXISTS (SELECT 1 FROM dbo.Tenant t WHERE t.TenantId = d.TenantId)
 )
