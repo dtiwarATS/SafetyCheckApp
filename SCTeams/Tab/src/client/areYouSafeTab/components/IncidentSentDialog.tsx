@@ -8,15 +8,11 @@ import {
   DialogSurface,
   DialogTitle,
   ProgressBar,
-  Spinner,
   tokens,
 } from "@fluentui/react-components";
 import {
-  AlertRegular,
-  Checkmark20Regular,
-  CheckmarkCircle48Filled,
-  Info20Regular,
-  Send20Regular,
+  CheckmarkCircle24Filled,
+  Dismiss24Regular,
 } from "@fluentui/react-icons";
 import { getSafetyCheckProgress } from "../service/botService";
 import { useTranslation } from "../utils/translations";
@@ -48,6 +44,15 @@ type Progress = { total: number; processed: number; failed: number };
 
 const POLL_MS = 2000;
 const POLL_MAX_MS = 10 * 60 * 1000;
+
+/** "1,200" style grouping in the user's locale. */
+const fmt = (n: number) => n.toLocaleString();
+
+/** deviceText arrives as a sentence tail (", and 3 devices are being alerted."): make it a sentence. */
+const asSentence = (text?: string) => {
+  const s = String(text || "").replace(/^[\s,]+/, "").trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+};
 
 export const IncidentSentDialogHost: React.FC = () => {
   const { t } = useTranslation();
@@ -110,9 +115,7 @@ export const IncidentSentDialogHost: React.FC = () => {
   const processed = progress?.processed ?? 0;
   const failed = progress?.failed ?? 0;
   const finished = total > 0 && processed >= total;
-  const [before, after] = t(
-    "yourIncidentHasBeenCreatedAndMessagesAreBeingSent",
-  ).split("{incidentTitle}");
+  const deviceSentence = asSentence(info.deviceText);
 
   return (
     <Dialog
@@ -124,192 +127,148 @@ export const IncidentSentDialogHost: React.FC = () => {
       <DialogSurface
         style={{
           width: "92vw",
-          maxWidth: "440px",
-          padding: "28px 28px 24px",
+          maxWidth: "560px",
+          padding: "28px 32px 24px",
           borderRadius: "12px",
         }}
       >
         <DialogBody style={{ display: "block" }}>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              textAlign: "center",
-              gap: "12px",
-            }}
-          >
-            <div
+          {/* Header: check icon + "Incident created", incident title below, close (X) on the right */}
+          <div style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
+            <CheckmarkCircle24Filled
               style={{
-                width: "64px",
-                height: "64px",
-                borderRadius: "50%",
-                background: tokens.colorPaletteGreenBackground1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                color: tokens.colorBrandForeground1,
+                flexShrink: 0,
+                width: "28px",
+                height: "28px",
+                marginTop: "2px",
               }}
-            >
-              <CheckmarkCircle48Filled
-                style={{ color: tokens.colorPaletteGreenForeground1 }}
-              />
-            </div>
-            <DialogTitle
-              style={{
-                fontSize: "20px",
-                fontWeight: 600,
-                color: tokens.colorNeutralForeground1,
-                margin: 0,
-              }}
-            >
-              {t("incidentCreated")}
-            </DialogTitle>
-            {info.title && (
-              <div
-                title={info.title}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <DialogTitle
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  maxWidth: "100%",
-                  padding: "4px 12px",
-                  borderRadius: "999px",
-                  background: tokens.colorNeutralBackground3,
-                  color: tokens.colorNeutralForeground1,
+                  fontSize: "22px",
                   fontWeight: 600,
-                  fontSize: "14px",
+                  lineHeight: "30px",
+                  color: tokens.colorNeutralForeground1,
+                  margin: 0,
                 }}
               >
-                <AlertRegular style={{ flexShrink: 0 }} />
-                <span
+                {t("incidentCreated")}
+              </DialogTitle>
+              {info.title && (
+                <div
+                  title={info.title}
                   style={{
+                    marginTop: "2px",
+                    fontSize: "14px",
+                    color: tokens.colorNeutralForeground3,
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
                   }}
                 >
                   {info.title}
+                </div>
+              )}
+            </div>
+            <Button
+              appearance="subtle"
+              icon={<Dismiss24Regular />}
+              aria-label={t("close")}
+              title={t("close")}
+              onClick={close}
+              style={{ marginTop: "-4px", marginRight: "-8px" }}
+            />
+          </div>
+
+          <DialogContent style={{ marginTop: "28px" }}>
+            {/* "Sending messages"  ........  "780 of 1,200 users" */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                justifyContent: "space-between",
+                gap: "12px",
+                fontSize: "14px",
+              }}
+            >
+              <span
+                style={{
+                  fontWeight: 600,
+                  color: finished
+                    ? tokens.colorPaletteGreenForeground1
+                    : tokens.colorNeutralForeground1,
+                }}
+              >
+                {finished ? t("messagesSent") : t("sendingMessages")}
+              </span>
+              {total > 0 && (
+                <span
+                  style={{
+                    fontVariantNumeric: "tabular-nums",
+                    color: tokens.colorNeutralForeground1,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {fmt(processed)} {t("of")} {fmt(total)}{" "}
+                  {t("users").toLowerCase()}
+                </span>
+              )}
+            </div>
+            {/* no total yet -> indeterminate bar until the first progress answer */}
+            <ProgressBar
+              style={{ marginTop: "10px" }}
+              thickness="large"
+              shape="rounded"
+              color={finished ? (failed > 0 ? "warning" : "success") : "brand"}
+              value={total > 0 ? processed / total : undefined}
+            />
+            {failed > 0 && (
+              <div
+                style={{
+                  marginTop: "8px",
+                  fontSize: "13px",
+                  color: tokens.colorNeutralForeground2,
+                }}
+              >
+                {t("delivered")}: {fmt(processed - failed)}
+                {" · "}
+                <span style={{ color: tokens.colorPaletteRedForeground1 }}>
+                  {t("failed")}: {fmt(failed)}
                 </span>
               </div>
             )}
-          </div>
-
-          <DialogContent style={{ marginTop: "20px" }}>
-            <div
-              style={{
-                display: "flex",
-                gap: "12px",
-                padding: "14px 16px",
-                borderRadius: "8px",
-                background: tokens.colorBrandBackground2,
-                border: `1px solid ${tokens.colorBrandStroke2}`,
-              }}
-            >
-              <Send20Regular
+            {deviceSentence && (
+              <div
                 style={{
-                  color: tokens.colorBrandForeground1,
-                  flexShrink: 0,
-                  marginTop: "2px",
+                  marginTop: "8px",
+                  fontSize: "13px",
+                  color: tokens.colorNeutralForeground2,
                 }}
-              />
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div
-                  style={{
-                    fontSize: "14px",
-                    lineHeight: 1.5,
-                    color: tokens.colorNeutralForeground1,
-                  }}
-                >
-                  {before}
-                  <strong>{info.title}</strong>
-                  {after || ""}
-                  {info.deviceText || ""}
-                </div>
-                <div style={{ marginTop: "10px" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "8px",
-                      fontSize: "12px",
-                      fontWeight: 600,
-                      color: finished
-                        ? tokens.colorPaletteGreenForeground1
-                        : tokens.colorBrandForeground1,
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "6px",
-                      }}
-                    >
-                      {finished ? (
-                        <Checkmark20Regular />
-                      ) : (
-                        <Spinner size="extra-tiny" />
-                      )}
-                      {finished ? t("deviceStatusSent") : t("sending")}
-                    </span>
-                    {total > 0 && (
-                      <span
-                        style={{
-                          fontVariantNumeric: "tabular-nums",
-                          color: tokens.colorNeutralForeground2,
-                        }}
-                      >
-                        {processed} {t("of")} {total}
-                      </span>
-                    )}
-                  </div>
-                  {total > 0 && (
-                    <ProgressBar
-                      style={{ marginTop: "6px" }}
-                      thickness="large"
-                      color={
-                        finished ? (failed > 0 ? "warning" : "success") : "brand"
-                      }
-                      value={processed / total}
-                    />
-                  )}
-                  {failed > 0 && (
-                    <div
-                      style={{
-                        marginTop: "6px",
-                        fontSize: "12px",
-                        color: tokens.colorNeutralForeground2,
-                      }}
-                    >
-                      {t("delivered")}: {processed - failed}
-                      {" · "}
-                      <span style={{ color: tokens.colorPaletteRedForeground1 }}>
-                        {t("failed")}: {failed}
-                      </span>
-                    </div>
-                  )}
-                </div>
+              >
+                {deviceSentence}
               </div>
-            </div>
-
+            )}
             <div
               style={{
-                display: "flex",
-                gap: "8px",
-                marginTop: "12px",
-                fontSize: "13px",
+                marginTop: "14px",
+                fontSize: "14px",
                 lineHeight: 1.45,
-                color: tokens.colorNeutralForeground3,
+                color: tokens.colorNeutralForeground2,
               }}
             >
-              <Info20Regular style={{ flexShrink: 0 }} />
-              <span>{t("youCanCloseThisPromptAndContinueWorking")}</span>
+              {t("youCanCloseThisAndContinueWorking")}
             </div>
           </DialogContent>
 
-          <DialogActions style={{ marginTop: "24px", justifyContent: "stretch" }}>
-            <Button appearance="primary" style={{ width: "100%" }} onClick={close}>
+          <DialogActions style={{ marginTop: "24px", justifyContent: "flex-end" }}>
+            <Button
+              appearance="primary"
+              size="large"
+              style={{ minWidth: "120px" }}
+              onClick={close}
+            >
               {t("done")}
             </Button>
           </DialogActions>

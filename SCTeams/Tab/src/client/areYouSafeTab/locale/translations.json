@@ -2004,6 +2004,16 @@
     "TranslatedAttribute": "Incident created",
     "Language": "English"
   },
+  "sendingMessages": {
+    "AttributeName": "sendingMessages",
+    "TranslatedAttribute": "Sending messages",
+    "Language": "English"
+  },
+  "youCanCloseThisAndContinueWorking": {
+    "AttributeName": "youCanCloseThisAndContinueWorking",
+    "TranslatedAttribute": "You can close this and continue working.",
+    "Language": "English"
+  },
   "yourIncidentHasBeenCreatedAndMessagesAreBeingSent": {
     "AttributeName": "yourIncidentHasBeenCreatedAndMessagesAreBeingSent",
     "TranslatedAttribute": "Your incident {incidentTitle} has been created and messages are being sent to selected users",
