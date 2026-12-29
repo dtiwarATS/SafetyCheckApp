@@ -4719,6 +4719,29 @@ const handlerForSafetyBotTab = (app) => {
     }
   });
 
+  app.get("/areyousafetabhandler/getUserConsentRecipients", async (req, res) => {
+    const tenantId = req.query.tenantId;
+    try {
+      if (!tenantId) {
+        res.status(400).send({ error: "tenantId is required" });
+        return;
+      }
+      const userNotificationConsentService = require("./services/userNotificationConsentService");
+      const result =
+        await userNotificationConsentService.getConsentRecipients(tenantId);
+      res.send(result);
+    } catch (err) {
+      processSafetyBotError(
+        err,
+        "",
+        "",
+        null,
+        "error in /areyousafetabhandler/getUserConsentRecipients",
+      );
+      res.status(500).send({ error: "Error fetching consent recipients" });
+    }
+  });
+
   app.get("/areyousafetabhandler/getUserConsentList", async (req, res) => {
     const tenantId = req.query.tenantId;
     const channel = req.query.channel;

@@ -1354,6 +1354,7 @@ class BotActivityHandler extends TeamsActivityHandler {
         const teamId = actionData.teamId || null;
         const channelsRequested = actionData.channelsRequested || [];
         const cardMessage = actionData.message || null;
+        const showContactMethods = !!actionData.showContactMethods;
 
         // Per-channel inputs (legacy cards with checkboxes) + legacy selectedChannels.
         // New cards have no checkboxes: Submit consents to all channelsRequested.
@@ -1416,6 +1417,7 @@ class BotActivityHandler extends TeamsActivityHandler {
           existingConsent,
           tenantId,
           teamId,
+          showContactMethods,
         });
         const cards = CardFactory.adaptiveCard(adaptiveCard);
         const message = MessageFactory.attachment(cards);

@@ -724,6 +724,260 @@ const getConsentStats = async (tenantId, options = {}) => {
   return stats;
 };
 
+const last4Digits = (phone) => {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (!digits) return null;
+  return digits.slice(-4);
+};
+
+const toIsoDate = (value) => {
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toISOString();
+};
+
+const getLicensedUserIdSet = async (tenantId) => {
+  const licensed = new Set();
+  if (!tenantId) return licensed;
+  const safeTenant = escapeSql(tenantId);
+  const qry = `
+    SELECT DISTINCT user_aadobject_id AS userId
+    FROM dbo.vw_LegacyTeamsUser
+    WHERE tenantid = N'${safeTenant}'
+      AND user_aadobject_id IS NOT NULL
+      AND user_aadobject_id <> ''
+      AND hasLicense = 1
+  `;
+  const rows = (await db.getDataFromDB(qry)) || [];
+  for (const row of rows) {
+    const id = String(row.userId || "").trim();
+    if (id) licensed.add(id);
+  }
+  return licensed;
+};
+
+/**
+ * Spreadsheet phones: last 4 digits only, keyed by AAD user id.
+ * Full numbers stay on the server.
+ */
+const getSpreadsheetPhoneLast4Map = async (tenantId) => {
+  const map = new Map();
+  const safeTenant = escapeSql(tenantId);
+  const qry = `
+    SELECT DISTINCT
+      user_aadobject_id AS userId,
+      PHONE_NUMBER AS phoneNumber
+    FROM dbo.vw_LegacyTeamsUser
+    WHERE tenantid = N'${safeTenant}'
+      AND user_aadobject_id IS NOT NULL
+      AND user_aadobject_id <> ''
+      AND PHONE_NUMBER IS NOT NULL
+      AND LTRIM(RTRIM(PHONE_NUMBER)) <> ''
+  `;
+  const rows = (await db.getDataFromDB(qry)) || [];
+  for (const row of rows) {
+    const userId = String(row.userId || "").trim();
+    if (!userId || map.has(userId)) continue;
+    const validation = validatePhoneNumber(row.phoneNumber);
+    if (!validation.valid) continue;
+    const last4 = last4Digits(row.phoneNumber);
+    if (last4) map.set(userId, last4);
+  }
+  return map;
+};
+
+const getGraphPhoneLast4Map = async (tenantId, userIds) => {
+  const map = new Map();
+  if (!tenantId || !userIds?.length) return map;
+  try {
+    const graphUsers = await fetchGraphUsersPhones(tenantId, userIds);
+    for (const user of graphUsers || []) {
+      const id = String(user?.id || "").trim();
+      if (!id || map.has(id) || !userHasValidGraphPhone(user)) continue;
+      const mobile = extractGraphPhoneValue(user, "mobilePhone");
+      const business = extractGraphPhoneValue(user, "businessPhones");
+      const phone = isUsableGraphPhoneValue(mobile)
+        ? mobile
+        : isUsableGraphPhoneValue(business)
+          ? business
+          : "";
+      const last4 = last4Digits(phone);
+      if (last4) map.set(id, last4);
+    }
+  } catch (err) {
+    const isNoPhonePermission =
+      err?.type === "NoPhonePermission" ||
+      err?.message === "No phone permission granted";
+    console.log(
+      "getGraphPhoneLast4Map failed:",
+      err?.message || err?.type || err,
+    );
+    if (!isNoPhonePermission) {
+      processSafetyBotError(
+        err,
+        "",
+        "",
+        "",
+        "error fetching Graph phones for consent recipients",
+      );
+    }
+  }
+  return map;
+};
+
+/**
+ * Recipient picker rows for User Consent.
+ * Phones are last 4 digits only.
+ */
+const getConsentRecipients = async (tenantId) => {
+  if (!tenantId) return { users: [] };
+  const safeTenant = escapeSql(tenantId);
+
+  const userQry = `
+    SELECT
+      u.user_aadobject_id AS UserId,
+      MAX(u.user_name) AS UserName,
+      MAX(u.email) AS Email,
+      MAX(CAST(ISNULL(u.hasLicense, 0) AS int)) AS HasLicense
+    FROM dbo.vw_LegacyTeamsUser u
+    WHERE u.tenantid = N'${safeTenant}'
+      AND u.user_aadobject_id IS NOT NULL
+      AND u.user_aadobject_id <> ''
+    GROUP BY u.user_aadobject_id
+  `;
+  const userRows = (await db.getDataFromDB(userQry)) || [];
+
+  const teamQry = `
+    SELECT DISTINCT
+      u.user_aadobject_id AS UserId,
+      inst.team_name AS TeamName
+    FROM dbo.vw_LegacyTeamsUser u
+    INNER JOIN dbo.vw_LegacyInstallation inst
+      ON inst.team_id = u.team_id
+    WHERE u.tenantid = N'${safeTenant}'
+      AND u.user_aadobject_id IS NOT NULL
+      AND u.user_aadobject_id <> ''
+      AND u.team_id IS NOT NULL
+      AND inst.team_name IS NOT NULL
+      AND LTRIM(RTRIM(inst.team_name)) <> ''
+  `;
+  const teamRows = (await db.getDataFromDB(teamQry)) || [];
+  const teamsByUser = new Map();
+  for (const row of teamRows) {
+    const userId = String(row.UserId || "").trim();
+    const teamName = String(row.TeamName || "").trim();
+    if (!userId || !teamName) continue;
+    const list = teamsByUser.get(userId) || [];
+    if (!list.includes(teamName)) list.push(teamName);
+    teamsByUser.set(userId, list);
+  }
+
+  const consentQry = `
+    SELECT UserId, NotificationChannel, ConsentStatus, ConsentDate
+    FROM UserNotificationConsent
+    WHERE TenantId = N'${safeTenant}'
+  `;
+  const consentRows = (await db.getDataFromDB(consentQry)) || [];
+  const consentByUser = new Map();
+  for (const row of consentRows) {
+    const userId = String(row.UserId || "").trim();
+    const ch = normalizeChannel(row.NotificationChannel);
+    if (!userId || !ch) continue;
+    const entry = consentByUser.get(userId) || {
+      consentDates: {},
+      requestedChannels: new Set(),
+    };
+    if (row.ConsentStatus === CONSENT_STATUS.OptedIn) {
+      entry.consentDates[ch] = toIsoDate(row.ConsentDate);
+    }
+    if (
+      row.ConsentStatus === CONSENT_STATUS.Pending ||
+      row.ConsentStatus === CONSENT_STATUS.OptedOut ||
+      row.ConsentStatus === CONSENT_STATUS.OptedIn
+    ) {
+      entry.requestedChannels.add(ch);
+    }
+    consentByUser.set(userId, entry);
+  }
+
+  const historyQry = `
+    SELECT DISTINCT UserId, NotificationChannel
+    FROM UserNotificationConsentHistory
+    WHERE TenantId = N'${safeTenant}'
+      AND Action IN (N'Sent', N'ReminderSent')
+  `;
+  const historyRows = (await db.getDataFromDB(historyQry)) || [];
+  for (const row of historyRows) {
+    const userId = String(row.UserId || "").trim();
+    const ch = normalizeChannel(row.NotificationChannel);
+    if (!userId || !ch) continue;
+    const entry = consentByUser.get(userId) || {
+      consentDates: {},
+      requestedChannels: new Set(),
+    };
+    entry.requestedChannels.add(ch);
+    consentByUser.set(userId, entry);
+  }
+
+  const emailEligibleSet = await getAllEmailEligibleUserIdSet(tenantId);
+  let phoneLast4Map = new Map();
+  try {
+    const phoneCtx = await getPhoneIntegrationContextForTenant(tenantId);
+    const source = resolveConsentPhoneSource(phoneCtx);
+    if (source === "spreadsheet") {
+      phoneLast4Map = await getSpreadsheetPhoneLast4Map(tenantId);
+    } else if (source === "office365" && phoneCtx.isAppPermissionGranted) {
+      const userIds = userRows
+        .map((r) => String(r.UserId || "").trim())
+        .filter(Boolean);
+      phoneLast4Map = await getGraphPhoneLast4Map(tenantId, userIds);
+    }
+  } catch (phoneErr) {
+    processSafetyBotError(
+      phoneErr,
+      "",
+      "",
+      "",
+      "error resolving phones in getConsentRecipients",
+    );
+    phoneLast4Map = new Map();
+  }
+
+  const users = userRows.map((row) => {
+    const userId = String(row.UserId || "").trim();
+    const email = String(row.Email || "").trim();
+    const consent = consentByUser.get(userId) || {
+      consentDates: {},
+      requestedChannels: new Set(),
+    };
+    const consentDates = {};
+    for (const ch of CONSENT_CHANNELS) {
+      consentDates[ch] = consent.consentDates[ch] || null;
+    }
+    return {
+      userId,
+      userName: String(row.UserName || "").trim(),
+      team: (teamsByUser.get(userId) || []).join(", "),
+      email: isValidEmailAddress(email) ? email : "",
+      phoneLast4: phoneLast4Map.get(userId) || null,
+      hasLicense: Number(row.HasLicense) === 1,
+      hasPhone: phoneLast4Map.has(userId),
+      hasEmail: emailEligibleSet.has(userId),
+      consentDates,
+      requestedChannels: Array.from(consent.requestedChannels),
+    };
+  });
+
+  users.sort((a, b) =>
+    String(a.userName || "").localeCompare(String(b.userName || ""), undefined, {
+      sensitivity: "base",
+    }),
+  );
+
+  return { users };
+};
+
 /**
  * Per-user consent list for a channel (admin popup).
  * status filter: "consented" | "no_response" | null (all)
@@ -1136,12 +1390,43 @@ const formatConsentChannelList = (channels) => {
   return `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
 };
 
+/**
+ * If the admin message still contains the selected method list, replace it
+ * with this user's remaining methods. Otherwise keep the text and ask the
+ * card to add a Contact methods line.
+ */
+const personalizeConsentMessage = (
+  adminMessage,
+  selectedChannels,
+  userChannels,
+) => {
+  const raw =
+    adminMessage && String(adminMessage).trim()
+      ? String(adminMessage).trim()
+      : DEFAULT_CONSENT_MESSAGE;
+  const selectedPhrase = formatConsentChannelList(selectedChannels);
+  const userPhrase = formatConsentChannelList(userChannels);
+  if (selectedPhrase && userPhrase && raw.includes(selectedPhrase)) {
+    const i = raw.lastIndexOf(selectedPhrase);
+    return {
+      message:
+        raw.slice(0, i) + userPhrase + raw.slice(i + selectedPhrase.length),
+      showContactMethods: false,
+    };
+  }
+  return {
+    message: raw,
+    showContactMethods: !!userPhrase,
+  };
+};
+
 const buildConsentAdaptiveCard = ({
   message,
   channelsRequested,
   existingConsent = {},
   tenantId,
   teamId = null,
+  showContactMethods = false,
 }) => {
   const chs = normalizeChannels(channelsRequested);
   const allConsented =
@@ -1150,9 +1435,6 @@ const buildConsentAdaptiveCard = ({
 
   if (allConsented) {
     const channelList = formatConsentChannelList(chs);
-    const successDetail = channelList
-      ? `You have consented to receive messages from Safety Check through ${channelList}.`
-      : "You have consented to receive messages from Safety Check.";
     return {
       $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
       type: "AdaptiveCard",
@@ -1161,14 +1443,14 @@ const buildConsentAdaptiveCard = ({
       body: [
         {
           type: "TextBlock",
-          text: "✓ Your consent has been recorded.",
-          weight: "Bolder",
+          text: "Thank you. You have consented to receive messages through:",
           wrap: true,
           size: "Medium",
         },
         {
           type: "TextBlock",
-          text: successDetail,
+          text: channelList || "Safety Check",
+          weight: "Bolder",
           wrap: true,
           spacing: "Small",
         },
@@ -1212,14 +1494,26 @@ const buildConsentAdaptiveCard = ({
     });
   }
 
-  // Message + Submit only (no per-channel checkboxes). Submit consents to all channelsRequested.
+  if (showContactMethods) {
+    const channelList = formatConsentChannelList(chs);
+    if (channelList) {
+      body.push({
+        type: "TextBlock",
+        text: `Contact methods: ${channelList}`,
+        wrap: true,
+        spacing: "Small",
+      });
+    }
+  }
+
+  // Message + I consent. The button consents to all channelsRequested.
   body.push({
     type: "ActionSet",
     spacing: "Medium",
     actions: [
       {
         type: "Action.Execute",
-        title: "Submit",
+        title: "I consent",
         verb: "submit_notification_consent",
         data: {
           verb: "submit_notification_consent",
@@ -1227,6 +1521,7 @@ const buildConsentAdaptiveCard = ({
           teamId,
           channelsRequested: chs,
           message: cardMessage,
+          showContactMethods: !!showContactMethods,
         },
       },
     ],
@@ -1459,6 +1754,25 @@ const sendConsentRequests = async ({
     return { sent: 0, skipped: 0, message: "No users need consent" };
   }
 
+  try {
+    const licensed = await getLicensedUserIdSet(effectiveTenant);
+    recipients = recipients.filter((r) =>
+      licensed.has(String(r.UserId || r.user_aadobject_id || "").trim()),
+    );
+  } catch (licErr) {
+    processSafetyBotError(
+      licErr,
+      teamId || "",
+      "",
+      "",
+      "error filtering unlicensed users for consent send",
+    );
+  }
+
+  if (!recipients.length) {
+    return { sent: 0, skipped: 0, message: "No licensed users need consent" };
+  }
+
   // Fill missing conversationIds from DB (UI may omit them). Skip when userIds
   // path already ran the same lookup — avoid a second identical query.
   if (!lookedUpConversationDetails) {
@@ -1661,12 +1975,18 @@ const sendConsentRequests = async ({
         return "skipped";
       }
 
+      const personalized = personalizeConsentMessage(
+        cardMessage,
+        chs,
+        channelsToSend,
+      );
       const card = buildConsentAdaptiveCard({
-        message: cardMessage,
+        message: personalized.message,
         channelsRequested: channelsToSend,
         existingConsent,
         tenantId: effectiveTenant,
         teamId,
+        showContactMethods: personalized.showContactMethods,
       });
 
       try {
@@ -2274,6 +2594,7 @@ module.exports = {
   getValidGraphPhoneUserIdSet,
   resolveConsentEligibility,
   getConsentUserList,
+  getConsentRecipients,
   getUsersNeedingConsent,
   getUserConsentForChannels,
   buildConsentAdaptiveCard,
