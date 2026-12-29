@@ -8291,6 +8291,7 @@ DECLARE @tid nvarchar(64) = ${TENANT_OF_SQL};
       ELSE A.FIELD_NAME END AS FIELD_NAME
   FROM dbo.AUDIT_TRAIL A
   WHERE @tid IS NOT NULL AND A.TenantId = @tid AND A.UPDATED_BY IS NOT NULL
+    AND A.UPDATED_BY NOT LIKE 'fix:%'   -- data-migration scripts (08/09): not user changes
     AND (
       (A.UPDATED_IN = 'TenantSetting'
         AND A.FIELD_NAME NOT IN ('WhatsappTokenEnc','WhatsappPhoneNumberId','IntegrationConfigJson',
@@ -8313,8 +8314,7 @@ DECLARE @tid nvarchar(64) = ${TENANT_OF_SQL};
 SELECT TOP 2000
   ROW_NUMBER() OVER (ORDER BY d.UPDATED_DATETIME DESC) AS AUDIT_TRAIL_ID,
   d.UPDATED_IN, @tid AS ENTITY_ID, d.ACTION, @tid AS TEAM_ID, d.FIELD_NAME, d.[FROM], d.[TO], d.UPDATED_BY,
-  CASE WHEN d.UPDATED_BY LIKE 'fix:%' THEN 'Safety Check (data migration)'
-       ELSE ISNULL(ub.DisplayName, d.UPDATED_BY) END AS UPDATED_BY_NAME,
+  ISNULL(ub.DisplayName, d.UPDATED_BY) AS UPDATED_BY_NAME,
   d.UPDATED_DATETIME
 FROM d
 OUTER APPLY (SELECT TOP 1 u.DisplayName FROM dbo.TenantUser u
