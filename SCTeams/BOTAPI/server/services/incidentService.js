@@ -1877,18 +1877,17 @@ const getAllTeamMembersQuery = (
   incidentId = -1,
   resendSafetyCheck = false,
   CreateIncidentUsersLeftJoinQuery = null,
-  tenantScope = false,
+  tenantScope = true,
+  filterTeamId = null,
 ) => {
-  let whereSql = "";
-  if (teamId != null && tenantScope) {
-    // "All teams": every active user of the team's tenant, with or without a team
-    // (tenant resolved like tenantRepo.TEAM_TENANT_SQL, so a removed team still finds its tenant)
-    const teamLit = `N'${String(teamId).replace(/'/g, "''")}'`;
-    whereSql = ` u.tenantid = ${tenantRepo.TEAM_TENANT_SQL.replace(/@teamId/g, teamLit)}`;
-  } else if (teamId != null) {
-    whereSql = ` u.TEAM_ID = '${teamId}'`;
-  } else if (userAadObjId != null) {
-    whereSql = ` u.TEAM_ID in (SELECT top 1 team_id FROM vw_LegacyTeamsUser WHERE USER_AADOBJECT_ID = '${userAadObjId}' order by id desc)`;
+  // Tenant model: users belong to the tenant, a team link is optional. teamId (and, failing that, the
+  // caller's aad) only identifies the tenant; every active user of it is listed, in a team or not.
+  // A team narrows the list only when asked for explicitly (filterTeamId). tenantScope is kept for
+  // callers that still pass it; the list is tenant-wide either way.
+  let whereSql = ` u.tenantid = ${tenantRepo.tenantOfSqlLiteral(teamId, userAadObjId)}`;
+  if (filterTeamId && filterTeamId !== "null" && filterTeamId !== "undefined") {
+    const filterLit = `N'${String(filterTeamId).replace(/'/g, "''")}'`;
+    whereSql += ` and exists (select 1 from dbo.TeamMember fm where fm.TenantUserId = u.id and fm.TeamId = ${filterLit})`;
   }
 
   return getTeamMemeberSqlQuery(
@@ -1899,7 +1898,7 @@ const getAllTeamMembersQuery = (
     incidentId,
     resendSafetyCheck,
     CreateIncidentUsersLeftJoinQuery,
-    tenantScope,
+    true,
   );
 };
 
@@ -1910,12 +1909,14 @@ const getAllTeamMembersByTeamId = async (
   userAadObjId,
   superUsersLeftJoinQuery = null,
   CreateIncidentUsersLeftJoinQuery = null,
-  tenantScope = false,
+  tenantScope = true,
+  filterTeamId = null,
 ) => {
   try {
+    // every user of the tenant (team or caller's aad identifies it); filterTeamId narrows to one team
     const sqlTeamMembers = getAllTeamMembersQuery(
       teamId,
-      null,
+      userAadObjId,
       userIdAlias,
       userNameAlias,
       superUsersLeftJoinQuery,
@@ -1923,6 +1924,7 @@ const getAllTeamMembersByTeamId = async (
       false,
       CreateIncidentUsersLeftJoinQuery,
       tenantScope,
+      filterTeamId,
     );
     const result = await db.getDataFromDB(sqlTeamMembers, userAadObjId);
     return Promise.resolve(result);
@@ -1942,8 +1944,9 @@ const getAllTeamMembersByTeamId = async (
 const getIncResponseMembers = async (incId, teamId, userAadObjId) => {
   let result = null;
   try {
-    const sqlWhere = ` u.team_id = '${teamId}' and u.user_id in (select user_id from vw_LegacyIncResponseSelectedUsers where inc_id = ${incId})`;
-    const sqlTeamMembers = getTeamMemeberSqlQuery(sqlWhere);
+    // tenant model: response targets can be any user of the tenant, in this team or not
+    const sqlWhere = ` u.tenantid = ${tenantRepo.tenantOfSqlLiteral(teamId, userAadObjId)} and u.user_id in (select user_id from vw_LegacyIncResponseSelectedUsers where inc_id = ${incId})`;
+    const sqlTeamMembers = getTeamMemeberSqlQuery(sqlWhere, "value", "title", null, -1, false, null, true);
     result = await db.getDataFromDB(sqlTeamMembers, userAadObjId);
   } catch (err) {
     console.log(err);
@@ -1966,8 +1969,9 @@ const getIncSelectedMembers = async (selectedUsers, teamId, userAadObjId) => {
       selectedUsers = "'" + selectedUsers.split(",").join("','") + "'";
       sqlSelectedUser = ` and u.user_id in (${selectedUsers}) `;
     }
-    const sqlWhere = ` u.team_id = '${teamId}' ` + sqlSelectedUser;
-    const sqlTeamMembers = getTeamMemeberSqlQuery(sqlWhere);
+    // tenant model: selected recipients can be any user of the tenant, in this team or not
+    const sqlWhere = ` u.tenantid = ${tenantRepo.tenantOfSqlLiteral(teamId, userAadObjId)} ` + sqlSelectedUser;
+    const sqlTeamMembers = getTeamMemeberSqlQuery(sqlWhere, "value", "title", null, -1, false, null, true);
     result = await db.getDataFromDB(sqlTeamMembers, userAadObjId);
   } catch (err) {
     console.log(err);
@@ -2238,15 +2242,14 @@ const getUserTeamInfoData = async (userAadObjId) => {
   }
   return Promise.resolve(result);
 };
-const getFilterData = async (teamId, source, tenantScope = false) => {
+const getFilterData = async (teamId, source, tenantScope = true, userAadObjId = null) => {
   let result = null;
   let sqlTeamInfo = "";
   try {
-    const safeTeamId = String(teamId ?? "").replace(/'/g, "''");
-    // "All teams" = every user of the team's tenant
-    const scopeSql = tenantScope
-      ? `tenantid = (SELECT TenantId FROM dbo.Team WHERE TeamId = '${safeTeamId}')`
-      : `team_id = '${safeTeamId}'`;
+    // Tenant model: filter values of every user of the tenant (teamId, else the caller, identifies it;
+    // users in no team included). tenantScope is accepted for older callers; same result either way.
+    const tenantOfSql = tenantRepo.tenantOfSqlLiteral(teamId, userAadObjId);
+    const scopeSql = `tenantid = ${tenantOfSql}`;
     // Tenant model: TenantUser has NULL (the old MSTeamsTeamsUsers had '') for a missing city /
     // country / department. The Tab calls .toLowerCase() on these, so always return strings.
     const deptSql = `select distinct ISNULL(LTRIM(RTRIM(department)), '') AS department, ISNULL(LTRIM(RTRIM(city)), '') AS city, ISNULL(LTRIM(RTRIM(country)), '') AS country
@@ -2270,9 +2273,7 @@ SELECT DISTINCT
     ISNULL(LTRIM(RTRIM(LC.CITY)), '') as city,
     ISNULL(LTRIM(RTRIM(LC.COUNTRY)), '') as country
 FROM LOCATION_CONFIGURATION LC
-INNER JOIN vw_LegacyInstallation ID
-    ON LC.TenantId = ID.user_tenant_id
-WHERE ID.TEAM_ID = '${safeTeamId}'
+WHERE LC.TenantId = ${tenantOfSql}
     AND (
         (LC.COUNTRY IS NOT NULL AND LC.COUNTRY <> '')
         OR
@@ -2672,10 +2673,11 @@ const syncOffice365Locations = async (tenantId) => {
   }
 };
 
-const getSuperUsersByTeamId = async (teamId) => {
+const getSuperUsersByTeamId = async (teamId, userAadObjId = null) => {
   let result = null;
   try {
-    const sqlSuperUsers = `select top 1 super_users from vw_LegacyInstallation where team_id = '${teamId}' and super_users <> '' and super_users is not null`;
+    // super users are tenant-wide: read them from the tenant (the team, else the caller, identifies it)
+    const sqlSuperUsers = `select top 1 super_users from vw_LegacyInstallation where user_tenant_id = ${tenantRepo.tenantOfSqlLiteral(teamId, userAadObjId)} and super_users <> '' and super_users is not null`;
     result = await db.getDataFromDB(sqlSuperUsers);
   } catch (err) {
     console.log(err);
@@ -2689,10 +2691,11 @@ const getSuperUsersByTeamId = async (teamId) => {
   }
   return Promise.resolve(result);
 };
-const getCreateIncidentUsersByTeamId = async (teamId) => {
+const getCreateIncidentUsersByTeamId = async (teamId, userAadObjId = null) => {
   let result = null;
   try {
-    const sqlSuperUsers = `select top 1 WHO_CAN_CREATE_INCIDENT from vw_LegacyInstallation where team_id = '${teamId}' and WHO_CAN_CREATE_INCIDENT <> '' and WHO_CAN_CREATE_INCIDENT is not null`;
+    // tenant-wide setting: read it from the tenant (the team, else the caller, identifies it)
+    const sqlSuperUsers = `select top 1 WHO_CAN_CREATE_INCIDENT from vw_LegacyInstallation where user_tenant_id = ${tenantRepo.tenantOfSqlLiteral(teamId, userAadObjId)} and WHO_CAN_CREATE_INCIDENT <> '' and WHO_CAN_CREATE_INCIDENT is not null`;
     result = await db.getDataFromDB(sqlSuperUsers);
   } catch (err) {
     console.log(err);
@@ -4294,12 +4297,10 @@ const updateDataIntoDB = async (sqlUpdate) => {
 };
 
 const isUserPartOfOtherTeamsFn = async (userAadObjId) => {
-  // Checks, is bot installed into other teams
+  // Tenant model: the app is installed for any active user of an installed tenant, in a team or not
+  // (an admin-center install adds the user to the tenant only).
   try {
-    const sql = `select id from vw_LegacyInstallation where uninstallation_date is null and team_id in
-    (select team_id from vw_LegacyTeamsUser where user_aadobject_id = '${userAadObjId}')`;
-    const result = await db.getDataFromDB(sql);
-    return result?.length > 0;
+    return await tenantRepo.isInstalledForUser(userAadObjId);
   } catch (err) {
     processSafetyBotError(
       err,
@@ -4717,19 +4718,21 @@ const getIncDataToCopyInc = async (
       selectedUsers = "'" + selectedUsers.split(",").join("','") + "'";
       sqlSelectedUser = ` and u.user_id in (${selectedUsers}) `;
     }
+    // tenant model: the copied incident's recipients and response targets can be any user of the
+    // tenant, in the incident's team or not
+    const tenantOfSql = tenantRepo.tenantOfSqlLiteral(teamId, userAadObjId);
     const sqlWhereSelectedMembers =
-      ` u.team_id = '${teamId}' ` + sqlSelectedUser;
-    const sqlSelectedMembers = getTeamMemeberSqlQuery(sqlWhereSelectedMembers);
+      ` u.tenantid = ${tenantOfSql} ` + sqlSelectedUser;
+    const sqlSelectedMembers = getTeamMemeberSqlQuery(sqlWhereSelectedMembers, "value", "title", null, -1, false, null, true);
 
-    const sqlWhereResponseMembers = ` u.team_id = '${teamId}' and u.user_aadobject_id in (select user_id from vw_LegacyIncResponseSelectedUsers where inc_id = ${incId})`;
+    const sqlWhereResponseMembers = ` u.tenantid = ${tenantOfSql} and u.user_aadobject_id in (select user_id from vw_LegacyIncResponseSelectedUsers where inc_id = ${incId})`;
     const sqlResponseMembers =
       ` SELECT distinct u.[USER_ID] [value] , u.[USER_NAME] [title], u.user_aadobject_id userAadObjId, 0 isSuperUser,0 iscreateIncidentUser` +
       `, u.conversationId,
     u.DYNAMIC_LOCATION,
     u.LANGUAGE_ID,
-  case when inst.user_id is null then 0 else 1 end isAdmin , city, country, state, department,u.email,u.hasLicense
-  FROM vw_LegacyTeamsUser u
-  left join vw_LegacyInstallation inst on u.user_id = inst.user_id and u.team_id = inst.team_id and inst.uninstallation_date is null ` +
+  case when exists (select 1 from dbo.TenantAdmin ta where ta.TenantUserId = u.id and ta.Role = 'Owner') then 1 else 0 end isAdmin , city, country, state, department,u.email,u.hasLicense
+  FROM vw_LegacyTeamsUser u ` +
       ` WHERE ${sqlWhereResponseMembers} and u.hasLicense = 1 
 ORDER BY u.[USER_NAME]; `;
 

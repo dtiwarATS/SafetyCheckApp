@@ -387,7 +387,11 @@ function applyAuditTrailDisplayFormatting(
   members: type.membersType[] | undefined,
 ): type.AuditTrailRow {
   console.log("Applying display formatting for audit trail row:", row);
-  if (row.fieldKey === "super_users" || row.fieldKey === "WHO_CAN_CREATE_INCIDENT") {
+  if (
+    row.fieldKey === "super_users" ||
+    row.fieldKey === "WHO_CAN_CREATE_INCIDENT" ||
+    row.fieldKey === "EMERGENCY_CONTACTS"
+  ) {
     return {
       ...row,
       from: formatAuditTrailUserList(row.from, members),
@@ -445,6 +449,7 @@ function formatAuditTrailFieldLabel(rawField: string): string {
     NOTIFYNORESPONSEAFTERACKNOWLEDGEMENTMESSAGE:
       "after Notify initiator if no one responds message",
     ALLOWUSERSTOSENDSOSREQUEST: "Allow users to send SOS request",
+    SHOWSOSBUTTON: "Allow users to send SOS request",
   };
 
   return labelByKey[normalized] || rawField;
@@ -2245,7 +2250,7 @@ export const Settings: React.FC<any> = (props) => {
         ? incSelectedTeam.current
         : currentTeamInfo?.teamId || props.teamId;
     const userAadObjId = props.userId;
-    if (!teamId || teamId === "-1" || !userAadObjId) {
+    if (!userAadObjId) {
       return;
     }
     const requestId = ++auditTrailRequestIdRef.current;
@@ -5949,6 +5954,8 @@ export const Settings: React.FC<any> = (props) => {
   };
 
   const renderSosTab = () => {
+    // Teams that can receive the need-assistance message (old personal-install rows have no channel and showed as "-").
+    const sosChannelTeams = (userTeamInfo || []).filter((team) => !!String((team as any).channelId || "").trim());
     const openEmergencyRecipientPopup = () => {
       if (
         userTeamInfo &&
@@ -6087,13 +6094,13 @@ export const Settings: React.FC<any> = (props) => {
         )}
       </Form.Group>
 
-      {userTeamInfo && userTeamInfo.length > 1 && (
+      {sosChannelTeams.length > 1 && (
         <Form.Group className="mb-3">
           <Form.Label id="sos-need-assistance-teams-multiselect-label">
             {t("selectTeamWhereNeedAssistanceMessagesShouldBeSent")}
           </Form.Label>
           <AutoPlacedMultiSelect
-            options={userTeamInfo.map((team) => ({
+            options={sosChannelTeams.map((team) => ({
               label: (team as any).channelName || (team as any).teamName,
               value: (team as any).channelId || (team as any).teamId,
             }))}
@@ -6110,7 +6117,7 @@ export const Settings: React.FC<any> = (props) => {
             }}
             onChange={(selected: any[]) => {
               const selectedValues = selected.map((s) => s.value);
-              const selectedList = userTeamInfo.filter((t) => {
+              const selectedList = sosChannelTeams.filter((t) => {
                 const teamValue = (t as any).channelId || (t as any).teamId;
                 return selectedValues.includes(teamValue);
               });

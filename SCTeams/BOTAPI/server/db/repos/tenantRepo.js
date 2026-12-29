@@ -131,6 +131,37 @@ const getCompanyByTeam = (teamId) =>
 const getTenantIdByTeam = async (teamId) =>
   (await one(`SELECT ${TEAM_TENANT_SQL} AS TenantId`, { teamId: { type: sql.NVarChar(256), value: teamId } }))?.TenantId || null;
 
+/**
+ * Tenant of a request (SQL expression on @teamId and @aad). Users belong to the tenant; a team is optional.
+ * The given team's tenant first, else the user's tenant (a user with no team, e.g. an admin-center install).
+ */
+const TENANT_OF_SQL = `COALESCE(
+  ${TEAM_TENANT_SQL},
+  (SELECT TOP 1 TenantId FROM dbo.TenantUser WHERE AadObjectId = @aad ORDER BY IsActive DESC, TenantUserId))`;
+
+/** Literal form of TENANT_OF_SQL for the legacy string-built queries. */
+const tenantOfSqlLiteral = (teamId, aad) => {
+  const lit = (v) => (v && v !== "null" && v !== "undefined" ? `N'${String(v).replace(/'/g, "''")}'` : "NULL");
+  return TENANT_OF_SQL.replace(/@teamId/g, lit(teamId)).replace(/@aad/g, lit(aad));
+};
+
+const resolveTenantId = async ({ teamId = null, aad = null } = {}) => {
+  const norm = (v) => (v && v !== "null" && v !== "undefined" ? String(v) : null);
+  return (await one(`SELECT ${TENANT_OF_SQL} AS TenantId`, {
+    teamId: { type: sql.NVarChar(256), value: norm(teamId) },
+    aad: { type: sql.NVarChar(64), value: norm(aad) },
+  }, "tenantRepo.resolveTenantId"))?.TenantId || null;
+};
+
+/** The app is installed for a user when they are an active user of a tenant that is not uninstalled (no team needed). */
+const isInstalledForUser = async (aad) =>
+  !!(await one(
+    `SELECT TOP 1 1 AS ok FROM dbo.TenantUser u JOIN dbo.Tenant t ON t.TenantId = u.TenantId
+     WHERE u.AadObjectId = @aad AND u.IsActive = 1 AND t.Status <> 'Uninstalled'`,
+    { aad: { type: sql.NVarChar(64), value: aad || null } },
+    "tenantRepo.isInstalledForUser",
+  ));
+
 const getTenant = (tenantId) => one("SELECT * FROM dbo.Tenant WHERE TenantId = @tenantId", tenantInput(tenantId));
 
 /**
@@ -176,13 +207,19 @@ SELECT @isNew AS isNew;`,
   return { isNew: !!r?.isNew };
 };
 
-/** Marks the tenant uninstalled only when no installed team and no personal install remain. */
+/**
+ * Marks the tenant uninstalled only when no installed team and no personal install remain.
+ * Migrated users have HasPersonalInstall = 0 (the old data had no such flag), so another active user
+ * with a bot chat (ConversationId) also counts as "still installed".
+ */
 const refreshInstallStatus = (tenantId, byAad = null) =>
   q(
     `UPDATE dbo.Tenant SET Status = 'Uninstalled', UninstalledOn = SYSUTCDATETIME(), UninstalledByAadObjectId = @by, UpdatedOn = SYSUTCDATETIME()
      WHERE TenantId = @tenantId AND Status <> 'Uninstalled'
        AND NOT EXISTS (SELECT 1 FROM dbo.Team WHERE TenantId = @tenantId AND IsBotInstalled = 1)
-       AND NOT EXISTS (SELECT 1 FROM dbo.TenantUser WHERE TenantId = @tenantId AND HasPersonalInstall = 1 AND IsActive = 1)`,
+       AND NOT EXISTS (SELECT 1 FROM dbo.TenantUser WHERE TenantId = @tenantId AND IsActive = 1
+                       AND (HasPersonalInstall = 1 OR ConversationId IS NOT NULL)
+                       AND ISNULL(AadObjectId, '') <> ISNULL(@by, '~'))`,
     { ...tenantInput(tenantId), by: { type: sql.NVarChar(64), value: byAad } },
     "tenantRepo.refreshInstallStatus",
   );
@@ -239,6 +276,7 @@ const isSuspended = async (tenantId) =>
 
 module.exports = {
   SETTING_COLUMNS, TENANT_COLUMNS, USAGE_COLUMNS,
-  TEAM_TENANT_SQL, getCompany, getCompanyByTeam, getTenantIdByTeam, getTenant, ensureTenant, refreshInstallStatus,
+  TEAM_TENANT_SQL, TENANT_OF_SQL, tenantOfSqlLiteral, resolveTenantId, isInstalledForUser,
+  getCompany, getCompanyByTeam, getTenantIdByTeam, getTenant, ensureTenant, refreshInstallStatus,
   updateSettings, updateTenantFlags, incrementUsage, isSuspended,
 };

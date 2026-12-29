@@ -721,12 +721,22 @@ class BotActivityHandler extends TeamsActivityHandler {
             } catch (err) {
               console.log({ err: err });
             }
-            if (userData != null && userData.length > 0) {
+            // An install of the app for this user (admin center or the user) has our bot in membersAdded.
+            // Install: new or existing, the user goes through the tenant upsert below (tenant + user link).
+            // Any other personal conversation update of a known user: only keep the 1:1 chat fresh.
+            const botWasAdded = (acvtivityData.membersAdded || []).some((m) =>
+              String(m?.id || "").includes(process.env.MicrosoftAppId),
+            );
+            if (userData != null && userData.length > 0 && !botWasAdded) {
               try {
-                await tenantUserRepo.updateByAad(userData[0].tenantid, userAadObjectId, {
-                  HasPersonalInstall: 1,
-                  conversationId: acvtivityData.conversation.id,
-                });
+                await tenantUserRepo.updateByAad(
+                  acvtivityData.channelData?.tenant?.id || userData[0].tenantid,
+                  userAadObjectId,
+                  {
+                    HasPersonalInstall: 1,
+                    conversationId: acvtivityData.conversation.id,
+                  },
+                );
               } catch (err) {
                 console.log({ err: err });
               }
@@ -840,168 +850,33 @@ class BotActivityHandler extends TeamsActivityHandler {
                   var isInstalledInTeam = true;
 
                   try {
-                    // Parallelize independent operations to minimize delay
-                    const [isInstalledResult, companyDataofSameTenantId] =
-                      await Promise.all([
-                        incidentService.isBotInstalledInTeam(userAadObjectId),
-                        getCompanyDataByTenantId(
-                          acvtivityData.channelData.tenant.id,
-                          `and AVAILABLE_FOR='Tenant'`,
-                        ),
-                      ]);
-
-                    ({ isInstalledInTeam } = isInstalledResult);
-                    console.log({ isInstalledInTeam: isInstalledInTeam });
-
-                    try {
-                      // processSafetyBotError(
-                      //   new Error(
-                      //     `DIAGNOSTIC: companyDataofSameTenantId exists: ${!!companyDataofSameTenantId?.length}`,
-                      //   ),
-                      //   "",
-                      //   acvtivityData.from?.name || "",
-                      //   acvtivityData.from?.aadObjectId || "",
-                      //   JSON.stringify({
-                      //     step: "after_getMember",
-                      //     companyDataofSameTenantId,
-                      //   }),
-                      // );
-                    } catch (err) {
-                      console.log({ err: err });
-                    }
-                    // Tenant-first: the user is stored once per tenant (no copy into every team).
+                    // Tenant model, personal (admin-center) install: store the tenant and the
+                    // tenant <-> user link only. No copy into every team: users belong to the tenant,
+                    // a team link exists only for real team members (team install / roster sync).
                     const personalTenantId = acvtivityData.channelData.tenant.id;
-                    await tenantRepo.ensureTenant({
+                    const { isNew: isNewTenant } = await tenantRepo.ensureTenant({
                       tenantId: personalTenantId,
                       serviceUrl: acvtivityData.serviceUrl,
                       source: "Personal",
                       installer: adminUserInfo,
                     });
-                    await tenantUserRepo.upsertMembers(personalTenantId, [adminUserInfo], {
+                    const savedUsers = await tenantUserRepo.upsertMembers(personalTenantId, [adminUserInfo], {
                       source: "Personal",
                       personalInstall: true,
                       conversationId: acvtivityData.conversation.id,
                     });
-                    await accessRepo.rebalanceSeats(personalTenantId);
-                    if (companyDataofSameTenantId.length > 0) {
-                      teamname = companyDataofSameTenantId[0].team_name;
-
-                      // Send welcome message asynchronously (fire-and-forget to minimize delay)
-                      if (teamname != "" && teamname !== "none") {
-                        (async () => {
-                          try {
-                            // const welcomeMessageCard =
-                            //   await getWelcomeMessageCardformpersonal(teamname);
-                            // await sendDirectMessageCard(
-                            //   context,
-                            //   acvtivityData.from,
-                            //   welcomeMessageCard,
-                            // );
-                          } catch (welcomeErr) {
-                            processSafetyBotError(
-                              welcomeErr,
-                              "",
-                              adminUserInfo.name,
-                              userAadObjectId,
-                              `error sending welcome message in personal scope - teamname: ${teamname}`,
-                            );
-                          }
-                        })();
+                    // First install for the tenant (it was created just now): this user becomes the
+                    // tenant admin (Owner), as a team installer does. Later personal installs add users only.
+                    if (isNewTenant) {
+                      const installerAad = adminUserInfo.aadObjectId ?? adminUserInfo.objectId ?? userAadObjectId;
+                      const installerRow = (savedUsers || []).find((u) => u.AadObjectId === installerAad);
+                      if (installerRow) {
+                        await accessRepo.addOwner(personalTenantId, installerRow.TenantUserId, installerAad);
                       }
-                    } else {
-                      //                       try {
-                      //                         const personalTeamId = `${Date.now()}${Math.floor(
-                      //                           1000 + Math.random() * 9000,
-                      //                         )}`;
-                      //                         const companyDataObj = getCompaniesDataJSON(
-                      //                           context,
-                      //                           adminUserInfo,
-                      //                           personalTeamId,
-                      //                           "",
-                      //                         );
-                      //                         await insertCompanyData(
-                      //                           companyDataObj,
-                      //                           [adminUserInfo],
-                      //                           conversationType,
-                      //                         );
-                      //                         // InsertCompanyData uses blank team_id for personal installs.
-                      //                         // Update that record to a numeric team_id so it can be referenced consistently.
-                      //                         const updateInstallationSql = `UPDATE vw_LegacyInstallation
-                      // SET team_id = '${personalTeamId}',AVAILABLE_FOR='Tenant'
-                      // WHERE user_obj_id = '${adminUserInfo.aadObjectId ?? adminUserInfo.objectId}'
-                      //   AND (team_id IS NULL OR team_id = '');`;
-                      //                         await insertData(
-                      //                           updateInstallationSql,
-                      //                           userAadObjectId,
-                      //                           "",
-                      //                           "personal scope - update installation team_id",
-                      //                         );
-                      //                         const sql = `
-                      // DECLARE @userLimit INT, @licensedUsed INT;
-                      // -- Get license info
-                      // SELECT TOP 1
-                      //     @userLimit = B.UserLimit,
-                      //     @licensedUsed = (
-                      //         SELECT COUNT(DISTINCT user_aadobject_id)
-                      //         FROM dbo.vw_LegacyTeamsUser
-                      //         WHERE tenantid = '${adminUserInfo.tenantId}'
-                      //           AND hasLicense = 1
-                      //           AND team_id = '${personalTeamId}'
-                      //     )
-                      // FROM dbo.vw_LegacyInstallation A
-                      // LEFT JOIN dbo.vw_LegacySubscription B
-                      //     ON A.SubscriptionDetailsId = B.id
-                      // WHERE team_id = '${personalTeamId}';
-                      // -- Merge: Insert if not exists, update if exists
-                      // MERGE INTO vw_LegacyTeamsUser WITH (HOLDLOCK) AS target
-                      // USING (VALUES
-                      //     (
-                      //         '${personalTeamId}',
-                      //         '${adminUserInfo.aadObjectId ?? adminUserInfo.objectId}',
-                      //         '${adminUserInfo.id}',
-                      //         N'${adminUserInfo.name.replace(/'/g, "''")}',
-                      //         '${adminUserInfo.tenantId}',
-                      //         '${adminUserInfo.userRole}',
-                      //         '${acvtivityData.conversation.id}',
-                      //         '${adminUserInfo.email}',
-                      //          1 -- In personal scope, we can directly assign a license since there's no team limit
-                      //     )
-                      // ) AS source
-                      // (
-                      //     team_id, user_aadobject_id, user_id, user_name, tenantid, userRole, conversationId, email, hasLicense
-                      // )
-                      // ON target.user_aadobject_id = source.user_aadobject_id
-                      //    AND target.team_id = source.team_id
-                      // WHEN MATCHED THEN
-                      //     UPDATE SET
-                      //         user_id = source.user_id,
-                      //         conversationId = source.conversationId,
-                      //         hasLicense = 1 -- Ensure license is assigned in personal scope
-                      // WHEN NOT MATCHED THEN
-                      //     INSERT (team_id, user_aadobject_id, user_id, user_name, tenantid, userRole, conversationId, email, hasLicense)
-                      //     VALUES (source.team_id, source.user_aadobject_id, source.user_id, source.user_name, source.tenantid, source.userRole, source.conversationId, source.email, source.hasLicense);
-                      // `;
-                      //                         await insertData(
-                      //                           sql,
-                      //                           userAadObjectId,
-                      //                           "",
-                      //                           "personal scope - no tenant install",
-                      //                         );
-                      //                         await bot.sendIntroductionMessage(
-                      //                           context,
-                      //                           acvtivityData.from,
-                      //                         );
-                      //                       } catch (err) {
-                      //                         processSafetyBotError(
-                      //                           err,
-                      //                           "",
-                      //                           adminUserInfo.name,
-                      //                           userAadObjectId,
-                      //                           "error in personal scope install - no tenant data",
-                      //                         );
-                      //                         throw err;
-                      //                       }
                     }
+                    await accessRepo.rebalanceSeats(personalTenantId);
+
+                    // No welcome / introduction message on a personal install (decided).
                   } catch (err) {
                     processSafetyBotError(
                       err,
