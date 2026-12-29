@@ -39,7 +39,7 @@ try{
   const u20=await tenantUserRepo.getByAad(TID,"aad-20"); ok(u20 && u20.HasPersonalInstall && u20.conversationId==="a:conv20","policy user stored with conversation, no team");
   // settings + company shape
   ok(await tenantRepo.updateSettings(TID,{send_sms:1,PHONE_FIELD:"mobilePhone",bogus:1},"aad-1")===1,"updateSettings with legacy keys");
-  await accessRepo.setAdmins(TID,"aad-2, aad-3");
+  ok(await accessRepo.setAdmins(TID,"aad-2, aad-3","aad-1")===true,"setAdmins: saver (owner aad-1) kept");
   await tenantRepo.incrementUsage(TID,"sent_sms_count",3);
   const c=await tenantRepo.getCompany(TID,TEAM);
   ok(c.send_sms===true && c.PHONE_FIELD==="mobilePhone" && c.sent_sms_count===3 && c.team_id===TEAM && c.SubscriptionType===1,"getCompany legacy shape");

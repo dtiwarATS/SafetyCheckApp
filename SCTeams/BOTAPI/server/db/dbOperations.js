@@ -519,8 +519,7 @@ const updateSuperUserData = async (userId, teamId, selectedUserStr = "") => {
   try {
     const tenantId = await tenantRepo.getTenantIdByTeam(teamId);
     if (tenantId) {
-      await accessRepo.setAdmins(tenantId, selectedUserStr, userId);
-      isUpdated = true;
+      isUpdated = await accessRepo.setAdmins(tenantId, selectedUserStr, userId);
     }
   } catch (err) {
     console.log(err);

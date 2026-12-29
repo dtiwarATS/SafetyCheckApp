@@ -9,7 +9,7 @@ const Incident = require("../models/Incident");
 const sql = require("mssql");
 const { getActivePoolPromise } = require("../db/dbContext");
 const db = require("../db");
-const { incidentRepo, tenantRepo, sosRepo } = require("../db/repos");
+const { incidentRepo, tenantRepo, sosRepo, accessRepo } = require("../db/repos");
 const { getCron, getNextRecurrenceRunAtUTC } = require("../utils");
 const { formatedDate } = require("../utils/index");
 const {
@@ -3495,10 +3495,12 @@ const IncidentMessagesNotificationFor = async (
 const setSuperAdmin = async (superAdmins, teamId, userAadObjId) => {
   let result = null;
   try {
-    const qry = `update vw_LegacyInstallation set super_users = '${superAdmins}', LAST_UPDATED_BY = '${userAadObjId}' where team_id='${teamId}' `;
-    console.log({ qry });
-    await db.getDataFromDB(qry);
-    result = "success";
+    // Tenant admins (Owners included) through accessRepo: only an admin may change the list,
+    // the saver stays an admin and the tenant always keeps at least one.
+    const tenantId = await tenantRepo.getTenantIdByTeam(teamId);
+    if (tenantId && (await accessRepo.isAdmin(tenantId, userAadObjId))) {
+      if (await accessRepo.setAdmins(tenantId, superAdmins, userAadObjId)) result = "success";
+    }
   } catch (err) {
     console.log(err);
     processSafetyBotError(err, teamId, "", "", "error in setSuperAdmin");
