@@ -1364,7 +1364,12 @@ const handlerForSafetyBotTab = (app) => {
     try {
       const teamInfo = await incidentService.getUserTeamInfoData(userObjId);
       var memberqery = "";
-      memberqery = `select * from dbo.vw_LegacyTeamsUser where team_id in(select team_id from dbo.vw_LegacyInstallation where user_obj_id='${userObjId}' and IS_APP_PERMISSION_GRANTED is NOT NULL)`;
+      // tenant model: every active user of the caller's tenant (in a team or not), one row per user
+      const safeUserObjId = String(userObjId || "").replace(/'/g, "''");
+      memberqery = `select u.AadObjectId AS user_aadobject_id, u.BotUserId AS user_id, u.DisplayName AS user_name, u.TenantId AS tenantid
+        from dbo.TenantUser u
+        where u.IsActive = 1 and u.TenantId in (select user_tenant_id from dbo.vw_LegacyInstallation
+          where user_obj_id = N'${safeUserObjId}' and IS_APP_PERMISSION_GRANTED is NOT NULL)`;
       var teamsMembers = await db.getDataFromDB(memberqery, userObjId);
       let userAadObjIds = teamsMembers.map((x) => x.user_aadobject_id);
       if (teamInfo[0]?.length && teamInfo) {
@@ -1910,8 +1915,9 @@ const handlerForSafetyBotTab = (app) => {
     const userAadObjId = req.query.userAadObjId;
     try {
       const tabObj = new tab.AreYouSafeTab();
-      // scope=tenant: "All teams" in Create Incident (every user of the tenant)
-      const teamsMember = await tabObj.getTeamMembers(teamId, userAadObjId, req.query.scope === "tenant");
+      // Tenant model: every user of the tenant (teamId or the caller identifies it).
+      // filterTeamId = only that team's members. scope=tenant is still accepted (same result).
+      const teamsMember = await tabObj.getTeamMembers(teamId, userAadObjId, true, req.query.filterTeamId || null);
       res.send(teamsMember);
     } catch (err) {
       processSafetyBotError(
@@ -4429,7 +4435,8 @@ const handlerForSafetyBotTab = (app) => {
 
     const source = req.query.source || "office365";
     const tabObj = new tab.AreYouSafeTab();
-    const filterData = await tabObj.getFilterData(teamId, source, req.query.scope === "tenant");
+    // tenant-wide (teamId, else the caller, identifies the tenant)
+    const filterData = await tabObj.getFilterData(teamId, source, true, req.query.userAadObjId || null);
     res.send(filterData);
   });
 
@@ -7451,35 +7458,29 @@ WHERE AST.id = @incidentId;
       const pool = await poolPromise;
       const sql = require("mssql");
 
+      // Tenant model: locations of every active user of the tenant (teamId, else the caller, identifies
+      // it; users in no team included). Before, this read the users of ALL tenants.
+      const { TENANT_OF_SQL } = require("./db/repos/tenantRepo");
       let combinedQuery = `
-        SELECT COUNTRY, CITY, STATE, DEPARTMENT
-        FROM dbo.vw_LegacyTeamsUser
-        WHERE 
-            COUNTRY IS NOT NULL AND LTRIM(RTRIM(COUNTRY)) <> ''
-        AND CITY IS NOT NULL AND LTRIM(RTRIM(CITY)) <> ''
-        AND STATE IS NOT NULL AND LTRIM(RTRIM(STATE)) <> ''
-        AND DEPARTMENT IS NOT NULL AND LTRIM(RTRIM(DEPARTMENT)) <> '';`;
+        DECLARE @tid nvarchar(64) = ${TENANT_OF_SQL};
+        SELECT DISTINCT u.Country AS COUNTRY, u.City AS CITY, u.State AS STATE, u.Department AS DEPARTMENT
+        FROM dbo.TenantUser u
+        WHERE u.TenantId = @tid AND u.IsActive = 1
+        AND u.Country IS NOT NULL AND LTRIM(RTRIM(u.Country)) <> ''
+        AND u.City IS NOT NULL AND LTRIM(RTRIM(u.City)) <> ''
+        AND u.State IS NOT NULL AND LTRIM(RTRIM(u.State)) <> ''
+        AND u.Department IS NOT NULL AND LTRIM(RTRIM(u.Department)) <> '';`;
 
       if (userAadObjId) {
+        // tenant setting (Office 365 integration), not "a team of mine has it on"
         combinedQuery += `
-        SELECT 
-            CASE 
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM dbo.vw_LegacyInstallation mid
-                    JOIN dbo.vw_LegacyTeamsUser tu
-                        ON tu.TEAM_ID = mid.TEAM_ID
-                    WHERE mid.FILTER_ENABLED = 1
-                      AND tu.user_aadobject_id = @userAadObjId
-                )
-                THEN 1 ELSE 0
-            END AS FILTER_ENABLED;`;
+        SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.TenantSetting s WHERE s.TenantId = @tid AND s.LocationFilterEnabled = 1)
+                    THEN 1 ELSE 0 END AS FILTER_ENABLED;`;
       }
 
       const request = pool.request();
-      if (userAadObjId) {
-        request.input("userAadObjId", sql.NVarChar, userAadObjId);
-      }
+      request.input("teamId", sql.NVarChar(256), teamId || null);
+      request.input("aad", sql.NVarChar(64), userAadObjId || null);
 
       const result = await request.query(combinedQuery);
 

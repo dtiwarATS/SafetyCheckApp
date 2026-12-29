@@ -487,12 +487,17 @@ class AreYouSafeTab {
     const useAadObjId = await incidentService.getenablecheck(teamId);
   };
 
-  getTeamMembers = async (teamId, userAadObjId, tenantScope = false) => {
+  /**
+   * Users of the tenant (tenant model: a user belongs to the tenant, a team link is optional).
+   * teamId, else the caller (userAadObjId), identifies the tenant; filterTeamId narrows the list to
+   * that team's members. tenantScope is accepted for older callers; the list is tenant-wide either way.
+   */
+  getTeamMembers = async (teamId, userAadObjId, tenantScope = true, filterTeamId = null) => {
     let teamsMembers = null;
     try {
-      let teamsMembersWithsSuperUserFlag = null;
-      if (teamId != null && teamId != "null") {
-        const superUsers = await incidentService.getSuperUsersByTeamId(teamId);
+      if (teamId == "null" || teamId == "undefined" || teamId === "") teamId = null;
+      {
+        const superUsers = await incidentService.getSuperUsersByTeamId(teamId, userAadObjId);
         let superUsersLeftJoinQuery = null;
         if (superUsers.length > 0) {
           const superUsersArr = superUsers[0]["super_users"]
@@ -515,7 +520,7 @@ class AreYouSafeTab {
         }
         let CreateIncidentUsersLeftJoinQuery = null;
         const CreateIncidentUsers =
-          await incidentService.getCreateIncidentUsersByTeamId(teamId);
+          await incidentService.getCreateIncidentUsersByTeamId(teamId, userAadObjId);
         if (
           CreateIncidentUsers.length > 0 &&
           CreateIncidentUsers[0]["WHO_CAN_CREATE_INCIDENT"] != null &&
@@ -549,41 +554,8 @@ class AreYouSafeTab {
           superUsersLeftJoinQuery,
           CreateIncidentUsersLeftJoinQuery,
           tenantScope,
+          filterTeamId,
         );
-      } else if (teamId == null || teamId == "null") {
-        var memberqery = `SELECT 
-    MIN(tu.id) AS id,
-    MIN(tu.team_id) AS team_id,
-    tu.user_aadobject_id,
-    MIN(tu.user_id) AS value,
-    MIN(tu.user_name) AS title,
-    MIN(tu.email) AS email,
-    MIN(tu.DYNAMIC_LOCATION) AS DYNAMIC_LOCATION,
-    tu.LANGUAGE_ID,
-    tu.conversationId,
-    CASE 
-        WHEN tu.user_aadobject_id = '${userAadObjId}'
-             AND EXISTS (
-                 SELECT 1
-                 FROM dbo.vw_LegacyInstallation mid
-                 WHERE mid.WHO_CAN_CREATE_INCIDENT IS NOT NULL
-                   AND mid.WHO_CAN_CREATE_INCIDENT <> ''
-                   AND mid.WHO_CAN_CREATE_INCIDENT LIKE '%${userAadObjId}%'
-             )
-        THEN CAST(1 AS BIT)
-        ELSE CAST(0 AS BIT)
-    END AS iscreateIncidentUser
-FROM dbo.vw_LegacyTeamsUser tu
-WHERE tu.team_id IN (
-    SELECT team_id
-    FROM dbo.vw_LegacyTeamsUser
-    WHERE user_aadobject_id = '${userAadObjId}'
-)
-GROUP BY tu.user_aadobject_id,tu.LANGUAGE_ID,tu.conversationId
-ORDER BY email;
-`;
-
-        teamsMembers = await db.getDataFromDB(memberqery, userAadObjId);
       }
       // else if (userAadObjId != null && userAadObjId != "null") {
       //   teamsMembers = await incidentService.getAllTeamMembersByUserAadObjId(userAadObjId);
@@ -623,13 +595,18 @@ ORDER BY email;
   GetAllMembersByTenantid = async (Tenantid) => {
     let teamsMembers = null;
     try {
-      var memberqery = `
-select user_name as title,user_aadobject_id as userAadObjId ,USER_ID as value,STATE as state, CITY as city,COUNTRY as country, DEPARTMENT as department,hasLicense as hasLicense ,email,conversationId,0 AS isAdmin,
-    0 AS isSuperUser from dbo.vw_LegacyTeamsUser where tenantid= '${Tenantid}' and hasLicense=1
-
-;
-`;
-      teamsMembers = await db.getDataFromDB(memberqery, "");
+      // one row per tenant user (the legacy view has one row per user per team, so users in
+      // several teams came back several times); users in no team are included
+      const memberqery = `
+select u.DisplayName as title, u.AadObjectId as userAadObjId, u.BotUserId as value, u.State as state, u.City as city,
+    u.Country as country, u.Department as department, u.HasLicense as hasLicense, u.Email as email,
+    u.ConversationId as conversationId, 0 AS isAdmin, 0 AS isSuperUser
+from dbo.TenantUser u
+where u.TenantId = @tenantId and u.IsActive = 1 and u.HasLicense = 1
+order by u.DisplayName;`;
+      const { sql: mssql, q } = require("../db/repos/sql");
+      teamsMembers = await q(memberqery, { tenantId: { type: mssql.NVarChar(64), value: Tenantid || null } },
+        "areYouSafeTab.GetAllMembersByTenantid");
     } catch (err) {
       processSafetyBotError(err, Tenantid, "", "", "error in getTeamMembers");
     }
@@ -2123,10 +2100,10 @@ select user_name as title,user_aadobject_id as userAadObjId ,USER_ID as value,ST
     return Promise.resolve(userTeamInfo);
   };
 
-  getFilterData = async (teamId, source, tenantScope = false) => {
+  getFilterData = async (teamId, source, tenantScope = true, userAadObjId = null) => {
     let filterData = null;
     try {
-      filterData = await incidentService.getFilterData(teamId, source, tenantScope);
+      filterData = await incidentService.getFilterData(teamId, source, tenantScope, userAadObjId);
     } catch (err) {
       processSafetyBotError(err, "", "", "", "error in getFilterData");
     }
