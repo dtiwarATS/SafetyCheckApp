@@ -333,6 +333,9 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
   const SOS_LAZY_BATCH_SIZE = 25;
   const [sosSearchQuery, setSosSearchQuery] = useState("");
   const [sosStatusFilter, setSosStatusFilter] = useState<"all" | "open" | "closed">("all");
+  const [selectedSosIds, setSelectedSosIds] = useState<Set<number>>(new Set());
+  const [bulkCloseDialogOpen, setBulkCloseDialogOpen] = useState(false);
+  const [bulkCloseLoading, setBulkCloseLoading] = useState(false);
   const [visibleCount, setVisibleCount] = useState(SOS_LAZY_BATCH_SIZE);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
@@ -532,6 +535,65 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
       return haystack.includes(q);
     });
   }, [scopedAssistanceData, sosStatusFilter, sosSearchQuery]);
+
+  const isSosClosedStatus = (status: any) =>
+    String(status || "").toLowerCase() === "closed";
+
+  const selectableSosRows = useMemo(() => {
+    if (!isAdminUser) return [];
+    return filteredAssistanceData.filter(
+      (message: any) => !isSosClosedStatus(message?.status),
+    );
+  }, [filteredAssistanceData, isAdminUser]);
+
+  const selectableSosIdSet = useMemo(
+    () => new Set(selectableSosRows.map((message: any) => Number(message.id))),
+    [selectableSosRows],
+  );
+
+  useEffect(() => {
+    setSelectedSosIds((prev) => {
+      if (prev.size === 0) return prev;
+      let changed = false;
+      const next = new Set<number>();
+      prev.forEach((id) => {
+        if (selectableSosIdSet.has(id)) {
+          next.add(id);
+        } else {
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  }, [selectableSosIdSet]);
+
+  const selectedSosCount = selectedSosIds.size;
+  const allSelectableSosSelected =
+    selectableSosRows.length > 0 &&
+    selectableSosRows.every((message: any) =>
+      selectedSosIds.has(Number(message.id)),
+    );
+  const someSelectableSosSelected =
+    selectedSosCount > 0 && !allSelectableSosSelected;
+
+  const toggleSosRowSelection = (sosId: number, checked: boolean) => {
+    setSelectedSosIds((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(sosId);
+      else next.delete(sosId);
+      return next;
+    });
+  };
+
+  const toggleSelectAllSosRows = (checked: boolean) => {
+    if (!checked) {
+      setSelectedSosIds(new Set());
+      return;
+    }
+    setSelectedSosIds(
+      new Set(selectableSosRows.map((message: any) => Number(message.id))),
+    );
+  };
 
   const totalRecords = filteredAssistanceData.length;
   const hasMoreRows = visibleCount < totalRecords;
@@ -837,7 +899,7 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
     }
   };
 
-  const closeassistancestatus = (
+  const requestCloseSos = (
     closedbyuser: any,
     AssistanceData: any,
     assistanceuserId: any,
@@ -850,7 +912,31 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
   ) => {
     const ts = formatedDate("MM-dd-yyyy hh:mm tt", undefined, true);
     const url = `${tabConfig.serviceUrl}/areyousafetabhandler/updatesosassistancestatus/?closedbyuser=${closedbyuser}&closedByUserName=${userName}&assistId=${AssistanceData}&assistanceuserId=${assistanceuserId}&ts=${ts}&assistanceuseraadobjectid=${assistanceuseraadobjectid}&assistanceusername=${assistanceusername}&serviceurl=${serviceurl}&tenentid=${tenentid}&comment=${comment}`;
-    axios.put(url, { comment: comment }).then((res) => {
+    return axios.put(url, { comment: comment });
+  };
+
+  const closeassistancestatus = (
+    closedbyuser: any,
+    AssistanceData: any,
+    assistanceuserId: any,
+    comment: any,
+    assistanceuseraadobjectid: any,
+    assistanceusername: any,
+    serviceurl: any,
+    tenentid: any,
+    userName: any,
+  ) => {
+    requestCloseSos(
+      closedbyuser,
+      AssistanceData,
+      assistanceuserId,
+      comment,
+      assistanceuseraadobjectid,
+      assistanceusername,
+      serviceurl,
+      tenentid,
+      userName,
+    ).then((res) => {
       if (res?.data) {
         setOpenPopoverIdx(null);
         setShowSOSClosedSuccessSentNotification(true);
@@ -861,7 +947,78 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
       }
     });
   };
-  const sosTableMinWidth = isAdminUser ? "1220px" : "700px";
+
+  const closeSelectedSosRequests = async () => {
+    const team = props?.UserTeamData?.[0];
+    const rowsToClose = selectableSosRows.filter((message: any) =>
+      selectedSosIds.has(Number(message.id)),
+    );
+    if (!team || rowsToClose.length === 0) {
+      setBulkCloseDialogOpen(false);
+      return;
+    }
+
+    setBulkCloseLoading(true);
+    const failedIds: number[] = [];
+    const concurrency = 3;
+    let nextIndex = 0;
+
+    const closeOne = async (message: any) => {
+      try {
+        const res = await requestCloseSos(
+          props.userId,
+          message.id,
+          message.user_id,
+          message.comments,
+          message.user_aadobject_id,
+          message.UserName,
+          team.serviceUrl,
+          team.tenant_id,
+          props?.userName,
+        );
+        if (!res?.data) {
+          failedIds.push(Number(message.id));
+        }
+      } catch {
+        failedIds.push(Number(message.id));
+      }
+    };
+
+    const workers = Array.from(
+      { length: Math.min(concurrency, rowsToClose.length) },
+      async () => {
+        while (nextIndex < rowsToClose.length) {
+          const currentIndex = nextIndex;
+          nextIndex += 1;
+          await closeOne(rowsToClose[currentIndex]);
+        }
+      },
+    );
+
+    await Promise.all(workers);
+    setBulkCloseLoading(false);
+    setBulkCloseDialogOpen(false);
+
+    if (failedIds.length === 0) {
+      setSelectedSosIds(new Set());
+      setShowSOSClosedSuccessSentNotification(true);
+    } else {
+      setSelectedSosIds(new Set(failedIds));
+      showError(
+        t("failedToCloseSelectedSosRequests") ||
+          "Some SOS requests could not be closed. Please try again.",
+        t("closeRequests") || "Close requests",
+      );
+    }
+
+    polling.refreshAssistanceData().catch(() => {
+      // Best-effort refresh; polling will reconcile shortly anyway.
+    });
+  };
+
+  const sosTableMinWidth = isAdminUser ? "1268px" : "700px";
+  const sosTableColSpan =
+    (visibleColumns.length || 1) + (isAdminUser ? 1 : 0);
 
   const buildHistoryEvents = useCallback(
     (item: any): SosHistoryEvent[] => {
@@ -1711,6 +1868,15 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                         {`Closed (${statusCounts.closed})`}
                       </Option>
                     </Dropdown>
+                    {isAdminUser && selectedSosCount > 0 && (
+                      <Button
+                        appearance="secondary"
+                        onClick={() => setBulkCloseDialogOpen(true)}
+                        disabled={bulkCloseLoading}
+                      >
+                        {`${t("closeRequests") || "Close requests"} (${selectedSosCount})`}
+                      </Button>
+                    )}
                   </div>
 
                   <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -1891,7 +2057,7 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                       border: 0,
                     }}
                   >
-                    Use Tab to move through table headers, cells, and action buttons. Use Enter or Space on Close and History actions.
+                    Use Tab to move through table headers, cells, and action buttons. Use Enter or Space on Close and History actions. Admins can select open SOS requests with the checkboxes.
                   </div>
                   <div
                     aria-live="polite"
@@ -1919,6 +2085,32 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                       }}
                     >
                       <TableRow style={{ background: tokens.colorNeutralBackground3 }}>
+                        {isAdminUser && (
+                          <TableHeaderCell
+                            style={{ width: "44px", minWidth: "44px", textAlign: "center" }}
+                            tabIndex={0}
+                          >
+                            <Checkbox
+                              aria-label={
+                                t("selectAllOpenSosRequests") ||
+                                "Select all open SOS requests"
+                              }
+                              checked={
+                                allSelectableSosSelected
+                                  ? true
+                                  : someSelectableSosSelected
+                                    ? "mixed"
+                                    : false
+                              }
+                              disabled={
+                                selectableSosRows.length === 0 || bulkCloseLoading
+                              }
+                              onChange={(_, data) =>
+                                toggleSelectAllSosRows(!!data.checked)
+                              }
+                            />
+                          </TableHeaderCell>
+                        )}
                         {isColumnVisible("initiatedBy") && (
                           <TableHeaderCell style={{ width: "120px" }} tabIndex={0}>
                             {t("initiatedBy")}
@@ -1996,7 +2188,7 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                       {visibleRows.length === 0 ? (
                         <TableRow>
                           <TableCell
-                            colSpan={visibleColumns.length || 1}
+                            colSpan={sosTableColSpan}
                             style={{
                               textAlign: "center",
                               padding: "28px 16px",
@@ -2019,8 +2211,37 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                           </TableCell>
                         </TableRow>
                       ) : (
-                      visibleRows?.map((message: any, idx: any) => (
-                        <TableRow key={message.id} className="backcolorwhite">
+                      visibleRows?.map((message: any, idx: any) => {
+                        const sosId = Number(message.id);
+                        const isOpenSos = !isSosClosedStatus(message?.status);
+                        const isSelected = selectedSosIds.has(sosId);
+                        return (
+                        <TableRow
+                          key={message.id}
+                          className={
+                            isSelected
+                              ? "backcolorwhite sos-request-row-selected"
+                              : "backcolorwhite"
+                          }
+                        >
+                          {isAdminUser && (
+                            <TableCell
+                              tabIndex={0}
+                              className="sosGridCell"
+                              style={{ width: "44px", minWidth: "44px", textAlign: "center" }}
+                            >
+                              {isOpenSos ? (
+                                <Checkbox
+                                  aria-label={`${t("selectSosRequest") || "Select SOS request"} ${message.UserName || ""}`}
+                                  checked={isSelected}
+                                  disabled={bulkCloseLoading}
+                                  onChange={(_, data) =>
+                                    toggleSosRowSelection(sosId, !!data.checked)
+                                  }
+                                />
+                              ) : null}
+                            </TableCell>
+                          )}
                           {isColumnVisible("initiatedBy") && (
                             <TableCell
                               tabIndex={0}
@@ -2445,7 +2666,8 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                             </TableCell>
                           )}
                         </TableRow>
-                      ))
+                        );
+                      })
                       )}
                     </TableBody>
                   </Table>
@@ -2500,6 +2722,68 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
           </Toast>
         </ToastContainer>{" "}
         <ErrorDialogComponent />
+        <Dialog
+          open={bulkCloseDialogOpen}
+          onOpenChange={(_, data) => {
+            if (!bulkCloseLoading) setBulkCloseDialogOpen(data.open);
+          }}
+        >
+          <DialogSurface>
+            <DialogBody>
+              <DialogTitle>
+                {t("closeSOSRequests") || "Close SOS Requests?"}
+              </DialogTitle>
+              <DialogContent>
+                {(() => {
+                  const closeSelectedTemplate =
+                    t("youAreAboutToCloseSelectedSOSRequests") ||
+                    "You are about to close {count} selected SOS requests.";
+                  const [beforeCount, afterCount = ""] =
+                    closeSelectedTemplate.split("{count}");
+                  return (
+                    <p style={{ margin: "0 0 12px" }}>
+                      {beforeCount}
+                      <b>{selectedSosCount}</b>
+                      {afterCount}
+                    </p>
+                  );
+                })()}
+                <p style={{ margin: 0 }}>
+                  {t(
+                    "thisWillNotifyEachRespectiveUserThatTheirSOSRequestHasBeenClosed",
+                  ) ||
+                    "This will notify each respective user that their SOS request has been closed."}
+                </p>
+                <p style={{ margin: 0 }}>
+                  {t("doYouWantToProceed") || "Do you want to proceed?"}
+                </p>
+              </DialogContent>
+              <DialogActions>
+                <Button
+                  appearance="secondary"
+                  disabled={bulkCloseLoading}
+                  onClick={() => setBulkCloseDialogOpen(false)}
+                >
+                  {t("no")}
+                </Button>
+                <Button
+                  appearance="primary"
+                  style={{ marginLeft: "8px" }}
+                  disabled={bulkCloseLoading || selectedSosCount === 0}
+                  onClick={() => {
+                    closeSelectedSosRequests();
+                  }}
+                >
+                  {bulkCloseLoading ? (
+                    <Spinner size="tiny" label={t("loading")} />
+                  ) : (
+                    t("yes")
+                  )}
+                </Button>
+              </DialogActions>
+            </DialogBody>
+          </DialogSurface>
+        </Dialog>
         <Dialog
           open={OpenHistory}
           onOpenChange={(e, data) => {

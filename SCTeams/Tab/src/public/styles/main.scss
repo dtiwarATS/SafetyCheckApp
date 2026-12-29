@@ -4549,6 +4549,19 @@ div[id^="tooltip-"] {
 .backcolorwhite .sosGridCell {
   color: var(--colorNeutralForeground1, #242424) !important;
 }
+.sos-request-row-selected,
+.sos-request-row-selected:nth-child(odd),
+.sos-request-row-selected:nth-child(even) {
+  background-color: #e8e4f8 !important;
+}
+.theme-dark .sos-request-row-selected,
+.theme-contrast .sos-request-row-selected,
+.theme-dark .sos-request-row-selected:nth-child(odd),
+.theme-contrast .sos-request-row-selected:nth-child(odd),
+.theme-dark .sos-request-row-selected:nth-child(even),
+.theme-contrast .sos-request-row-selected:nth-child(even) {
+  background-color: #3b3658 !important;
+}
 #sosRequestsTabPanelRoot .fui-TableHeader,
 #sosRequestsTabPanelRoot .fui-TableHeader .fui-TableRow,
 #sosRequestsTabPanelRoot .fui-TableHeaderCell {

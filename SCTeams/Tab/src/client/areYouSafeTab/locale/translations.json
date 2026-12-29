@@ -2929,6 +2929,46 @@
     "TranslatedAttribute": "This will notify the user that you closed their request. Do you want to proceed?",
     "Language": "English"
   },
+  "closeRequests": {
+    "AttributeName": "closeRequests",
+    "TranslatedAttribute": "Close requests",
+    "Language": "English"
+  },
+  "closeSOSRequests": {
+    "AttributeName": "closeSOSRequests",
+    "TranslatedAttribute": "Close SOS Requests?",
+    "Language": "English"
+  },
+  "youAreAboutToCloseSelectedSOSRequests": {
+    "AttributeName": "youAreAboutToCloseSelectedSOSRequests",
+    "TranslatedAttribute": "You are about to close {count} selected SOS requests.",
+    "Language": "English"
+  },
+  "thisWillNotifyEachRespectiveUserThatTheirSOSRequestHasBeenClosed": {
+    "AttributeName": "thisWillNotifyEachRespectiveUserThatTheirSOSRequestHasBeenClosed",
+    "TranslatedAttribute": "This will notify each respective user that their SOS request has been closed.",
+    "Language": "English"
+  },
+  "doYouWantToProceed": {
+    "AttributeName": "doYouWantToProceed",
+    "TranslatedAttribute": "Do you want to proceed?",
+    "Language": "English"
+  },
+  "selectSosRequest": {
+    "AttributeName": "selectSosRequest",
+    "TranslatedAttribute": "Select SOS request",
+    "Language": "English"
+  },
+  "selectAllOpenSosRequests": {
+    "AttributeName": "selectAllOpenSosRequests",
+    "TranslatedAttribute": "Select all open SOS requests",
+    "Language": "English"
+  },
+  "failedToCloseSelectedSosRequests": {
+    "AttributeName": "failedToCloseSelectedSosRequests",
+    "TranslatedAttribute": "Some SOS requests could not be closed. Please try again.",
+    "Language": "English"
+  },
   "yourRequestForAssistanceHasBeenSentTo": {
     "AttributeName": "yourRequestForAssistanceHasBeenSentTo",
     "TranslatedAttribute": "Your request for assistance has been sent to",
