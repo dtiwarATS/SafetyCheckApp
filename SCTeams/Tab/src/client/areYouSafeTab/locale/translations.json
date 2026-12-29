@@ -5113,5 +5113,120 @@
     "AttributeName": "filterByDepartment",
     "TranslatedAttribute": "Filter by department",
     "Language": "English"
+  },
+  "contactMethods": {
+    "AttributeName": "contactMethods",
+    "TranslatedAttribute": "Contact methods",
+    "Language": "English"
+  },
+  "selectContactMethodsForConsent": {
+    "AttributeName": "selectContactMethodsForConsent",
+    "TranslatedAttribute": "Select the contact methods you want to request consent for.",
+    "Language": "English"
+  },
+  "selectAtLeastOneContactMethod": {
+    "AttributeName": "selectAtLeastOneContactMethod",
+    "TranslatedAttribute": "Select at least one contact method.",
+    "Language": "English"
+  },
+  "noPhoneNumbersAdded": {
+    "AttributeName": "noPhoneNumbersAdded",
+    "TranslatedAttribute": "No phone numbers added",
+    "Language": "English"
+  },
+  "noEmailsAdded": {
+    "AttributeName": "noEmailsAdded",
+    "TranslatedAttribute": "No emails added",
+    "Language": "English"
+  },
+  "addPhoneNumbersForConsentChannels": {
+    "AttributeName": "addPhoneNumbersForConsentChannels",
+    "TranslatedAttribute": "To use SMS, WhatsApp, and Voice Calls, add phone numbers in Settings > Phone Numbers.",
+    "Language": "English"
+  },
+  "consentWillBeSentToUsersWhoHaveNotConsented": {
+    "AttributeName": "consentWillBeSentToUsersWhoHaveNotConsented",
+    "TranslatedAttribute": "This will be sent to {count} users who have not consented.",
+    "Language": "English"
+  },
+  "viewEditRecipients": {
+    "AttributeName": "viewEditRecipients",
+    "TranslatedAttribute": "View/Edit recipients",
+    "Language": "English"
+  },
+  "noRecipientsSelected": {
+    "AttributeName": "noRecipientsSelected",
+    "TranslatedAttribute": "No recipients selected.",
+    "Language": "English"
+  },
+  "allUsersHaveConsented": {
+    "AttributeName": "allUsersHaveConsented",
+    "TranslatedAttribute": "All users have consented.",
+    "Language": "English"
+  },
+  "noUsersToAskYet": {
+    "AttributeName": "noUsersToAskYet",
+    "TranslatedAttribute": "There are no users to ask yet.",
+    "Language": "English"
+  },
+  "searchByNameEmailOrTeam": {
+    "AttributeName": "searchByNameEmailOrTeam",
+    "TranslatedAttribute": "Search by name, email or team",
+    "Language": "English"
+  },
+  "notRequested": {
+    "AttributeName": "notRequested",
+    "TranslatedAttribute": "Not requested",
+    "Language": "English"
+  },
+  "missingEmail": {
+    "AttributeName": "missingEmail",
+    "TranslatedAttribute": "Missing email",
+    "Language": "English"
+  },
+  "missingPhoneNumber": {
+    "AttributeName": "missingPhoneNumber",
+    "TranslatedAttribute": "Missing phone number",
+    "Language": "English"
+  },
+  "missingEmailOrPhone": {
+    "AttributeName": "missingEmailOrPhone",
+    "TranslatedAttribute": "Missing email or phone number",
+    "Language": "English"
+  },
+  "noLicense": {
+    "AttributeName": "noLicense",
+    "TranslatedAttribute": "No license",
+    "Language": "English"
+  },
+  "consentDate": {
+    "AttributeName": "consentDate",
+    "TranslatedAttribute": "Consent date",
+    "Language": "English"
+  },
+  "usersSelectedCount": {
+    "AttributeName": "usersSelectedCount",
+    "TranslatedAttribute": "{count} users selected",
+    "Language": "English"
+  },
+  "allUsers": {
+    "AttributeName": "allUsers",
+    "TranslatedAttribute": "All users",
+    "Language": "English"
+  },
+  "phoneNumber": {
+    "AttributeName": "phoneNumber",
+    "TranslatedAttribute": "Phone number",
+    "Language": "English"
+  },
+  "show": {
+    "AttributeName": "show",
+    "TranslatedAttribute": "Show",
+    "Language": "English"
+  },
+  "consentRecipientsLoadError": {
+    "AttributeName": "consentRecipientsLoadError",
+    "TranslatedAttribute": "Unable to load recipients. Please try again.",
+    "Language": "English"
   }
 }

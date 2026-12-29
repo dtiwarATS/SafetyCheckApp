@@ -58,9 +58,18 @@ import {
   type PhoneImportRow,
   type PhoneImportSummary,
   getUserConsentStats,
+  getUserConsentRecipients,
   sendUserConsentRequest,
+  type ConsentRecipient,
+  type ConsentRecipientChannel,
 } from "../service/botService";
 import ConsentStatusDialog from "./ConsentStatusDialog";
+import ConsentRecipientsDialog from "./ConsentRecipientsDialog";
+import UserConsentPanel from "./UserConsentPanel";
+import {
+  defaultSelectedConsentChannels,
+  userIsSelectedRecipient,
+} from "./userConsentHelpers";
 import { SendingDots } from "./SendingIndicator";
 import Notification from "./Notification";
 import { processError } from "../service/botService";
@@ -1705,6 +1714,19 @@ export const Settings: React.FC<any> = (props) => {
     email: string[];
   }>({ phone: [], email: [] });
   const [consentStatsLoading, setConsentStatsLoading] = useState(false);
+  const [consentRecipients, setConsentRecipients] = useState<ConsentRecipient[]>(
+    [],
+  );
+  const [consentRecipientsLoading, setConsentRecipientsLoading] =
+    useState(false);
+  const [consentRecipientsError, setConsentRecipientsError] = useState(false);
+  const [selectedConsentChannelIds, setSelectedConsentChannelIds] = useState<
+    ConsentRecipientChannel[]
+  >([]);
+  const [excludedConsentUserIds, setExcludedConsentUserIds] = useState<
+    Record<string, true>
+  >({});
+  const [consentRecipientsOpen, setConsentRecipientsOpen] = useState(false);
   const [integrationPanelFieldErrors, setIntegrationPanelFieldErrors] =
     useState<PanelFieldErrors>({});
   const [integrationPanelNotificationError, setIntegrationPanelNotificationError] =
@@ -4225,11 +4247,15 @@ export const Settings: React.FC<any> = (props) => {
             dashboardCtx?.botUserInfo?.tenantid ||
             "",
         ).trim();
-        // Until stats load (or if no request has been sent), start with all
-        // channels selected so the admin can send with one click.
         setConsentStats(null);
         setConsentEligibleIds({ phone: [], email: [] });
         setConsentStatsLoading(!!tenantId);
+        setConsentRecipients([]);
+        setConsentRecipientsLoading(!!tenantId);
+        setConsentRecipientsError(false);
+        setSelectedConsentChannelIds([]);
+        setExcludedConsentUserIds({});
+        setConsentRecipientsOpen(false);
         if (tenantId) {
           getUserConsentStats(tenantId)
             .then((stats) => {
@@ -4265,9 +4291,31 @@ export const Settings: React.FC<any> = (props) => {
                 };
               }
               setConsentStats(channelStats);
+              const enabledByChannel = {
+                sms: !!integrationsConfig?.channels?.sms?.enabled,
+                whatsapp: !!integrationsConfig?.channels?.whatsapp?.enabled,
+                voice: !!integrationsConfig?.channels?.voice?.enabled,
+                email: !!integrationsConfig?.channels?.email?.enabled,
+              };
+              setSelectedConsentChannelIds(
+                defaultSelectedConsentChannels(channelStats, enabledByChannel),
+              );
             })
             .finally(() => {
               setConsentStatsLoading(false);
+            });
+          getUserConsentRecipients(tenantId)
+            .then((result) => {
+              if (!result || !Array.isArray(result.users)) {
+                setConsentRecipients([]);
+                setConsentRecipientsError(true);
+                return;
+              }
+              setConsentRecipients(result.users);
+              setConsentRecipientsError(false);
+            })
+            .finally(() => {
+              setConsentRecipientsLoading(false);
             });
         }
       }
@@ -4556,16 +4604,29 @@ export const Settings: React.FC<any> = (props) => {
         "voice",
         "email",
       ];
-      // Always send for every channel that still needs consent (no checkbox selection).
-      const selectedChannels = allChannelIds.filter(
-        (id) =>
-          !isChannelFullyConsentedStats(consentStats?.[id]) &&
-          !isChannelWithNoEligibleUsers(consentStats?.[id]),
+      const selectedChannels = allChannelIds.filter((id) =>
+        selectedConsentChannelIds.includes(id),
       );
       if (!selectedChannels.length) {
         setNotificationText(
-          t("selectAtLeastOneChannel") ||
-            "Select at least one channel to request consent.",
+          t("selectAtLeastOneContactMethod") ||
+            "Select at least one contact method.",
+        );
+        setShowNotification(true);
+        return;
+      }
+      const selectedRecipientIds = consentRecipients
+        .filter((u) =>
+          userIsSelectedRecipient(
+            u,
+            selectedChannels,
+            excludedConsentUserIds,
+          ),
+        )
+        .map((u) => u.userId);
+      if (!selectedRecipientIds.length) {
+        setNotificationText(
+          t("noRecipientsSelected") || "No recipients selected.",
         );
         setShowNotification(true);
         return;
@@ -4617,22 +4678,7 @@ export const Settings: React.FC<any> = (props) => {
             : null) ||
           [];
 
-        const needsPhone = selectedChannels.some((ch) =>
-          ch === "sms" || ch === "whatsapp" || ch === "voice",
-        );
-        const needsEmail = selectedChannels.includes("email");
-        const eligibleIdSet = new Set<string>();
-        if (needsPhone) {
-          for (const id of consentEligibleIds.phone || []) {
-            if (id) eligibleIdSet.add(String(id).trim());
-          }
-        }
-        if (needsEmail) {
-          for (const id of consentEligibleIds.email || []) {
-            if (id) eligibleIdSet.add(String(id).trim());
-          }
-        }
-
+        const selectedIdSet = new Set(selectedRecipientIds);
         const mappedUsers = (Array.isArray(cachedTenantUsers)
           ? cachedTenantUsers
           : []
@@ -4654,24 +4700,15 @@ export const Settings: React.FC<any> = (props) => {
           conversationId: string | null;
         }[];
 
-        // If we have eligible IDs from stats, send only those; otherwise fall back
-        // to full mapped list (server will filter) or omit users.
-        const consentUsers =
-          eligibleIdSet.size > 0
-            ? mappedUsers.filter((u) => eligibleIdSet.has(u.userId))
-            : mappedUsers;
-
-        // If eligible IDs exist but member cache is missing some, still send bare IDs
-        // so the server can resolve conversation details.
-        const missingEligibleIds =
-          eligibleIdSet.size > 0
-            ? [...eligibleIdSet].filter(
-                (id) => !consentUsers.some((u) => u.userId === id),
-              )
-            : [];
+        const consentUsers = mappedUsers.filter((u) =>
+          selectedIdSet.has(u.userId),
+        );
+        const missingSelectedIds = selectedRecipientIds.filter(
+          (id) => !consentUsers.some((u) => u.userId === id),
+        );
         const consentUsersWithMissing = [
           ...consentUsers,
-          ...missingEligibleIds.map((userId) => ({
+          ...missingSelectedIds.map((userId) => ({
             userId,
             userName: "",
             teamsUserId: userId,
@@ -4720,9 +4757,7 @@ export const Settings: React.FC<any> = (props) => {
           userAadObjId: props?.userId || getAdminAadObjId() || undefined,
           ...(consentUsersWithMissing.length > 0
             ? { users: consentUsersWithMissing }
-            : eligibleIdSet.size > 0
-              ? { userIds: [...eligibleIdSet] }
-              : {}),
+            : { userIds: selectedRecipientIds }),
           serviceUrl: teamsServiceUrl,
           integrationConfigure: draftToPersist,
         });
@@ -4786,6 +4821,13 @@ export const Settings: React.FC<any> = (props) => {
               };
             }
             setConsentStats(channelStats);
+          }
+          const recipientsResult = await getUserConsentRecipients(tenantId);
+          if (recipientsResult?.users) {
+            setConsentRecipients(recipientsResult.users);
+            setConsentRecipientsError(false);
+          } else {
+            setConsentRecipientsError(true);
           }
         } catch (_) {}
       }
@@ -4881,9 +4923,6 @@ export const Settings: React.FC<any> = (props) => {
         ? DEFAULT_CONSENT_MESSAGE
         : translated;
     })();
-    const checkedConsentChannelIds = (
-      ["sms", "whatsapp", "voice", "email"] as IntegrationChannelId[]
-    );
     const storedConsentMessage = String(
       integrationPanelDraft?.userConsent?.message ?? "",
     );
@@ -4893,27 +4932,15 @@ export const Settings: React.FC<any> = (props) => {
       getCachedValuesForKey("defaultConsentMessage"),
     );
     const consentMessageValue = useDynamicDefaultConsentMessage
-      ? buildDefaultConsentMessage(checkedConsentChannelIds, t)
+      ? buildDefaultConsentMessage(selectedConsentChannelIds, t)
       : storedConsentMessage;
-    const isChannelFullyConsented = (id: IntegrationChannelId) =>
-      isChannelFullyConsentedStats(consentStats?.[id]);
-    const isChannelNoEligibleUsers = (id: IntegrationChannelId) =>
-      isChannelWithNoEligibleUsers(consentStats?.[id]);
-    const selectedConsentChannels = consentChannelRows
-      .map(({ id }) => id)
-      .filter(
-        (id) =>
-          !isChannelFullyConsented(id) && !isChannelNoEligibleUsers(id),
-      );
-    const showConsentSendBanner =
-      selectedConsentChannels.length > 0 &&
-      selectedConsentChannels.some((id) => {
-        const stats = consentStats?.[id];
-        if (!stats) return false;
-        const hadRequest = stats.optedIn + stats.pending + stats.optedOut > 0;
-        const hasOutstanding = stats.total - stats.optedIn > 0;
-        return hadRequest && hasOutstanding;
-      });
+    const selectedConsentRecipientCount = consentRecipients.filter((u) =>
+      userIsSelectedRecipient(
+        u,
+        selectedConsentChannelIds,
+        excludedConsentUserIds,
+      ),
+    ).length;
 
     return (
       <div
@@ -5037,353 +5064,73 @@ export const Settings: React.FC<any> = (props) => {
             }}
           >
             {isUserConsentPanel ? (
-              <div style={{ minWidth: 0, width: "100%", boxSizing: "border-box" }}>
-                {/* Channels */}
-                <div style={{ marginBottom: 14 }}>
-                  <div
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: tokens.colorNeutralForeground1,
-                      lineHeight: "20px",
-                      marginBottom: 4,
-                    }}
-                  >
-                    {(() => {
-                      const title = t("channelsSectionTitle");
-                      if (!title || title === "channelsSectionTitle") {
-                        return "Channels";
-                      }
-                      return String(title).replace(/^\d+\.\s*/, "");
-                    })()}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 12,
-                      color: tokens.colorNeutralForeground2,
-                      lineHeight: "16px",
-                      marginBottom: 7,
-                    }}
-                  >
-                    {(() => {
-                      const copy = t("selectChannelsThatRequireConsent");
-                      if (
-                        !copy ||
-                        copy === "selectChannelsThatRequireConsent" ||
-                        /select the channels that require/i.test(copy)
-                      ) {
-                        return "Consent will be requested for all the available channels.";
-                      }
-                      return copy;
-                    })()}
-                  </div>
-
-                  <div
-                    style={{
-                      border: "1px solid " + tokens.colorNeutralStroke1,
-                      borderRadius: 12,
-                      overflow: "hidden",
-                      background: tokens.colorNeutralBackground1,
-                      boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-                    }}
-                  >
-                    {consentChannelRows.map(({ id, label, iconUrl }, index) => {
-                      const stats = consentStats?.[id];
-                      const hasConsentActivity =
-                        stats != null &&
-                        stats.optedIn + stats.pending + stats.optedOut > 0;
-                      const optedInCount = hasConsentActivity
-                        ? stats!.optedIn
-                        : 0;
-                      const totalCount = stats?.total ?? 0;
-                      const consentedTpl = (() => {
-                        const tpl = t("usersConsentedCount");
-                        return !tpl || tpl === "usersConsentedCount"
-                          ? "{optedIn} of {total} users consented"
-                          : tpl;
-                      })();
-                      const statusLabel = consentedTpl
-                        .replace("{optedIn}", String(optedInCount))
-                        .replace("{total}", String(totalCount));
-                      return (
-                        <div
-                          key={id}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.background = tokens.colorNeutralBackground3;
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.background = "transparent";
-                          }}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 10,
-                            minHeight: 40,
-                            padding: "8px 12px",
-                            boxSizing: "border-box",
-                            minWidth: 0,
-                            width: "100%",
-                            borderTop:
-                              index === 0 ? "none" : "1px solid " + tokens.colorNeutralStroke1,
-                            transition: "background 0.12s ease",
-                            cursor: "default",
-                          }}
-                        >
-                          <img
-                            src={iconUrl}
-                            alt=""
-                            aria-hidden="true"
-                            style={{
-                              width: 20,
-                              height: 20,
-                              objectFit: "contain",
-                              flexShrink: 0,
-                            }}
-                          />
-                          <span
-                            style={{
-                              flex: 1,
-                              fontSize: 14,
-                              fontWeight: 500,
-                              color: tokens.colorNeutralForeground1,
-                              lineHeight: "20px",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                              minWidth: 0,
-                            }}
-                          >
-                            {label}
-                          </span>
-                          <span
-                            style={{
-                              color: hasConsentActivity
-                                ? tokens.colorNeutralForeground1
-                                : tokens.colorNeutralForeground2,
-                              fontSize: 12,
-                              lineHeight: "16px",
-                              flexShrink: 0,
-                              whiteSpace: "nowrap",
-                              textAlign: "right",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              minHeight: 16,
-                            }}
-                          >
-                            {consentStatsLoading ? (
-                              <span
-                                className="consent-stats-loading-dots"
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  lineHeight: 0,
-                                }}
-                              >
-                                <SendingDots />
-                                <style>{`
-                                  .consent-stats-loading-dots .sending-dots {
-                                    padding-top: 0 !important;
-                                  }
-                                  .consent-stats-loading-dots .sending-dots .dot {
-                                    background-color: #8a8886;
-                                  }
-                                `}</style>
-                              </span>
-                            ) : (
-                              statusLabel
-                            )}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* {hasAnyConsentRequestSent ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (firstChannelWithConsentActivity) {
-                          setConsentStatusDialog({
-                            channel: firstChannelWithConsentActivity,
-                          });
-                        }
-                      }}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 8,
-                        marginTop: 14,
-                        background: "none",
-                        border: "none",
-                        padding: 0,
-                        cursor: "pointer",
-                        color: "#0f6cbd",
-                        fontSize: 13,
-                        fontWeight: 600,
-                        lineHeight: "18px",
-                      }}
-                    >
-                      <PeopleSettings20Regular />
-                      {t("viewConsentStatus") || "View consent status"}
-                    </button>
-                  ) : null} */}
-                </div>
-
-                {/* Message */}
-                <div style={{ marginBottom: 8 }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 12,
-                      marginBottom: 4,
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: 14,
-                        fontWeight: 600,
-                        color: tokens.colorNeutralForeground1,
-                        lineHeight: "20px",
-                      }}
-                    >
-                      {(() => {
-                        const title = t("messageSectionTitle");
-                        if (!title || title === "messageSectionTitle") {
-                          return "Message";
-                        }
-                        return String(title).replace(/^\d+\.\s*/, "");
-                      })()}
-                    </div>
-                    {/* <button
-                      type="button"
-                      onClick={() => setConsentPreviewOpen(true)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        padding: 0,
-                        cursor: "pointer",
-                        color: "#0f6cbd",
-                        fontSize: 12,
-                       
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {t("previewMessage") || "Preview"}
-                    </button> */}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 12,
-                      color: tokens.colorNeutralForeground2,
-                      lineHeight: "16px",
-                      marginBottom: 0,
-                    }}
-                  >
-                    {t("usersWillReceiveConsentMessage") ||
-                      "Users will receive this message in the Safety Check chat."}
-                  </div>
-
-                  <textarea
-                    ref={consentMessageTextareaRef}
-                    aria-label={t("message")}
-                    value={consentMessageValue}
-                    maxLength={CONSENT_MESSAGE_MAX_LENGTH}
-                    onChange={(e) => {
-                      const value = e.target.value.slice(
-                        0,
-                        CONSENT_MESSAGE_MAX_LENGTH,
-                      );
-                      setIntegrationPanelDraft((prev) =>
-                        prev
+              <UserConsentPanel
+                channelRows={consentChannelRows}
+                stats={consentStats}
+                statsLoading={consentStatsLoading}
+                selectedChannels={selectedConsentChannelIds}
+                onToggleChannel={(channel, checked) => {
+                  setSelectedConsentChannelIds((prev) => {
+                    const next = checked
+                      ? (["sms", "whatsapp", "voice", "email"] as ConsentRecipientChannel[]).filter(
+                          (id) => id === channel || prev.includes(id),
+                        )
+                      : prev.filter((id) => id !== channel);
+                    const stored = String(
+                      integrationPanelDraft?.userConsent?.message ?? "",
+                    );
+                    const translated = t("defaultConsentMessage");
+                    const defaultConsentMessage =
+                      !translated || translated === "defaultConsentMessage"
+                        ? DEFAULT_CONSENT_MESSAGE
+                        : translated;
+                    if (
+                      isUnchangedBuiltInConsentMessage(
+                        stored,
+                        defaultConsentMessage,
+                        getCachedValuesForKey("defaultConsentMessage"),
+                      )
+                    ) {
+                      const nextMessage = buildDefaultConsentMessage(next, t);
+                      setIntegrationPanelDraft((draft) =>
+                        draft
                           ? {
-                              ...prev,
+                              ...draft,
                               userConsent: {
-                                ...(prev.userConsent || {}),
-                                message: value,
+                                ...(draft.userConsent || {}),
+                                message: nextMessage,
                               },
                             }
-                          : prev,
+                          : draft,
                       );
-                      requestAnimationFrame(() =>
-                        resizeConsentMessageTextarea(),
-                      );
-                    }}
-                    rows={3}
-                    style={{
-                      width: "100%",
-                      maxWidth: "100%",
-                      minHeight: 83,
-                      marginTop: 7,
-                      padding: "12px 14px",
-                      borderRadius: 8,
-                      border: "1px solid " + tokens.colorNeutralStroke1,
-                      background: tokens.colorNeutralBackground1,
-                      fontSize: 14,
-                      lineHeight: "20px",
-                      color: tokens.colorNeutralForeground1,
-                      resize: "none",
-                      overflowY: "hidden",
-                      boxSizing: "border-box",
-                      fontFamily: "inherit",
-                      outline: "none",
-                    }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.borderColor = tokens.colorNeutralStroke1;
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.borderColor = tokens.colorNeutralStroke1;
-                    }}
-                  />
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      marginTop: 6,
-                      marginBottom: 4,
-                      fontSize: 12,
-                      color: tokens.colorNeutralForeground2,
-                    }}
-                  >
-                    {consentMessageValue.length} / {CONSENT_MESSAGE_MAX_LENGTH}
-                  </div>
-                </div>
-                {showConsentSendBanner ? (
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 10,
-                      background: tokens.colorStatusWarningBackground1,
-                      color: tokens.colorNeutralForeground1,
-                      borderRadius: 4,
-                      border: "1px solid " + tokens.colorNeutralStroke1,
-                      padding: "10px 12px",
-                      marginTop: 8,
-                      fontSize: 13,
-                      lineHeight: "18px",
-                      boxSizing: "border-box",
-                      width: "100%",
-                    }}
-                  >
-                    <Info16Regular style={{ flexShrink: 0, marginTop: 1 }} />
-                    <span>
-                      {(() => {
-                        const banner = t(
-                          "consentMessageOnlySentToUsersWhoHaveNotConsented",
-                        );
-                        return banner &&
-                          banner !==
-                            "consentMessageOnlySentToUsersWhoHaveNotConsented"
-                          ? banner
-                          : "Consent requests will only be sent to users who have not consented.";
-                      })()}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
+                    }
+                    return next;
+                  });
+                  setExcludedConsentUserIds({});
+                }}
+                message={consentMessageValue}
+                maxLength={CONSENT_MESSAGE_MAX_LENGTH}
+                onMessageChange={(value) => {
+                  setIntegrationPanelDraft((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          userConsent: {
+                            ...(prev.userConsent || {}),
+                            message: value,
+                          },
+                        }
+                      : prev,
+                  );
+                  requestAnimationFrame(() => resizeConsentMessageTextarea());
+                }}
+                textareaRef={consentMessageTextareaRef}
+                recipients={consentRecipients}
+                recipientsLoading={consentRecipientsLoading}
+                recipientsError={consentRecipientsError}
+                excludedUserIds={excludedConsentUserIds}
+                onOpenRecipients={() => setConsentRecipientsOpen(true)}
+              />
             ) : panel === "office365" ? (
               <div>
                 <CheckboxRow
@@ -5570,7 +5317,10 @@ export const Settings: React.FC<any> = (props) => {
                   disabled={
                     consentSending ||
                     consentStatsLoading ||
-                    selectedConsentChannels.length === 0
+                    consentRecipientsLoading ||
+                    selectedConsentChannelIds.length === 0 ||
+                    !consentMessageValue.trim() ||
+                    selectedConsentRecipientCount === 0
                   }
                   style={{ borderRadius: 4, minWidth: 110 }}
                 >
@@ -8036,6 +7786,7 @@ export const Settings: React.FC<any> = (props) => {
         auditTrailDialogOpen ||
         openPermissionDialog ||
         showRecipientPopup ||
+        consentRecipientsOpen ||
         open
       ) {
         return;
@@ -8111,6 +7862,7 @@ export const Settings: React.FC<any> = (props) => {
     auditTrailDialogOpen,
     openPermissionDialog,
     showRecipientPopup,
+    consentRecipientsOpen,
     openIntegrationConfigPanel,
     openLocationConfigDialog,
     open,
@@ -8196,6 +7948,10 @@ export const Settings: React.FC<any> = (props) => {
             }
             // Nested recipient dialog is open: keep parent settings dialog active.
             if (showRecipientPopup) {
+              return;
+            }
+            if (consentRecipientsOpen) {
+              setConsentRecipientsOpen(false);
               return;
             }
             if (openSosFollowUpPanel) {
@@ -8775,6 +8531,15 @@ export const Settings: React.FC<any> = (props) => {
                 </Dialog> */}
               </DialogContent>
             </DialogBody>
+            <ConsentRecipientsDialog
+              open={consentRecipientsOpen}
+              onClose={() => setConsentRecipientsOpen(false)}
+              loading={consentRecipientsLoading}
+              users={consentRecipients}
+              selectedChannels={selectedConsentChannelIds}
+              excludedUserIds={excludedConsentUserIds}
+              onExcludedUserIdsChange={setExcludedConsentUserIds}
+            />
           </DialogSurface>
         </Dialog>
       </FluentProvider>

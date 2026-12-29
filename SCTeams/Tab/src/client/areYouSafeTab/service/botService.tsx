@@ -748,6 +748,40 @@ export type ConsentRecipientPayload = {
   conversationId?: string | null;
 };
 
+export type ConsentRecipientChannel = "sms" | "whatsapp" | "voice" | "email";
+
+export type ConsentRecipient = {
+  userId: string;
+  userName: string;
+  team: string;
+  email: string;
+  phoneLast4: string | null;
+  hasLicense: boolean;
+  hasPhone: boolean;
+  hasEmail: boolean;
+  consentDates: Record<ConsentRecipientChannel, string | null>;
+  requestedChannels: string[];
+};
+
+export type ConsentRecipientsResult = {
+  users: ConsentRecipient[];
+};
+
+export const getUserConsentRecipients = async (
+  tenantId: string,
+): Promise<ConsentRecipientsResult | null> => {
+  try {
+    const url = `${tabConfig.serviceUrl}/areyousafetabhandler/getUserConsentRecipients/?tenantId=${encodeURIComponent(
+      tenantId,
+    )}`;
+    const result = await axios.get(url);
+    return Promise.resolve(result?.data || null);
+  } catch (err) {
+    console.log("[User Consent] getUserConsentRecipients failed", err);
+  }
+  return Promise.resolve(null);
+};
+
 export const sendUserConsentRequest = async (payload: {
   teamId: string;
   tenantId?: string;
