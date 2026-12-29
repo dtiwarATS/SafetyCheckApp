@@ -1873,7 +1873,9 @@ const getAllTeamMembersQuery = (
   let whereSql = "";
   if (teamId != null && tenantScope) {
     // "All teams": every active user of the team's tenant, with or without a team
-    whereSql = ` u.tenantid = (SELECT TenantId FROM dbo.Team WHERE TeamId = '${String(teamId).replace(/'/g, "''")}')`;
+    // (tenant resolved like tenantRepo.TEAM_TENANT_SQL, so a removed team still finds its tenant)
+    const teamLit = `N'${String(teamId).replace(/'/g, "''")}'`;
+    whereSql = ` u.tenantid = ${tenantRepo.TEAM_TENANT_SQL.replace(/@teamId/g, teamLit)}`;
   } else if (teamId != null) {
     whereSql = ` u.TEAM_ID = '${teamId}'`;
   } else if (userAadObjId != null) {
@@ -4532,6 +4534,8 @@ const getRequiredDataToSendMessage = async (
   };
 
   try {
+    // Tenant model: recipients can be in any team of the tenant (or in none), so load the whole
+    // tenant; the caller then keeps only the incident's selected members.
     const sqlTeamMembers = getAllTeamMembersQuery(
       teamId,
       null,
@@ -4540,6 +4544,8 @@ const getRequiredDataToSendMessage = async (
       null,
       incId,
       resendSafetyCheck,
+      null,
+      true,
     );
 
     const sql = ` SELECT top 1  ind.*, sd.SubscriptionType FROM vw_LegacyInstallation ind

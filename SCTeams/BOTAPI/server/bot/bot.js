@@ -5486,11 +5486,15 @@ const sendSafetyCheckMessage = async (
   try {
     const companyData = await getCompanyDataByTeamId(teamId, userAadObjId);
     const incData = await incidentService.getInc(incId, null, userAadObjId);
+    // Tenant model: selected recipients can be outside this team, so load the whole tenant.
     let allMembers = await incidentService.getAllTeamMembersByTeamId(
       teamId,
       "id",
       "name",
       userAadObjId,
+      null,
+      null,
+      true,
     );
     const { incTitle, selectedMembers, incCreatedBy, incType } = incData;
     const { serviceUrl, userTenantId } = companyData;
