@@ -192,6 +192,7 @@ const getAllIncQuery = (teamId, aadObjuserId, orderBy) => {
   }
 
   let whereSql = "",
+    prefixSql = "",
     userPrincipalleftJoin = "";
   if (teamId != null) {
     whereSql = ` where inc.TenantId = (SELECT TenantId FROM dbo.Team WHERE TeamId = '${teamId}') or inc.team_id='-1' `;
@@ -199,11 +200,18 @@ const getAllIncQuery = (teamId, aadObjuserId, orderBy) => {
   }
 
   if (aadObjuserId != null) {
-    whereSql = ` where inc.TenantId in (select user_tenant_id from vw_LegacyInstallation where (user_obj_id = '${aadObjuserId}' OR super_users like '%${aadObjuserId}%' OR WHO_CAN_CREATE_INCIDENT like '%${aadObjuserId}%' ) AND uninstallation_date is null and team_id is not null and team_id <> '') or inc.team_id='-1' `;
+    // Resolve the caller's tenants once, up front: inside the WHERE (with the OR) SQL Server
+    // re-evaluated vw_LegacyInstallation many times (~100k extra reads per dashboard load).
+    prefixSql = `SET NOCOUNT ON;
+  DECLARE @incTenants TABLE (TenantId nvarchar(64) PRIMARY KEY);
+  INSERT INTO @incTenants (TenantId)
+  SELECT DISTINCT user_tenant_id from vw_LegacyInstallation where (user_obj_id = '${aadObjuserId}' OR super_users like '%${aadObjuserId}%' OR WHO_CAN_CREATE_INCIDENT like '%${aadObjuserId}%' ) AND uninstallation_date is null and team_id is not null and team_id <> '' AND user_tenant_id IS NOT NULL;
+`;
+    whereSql = ` where (inc.TenantId in (SELECT TenantId FROM @incTenants) or inc.team_id='-1') `;
     //userPrincipalleftJoin = ` LEFT JOIN (select distinct userPrincipalName, user_id from vw_LegacyTeamsUser) tu on tu.user_id = m.user_id `;
   }
 
-  let selectQuery = `
+  let selectQuery = `${prefixSql}
   SELECT inc.id, inc.inc_name, inc.inc_desc, inc.inc_type, inc.channel_id, inc.team_id, inc.IS_DRILL as isDrill,
   inc.selected_members, inc.created_by, inc.created_date, inc.CREATED_BY_NAME, inc.EVENT_START_DATE, inc.EVENT_START_TIME, inc.inc_type_id, 
   inc.additionalInfo, inc.travelUpdate, inc.contactInfo, inc.situation, inc.isTestRecord, inc.isSavedAsDraft,inc.isSaveAsTemplate, inc.updatedOn, inc.template_name,inc.EnableSendReminders,inc.SendRemindersCount,inc.SendRemindersTime,
@@ -238,7 +246,6 @@ const getAllIncQuery = (teamId, aadObjuserId, orderBy) => {
     WHERE tu1.user_id = m.user_id
     ORDER BY CASE WHEN tu1.team_id = inc.team_id THEN 0 ELSE 1 END
   ) tu
-  LEFT JOIN vw_LegacySubEvent mse on inc.id = mse.INC_ID
   Left join vw_LegacyMemberResponseRecurr mRecurr on mRecurr.memberResponsesId = m.id and mRecurr.IsLastRun = 1
   
   ${whereSql} ${orderBySql}
@@ -314,7 +321,6 @@ const getAllIncQueryByTenantId = (tenantId, orderBy, incidentId = null) => {
     WHERE tu1.user_id = m.user_id
     ORDER BY CASE WHEN tu1.team_id = inc.team_id THEN 0 ELSE 1 END
   ) tu
-  LEFT JOIN vw_LegacySubEvent mse on inc.id = mse.INC_ID
   Left join vw_LegacyMemberResponseRecurr mRecurr on mRecurr.memberResponsesId = m.id and mRecurr.IsLastRun = 1
   
   ${whereSql} ${orderBySql}
@@ -700,6 +706,9 @@ ORDER BY Real_requested_date DESC, u.user_name;
         END AS sort_dt
     FROM dbo.vw_LegacyAssistance a
     WHERE 1=1 ${incidentFilterA}
+      -- only the caller's tenant(s): the final filter below never shows another tenant's SOS,
+      -- and building every tenant's rows first made this query take minutes
+      AND a.TenantId IN (SELECT tu.TenantId FROM dbo.TenantUser tu WHERE tu.AadObjectId = '${userid}')
 ),
 B AS (
     SELECT

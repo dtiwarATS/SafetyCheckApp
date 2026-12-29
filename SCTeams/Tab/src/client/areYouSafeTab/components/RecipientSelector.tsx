@@ -2106,6 +2106,24 @@ export const RecipientSelectorPopup: React.FC<any> = ({
                     //   ))}
                     // </Dropdown> */}
                 </div>
+              ) : !fromSettings && teamOptions.length > 1 ? (
+                // Location filter off: still offer the team filter on its own.
+                <div className={"dvFilters"} style={{ gap: "12px" }}>
+                  <div style={{ width: "31%" }}>
+                    <AutoPlacedMultiSelect
+                      options={teamOptions}
+                      value={teamValue}
+                      onChange={onChangeTeam}
+                      labelledBy="Select"
+                      valueRenderer={(selected) => {
+                        if (selected.length === 0) return t("filterByTeam");
+                        return selected.length === 1
+                          ? `1 ${t("teamSelected")}`
+                          : `${selected.length} ${t("teamsSelected")}`;
+                      }}
+                    />
+                  </div>
+                </div>
               ) : (
                 <></>
               )}

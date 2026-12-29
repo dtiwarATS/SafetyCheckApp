@@ -74,6 +74,20 @@ const IncTab: React.FC<IncTabProps> = React.memo((props) => {
 
   const [activeTab, setActiveTab] = useState<string>(getDefaultTabKey);
 
+  // SOS requests load only when their tab is shown (clicked or opened as the default tab),
+  // not with the dashboard. First load shows the grid's loading state; later visits refresh quietly.
+  const sosLoadedRef = React.useRef(false);
+  useEffect(() => {
+    if (activeTab !== "assistancelist") return;
+    const silent = sosLoadedRef.current;
+    sosLoadedRef.current = true;
+    polling.refreshAssistanceData({ silent }).catch((error) => {
+      console.warn("Failed to refresh SOS requests:", error);
+    });
+    // Only on entering the tab; a data change must not trigger another load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
+
   useEffect(() => {
     if (activeTab === "liveIncident" || activeTab === "draftIncident") {
       return;
@@ -185,11 +199,6 @@ const IncTab: React.FC<IncTabProps> = React.memo((props) => {
         onSelect={(key) => {
           const nextKey = key || getFallbackTabKey();
           setActiveTab(nextKey);
-          if (nextKey === "assistancelist") {
-            polling.refreshAssistanceData({ silent: true }).catch((error) => {
-              console.warn("Failed to refresh SOS requests:", error);
-            });
-          }
         }}
       >
         <div className="incTabToolbar dashboardTab">
