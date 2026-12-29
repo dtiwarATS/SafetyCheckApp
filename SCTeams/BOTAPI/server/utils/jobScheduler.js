@@ -54,7 +54,6 @@ async function releaseSessionLock(connection, resource) {
  * Uses a dedicated SQL session lock held for the process lifetime.
  */
 async function shouldStartCronScheduler() {
-  return true; // TEMP: force-enable cron scheduler for testing
   if (process.env.isLocal === "true") {
     return false;
   }

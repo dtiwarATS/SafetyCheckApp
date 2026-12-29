@@ -280,7 +280,7 @@ CREATE TABLE dbo.Incident (
   Guidance               nvarchar(4000) NULL,
   Situation              nvarchar(max)  NULL,
   AdditionalInfo         nvarchar(4000) NULL,
-  TravelUpdate           nvarchar(512)  NULL,
+  TravelUpdate           nvarchar(max)  NULL,
   ContactInfo            nvarchar(4000) NULL,
   ResponseType           varchar(100)   NULL,
   ResponseOptionsJson    nvarchar(max)  NULL,

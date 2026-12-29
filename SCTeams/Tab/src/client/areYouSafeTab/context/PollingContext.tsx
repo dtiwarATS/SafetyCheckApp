@@ -465,8 +465,8 @@ export const PollingProvider: React.FC<PollingProviderProps> = ({
     pollingStateRef.current.isPolling = true;
     pollingStateRef.current.error = null;
 
-    // Start immediately
-    performPoll();
+    // No poll right away: the dashboard loads the incident list itself when it opens, and an
+    // immediate poll fetched the same (large) list a second time in parallel. First poll after one interval.
 
     // Set up interval (if the page is hidden, the visibility handler starts it
     // once the page becomes visible)

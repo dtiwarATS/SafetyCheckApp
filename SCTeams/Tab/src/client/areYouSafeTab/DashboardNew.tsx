@@ -777,20 +777,7 @@ const DashboardNewInner: React.FC<tabInfoType> = memo((props) => {
             console.warn("❌ Failed to load user phone data:", error);
           });
 
-        const assistanceStartTime = performance.now();
-        assistanceData
-          .refreshAssistance()
-          .then(() => {
-            const assistanceEndTime = performance.now();
-            console.log(
-              `✅ Assistance data loaded in ${(
-                assistanceEndTime - assistanceStartTime
-              ).toFixed(2)}ms`,
-            );
-          })
-          .catch((error) => {
-            console.warn("❌ Failed to load assistance data:", error);
-          });
+        // The SOS Requests list is not loaded here: IncTab loads it when that tab is shown.
 
         // Also call refreshAssistanceData from PollingContext on page load
         // Only for non-admin users when teamId is null (personal scope)
@@ -1852,9 +1839,12 @@ const DashboardNewInner: React.FC<tabInfoType> = memo((props) => {
         setShowNSSpinner(false);
         setShowInstantNeedAssistanceMessage(false);
         setNeedAssistance(false);
-        polling.refreshAssistanceData({ silent: true }).catch((error) => {
-          console.warn("❌ Failed to refresh SOS requests:", error);
-        });
+        // Refresh only a list that was already loaded; otherwise IncTab loads it when shown.
+        if ((assistanceListRef.current || []).length > 0) {
+          polling.refreshAssistanceData({ silent: true }).catch((error) => {
+            console.warn("❌ Failed to refresh SOS requests:", error);
+          });
+        }
       } else if (viewToActivate === "needAssistance") {
         setCurrentAssistanceData(null);
         setShowNeedAssistanceComment(false);

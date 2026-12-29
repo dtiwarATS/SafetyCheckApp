@@ -19,6 +19,10 @@ IF COL_LENGTH('dbo.MSTeamsTeamsUsers', 'PHONE_NUMBER') IS NULL
 IF COL_LENGTH('dbo.MSTeamsAssistance', 'trigger_source') IS NULL
   THROW 50004, 'Run server/migrations/sos-trigger-source.sql before 02-migrate (MSTeamsAssistance.trigger_source missing).', 1;
 GO
+-- schema.sql column that never reached prod; section 1 reads it (NULL = not sent).
+IF COL_LENGTH('dbo.MSTeamsInstallationDetails', 'freeAccessConfirmMessageSent') IS NULL
+  ALTER TABLE dbo.MSTeamsInstallationDetails ADD freeAccessConfirmMessageSent bit NULL;
+GO
 
 /* ---------- helpers ---------- */
 CREATE OR ALTER FUNCTION mig.fnDt (@s nvarchar(200)) RETURNS datetime2 AS
@@ -75,6 +79,11 @@ WHERE ISNULL(u.user_aadobject_id,'') <> '';
 INSERT INTO mig.Orphan (SourceTable, SourceKey, Reason)
 SELECT 'MSTeamsTeamsUsers', CAST(id AS nvarchar(20)), 'no tenant id resolvable' FROM #usr WHERE TenantIdR IS NULL;
 DELETE FROM #usr WHERE TenantIdR IS NULL;
+-- old Webex rows (base64 'ciscospark://' ids) are not Teams data: not migrated
+INSERT INTO mig.Orphan (SourceTable, SourceKey, Reason)
+SELECT 'MSTeamsTeamsUsers', CAST(id AS nvarchar(20)), 'Webex row, not migrated' FROM #usr
+WHERE LEN(TenantIdR) > 64 OR TenantIdR LIKE 'Y2lzY29zcGFy%' OR user_aadobject_id LIKE 'Y2lzY29zcGFy%';
+DELETE FROM #usr WHERE LEN(TenantIdR) > 64 OR TenantIdR LIKE 'Y2lzY29zcGFy%' OR user_aadobject_id LIKE 'Y2lzY29zcGFy%';
 
 /* =====================================================================
    1. Tenant
@@ -657,7 +666,8 @@ WHERE a.Aad <> '';
 INSERT INTO dbo.Feedback (TenantId, BotUserId, OriginTeamId, Email, Content, CreatedOn)
 SELECT COALESCE(tm.TenantId, (SELECT TOP 1 m.TenantId FROM mig.UserMap m WHERE m.BotUserId = f.user_id)),
        f.user_id, f.team_id, LEFT(f.email,256), f.content, ISNULL(f.LastUpdatedDateTime, SYSUTCDATETIME())
-FROM dbo.MSTeamsFeedback f LEFT JOIN dbo.Team tm ON tm.TeamId = f.team_id;
+FROM dbo.MSTeamsFeedback f LEFT JOIN dbo.Team tm ON tm.TeamId = f.team_id
+WHERE ISNULL(f.team_id,'') NOT LIKE 'Y2lzY29zcGFy%' AND ISNULL(f.user_id,'') NOT LIKE 'Y2lzY29zcGFy%';  -- skip old Webex feedback
 
 COMMIT TRAN;
 PRINT '02-migrate core sections done';
