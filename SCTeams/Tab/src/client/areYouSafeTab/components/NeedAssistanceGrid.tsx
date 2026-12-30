@@ -2558,8 +2558,15 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                                             </DialogTrigger>
                                             <Button
                                               appearance="primary"
+                                              disabled={isLoading}
+                                              icon={
+                                                isLoading ? (
+                                                  <Spinner size="tiny" />
+                                                ) : undefined
+                                              }
                                               style={{ marginLeft: "8px" }}
                                               onClick={() => {
+                                                if (isLoading) return;
                                                 setIsLoading(true);
                                                 closeassistancestatus(
                                                   props.userId,
@@ -2576,14 +2583,9 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                                                 );
                                               }}
                                             >
-                                              {isLoading ? (
-                                                <Spinner
-                                                  size="large"
-                                                  label={t("loading")}
-                                                />
-                                              ) : (
-                                                t("yes")
-                                              )}
+                                              {isLoading
+                                                ? t("loading") || "Loading..."
+                                                : t("yes")}
                                             </Button>
                                           </DialogActions>
                                         </DialogBody>
@@ -2769,15 +2771,18 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                   appearance="primary"
                   style={{ marginLeft: "8px" }}
                   disabled={bulkCloseLoading || selectedSosCount === 0}
+                  icon={
+                    bulkCloseLoading ? (
+                      <Spinner size="tiny" />
+                    ) : undefined
+                  }
                   onClick={() => {
                     closeSelectedSosRequests();
                   }}
                 >
-                  {bulkCloseLoading ? (
-                    <Spinner size="tiny" label={t("loading")} />
-                  ) : (
-                    t("yes")
-                  )}
+                  {bulkCloseLoading
+                    ? t("loading") || "Loading..."
+                    : t("yes")}
                 </Button>
               </DialogActions>
             </DialogBody>
