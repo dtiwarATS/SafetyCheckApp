@@ -1226,7 +1226,7 @@ const getCompanyData = async (teamId) => {
       await pool
         .request()
         .input("teamId", sql.NVarChar(256), teamId == null ? null : String(teamId))
-        .query(`SELECT TOP 1 ind.*, sd.SubscriptionType FROM vw_LegacyInstallation ind
+        .query(`SELECT TOP 1 ind.* FROM vw_LegacyInstallation ind
           LEFT JOIN vw_LegacySubscription sd ON sd.id = ind.SubscriptionDetailsId
           WHERE ind.user_tenant_id = ${tenantRepo.TEAM_TENANT_SQL}
           ORDER BY CASE WHEN ind.team_id = @teamId THEN 0 ELSE 1 END,
@@ -1259,7 +1259,10 @@ const getCompanyData = async (teamId) => {
       INTEGRATION_CONFIGURE: result[0].INTEGRATION_CONFIGURE,
       ALLOW_USERS_TO_SEND_SOS_REQUEST: result[0].SHOW_SOS_BUTTON,
       SENT_WHATSAPP_COUNT: result[0].SENT_WHATSAPP_COUNT,
-      SubscriptionType: result[0].SubscriptionType,
+      // a duplicated column name comes back from mssql as an array ([3,3]), which breaks "== 3"
+      SubscriptionType: Array.isArray(result[0].SubscriptionType)
+        ? result[0].SubscriptionType[0]
+        : result[0].SubscriptionType,
       SENT_VOICE_CALL_COUNT: result[0].SENT_VOICE_CALL_COUNT,
       sent_sms_count: result[0].sent_sms_count,
     };
@@ -4558,7 +4561,7 @@ const getRequiredDataToSendMessage = async (
       true,
     );
 
-    const sql = ` SELECT top 1  ind.*, sd.SubscriptionType FROM vw_LegacyInstallation ind
+    const sql = ` SELECT top 1  ind.* FROM vw_LegacyInstallation ind
 left join vw_LegacySubscription sd on sd.id = ind.SubscriptionDetailsId where team_id = '${teamId}';
     
     SELECT inc.id, inc.inc_name, inc.inc_desc, inc.inc_type, inc.channel_id, inc.team_id,
