@@ -2279,6 +2279,23 @@ const filterUserIdsForChannelConsent = async (
   );
 };
 
+// Name shown after "from" in SMS and WhatsApp messages. WhatsApp rejects an
+// empty template value, so fall back when the creator's name is missing.
+const resolveIncidentCreatorName = (creatorName, incData, companyData) => {
+  const candidates = [
+    creatorName,
+    incData?.incCreatedByName,
+    incData?.CREATED_BY_NAME,
+    incData?.createdByName,
+    incData?.incCreatedBy?.name,
+    companyData?.teamName,
+  ];
+  const name = candidates.find(
+    (value) => typeof value === "string" && value.trim(),
+  );
+  return name ? name.trim() : "the safety team";
+};
+
 const sendSafetyCheckMsgViaSMS = async (
   companyData,
   users,
@@ -2286,6 +2303,7 @@ const sendSafetyCheckMsgViaSMS = async (
   incTitle,
   incData,
   isfrominctype = "onetime",
+  incCreatorName = "",
 ) => {
   let tenantId = companyData.userTenantId;
   let IS_APP_PERMISSION_GRANTED = companyData.IS_APP_PERMISSION_GRANTED;
@@ -2330,6 +2348,12 @@ const sendSafetyCheckMsgViaSMS = async (
   //   body = `${incTypeName} from ${companyData.teamName} - ${incTitle} \n${data} `;
   //   body = body.substring(0, 142);
   // }
+
+  const creatorName = resolveIncidentCreatorName(
+    incCreatorName,
+    incData,
+    companyData,
+  );
 
   for (let user of usrPhones) {
     if (counter == 50 && companyData.SubscriptionType == 2) break;
@@ -2391,7 +2415,7 @@ const sendSafetyCheckMsgViaSMS = async (
 
           body =
             "Safety check from " +
-            companyData.teamName +
+            creatorName +
             " - " +
             incTitle +
             " \nWe're checking to see if you are safe. \nClick " +
@@ -2436,7 +2460,7 @@ const sendSafetyCheckMsgViaSMS = async (
             }
 
             // Common base message
-            body = `${incTypeName} from ${companyData.teamName} - ${incTitle}`;
+            body = `${incTypeName} from ${creatorName} - ${incTitle}`;
 
             if (companyData.SMS_INFO_DISPLAY === "includeHyperlink") {
               // ✅ Case 1: Include hyperlink
@@ -2836,6 +2860,11 @@ const sendSafetyCheckMsgViaWhatsapp = async (
         ? companyData.SENT_WHATSAPP_COUNT
         : "0",
     );
+    const creatorName = resolveIncidentCreatorName(
+      incCreatorName,
+      incObj,
+      companyData,
+    );
     for (let user of usrPhones) {
       try {
         let phone =
@@ -2868,7 +2897,7 @@ const sendSafetyCheckMsgViaWhatsapp = async (
             phone,
             incId,
             incTitle,
-            companyData.teamName,
+            creatorName,
             responseOptions.length == 2 ? 1 : 2,
             incObj,
           );
@@ -4984,6 +5013,8 @@ const sendSafetyCheckMessageAsync = async (
             incId,
             incTitle,
             incData,
+            "onetime",
+            createdByUserInfo.user_name,
           );
         }
         if (
@@ -5425,6 +5456,8 @@ const NewsendSafetyCheckMessageAsync = async (
         incId,
         incTitle,
         incData,
+        "onetime",
+        createdByUserInfo.user_name || resData.incData?.incCreatedByName,
       );
     }
     if (
@@ -5441,7 +5474,7 @@ const NewsendSafetyCheckMessageAsync = async (
         userAadObjIds,
         incId,
         incTitle,
-        createdByUserInfo.user_name,
+        createdByUserInfo.user_name || resData.incData?.incCreatedByName,
         responseOptionData.responseOptions,
         incData,
       );
@@ -6768,6 +6801,7 @@ const sendRecurrEventMsgAsync = async (
         incTitle,
         subEventObj,
         "recurringIncident",
+        incCreatedByUserObj?.name,
       );
     }
     if (
