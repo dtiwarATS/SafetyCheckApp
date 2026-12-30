@@ -214,7 +214,7 @@ const Tip: React.FC<{ text: string; label: string }> = ({ text, label }) => (
     <button
       type="button"
       aria-label={label}
-      style={{ width: 16, height: 16, padding: 0, border: "none", background: "transparent", color: "#616161", cursor: "help", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+      style={{ width: 16, height: 16, padding: 0, border: "none", background: "transparent", color: "#616161", cursor: "default", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
     >
       <Info16Regular />
     </button>

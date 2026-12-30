@@ -78,6 +78,8 @@ const MarketplaceLanding = ({ token }) => {
 /** Loads and shows the signed-in organization's subscription and licenses. */
 const ManageLicenses = ({ session }) => {
   const [data, setData] = useState(null);
+  // Who is looking (purchaser? may cancel?). Kept apart from `data`, which license updates replace.
+  const [viewer, setViewer] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [notInstalled, setNotInstalled] = useState(false);
   const [cancelled, setCancelled] = useState(false);
@@ -85,6 +87,7 @@ const ManageLicenses = ({ session }) => {
   useEffect(() => {
     getTenantLicenses()
       .then((tenantData) => {
+        setViewer(tenantData.viewer || null);
         if (!tenantData.isBotInstalledInTeam) setNotInstalled(true);
         else setData(tenantData);
       })
@@ -127,7 +130,8 @@ const ManageLicenses = ({ session }) => {
       data={data}
       onDataChange={setData}
       cancelSubscription={onCancelSubscription}
-      canCancelNow={!!session?.verified}
+      canCancelNow={!!viewer?.canCancel}
+      isPurchaser={!!viewer?.isPurchaser}
     />
   );
 };

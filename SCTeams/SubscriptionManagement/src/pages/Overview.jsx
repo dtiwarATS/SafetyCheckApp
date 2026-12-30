@@ -2,9 +2,28 @@ import React, { useState } from "react";
 import { fmtDate, plural, errorMessage, lifecycle, APP_NAME } from "../format";
 import { CancelDialog } from "../components/CancelDialog";
 import { UninstallStepsDialog } from "../components/UninstallStepsDialog";
-import { CheckIcon, WarnIcon } from "../components/Icons";
+import { CheckIcon, InfoIcon, WarnIcon } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import { SIGN_IN_URL } from "../graph";
+
+/** "Contact your billing admin, Jane Doe (jane@contoso.com), to …" for viewers who aren't the purchaser. */
+function billingAdminText(name, email, what) {
+  if (!name && !email) return `Only the person who purchased ${APP_NAME} can ${what}.`;
+  const who = name && email && name.toLowerCase() !== email.toLowerCase() ? `${name} (${email})` : name || email;
+  return `Contact your billing admin, ${who}, to ${what}.`;
+}
+
+/** Info icon with a hover/focus tooltip, shown next to a billing control the viewer can't use. */
+function BillingAdminInfo({ text, id }) {
+  return (
+    <span className="tb-step-wrap has-tip tb-billing-info" tabIndex={0} role="img" aria-label={text}>
+      <InfoIcon />
+      <span id={id} className="tb-step-tip" aria-hidden="true">
+        {text}
+      </span>
+    </span>
+  );
+}
 
 function Banners({ o, onGoUsers }) {
   const phase = lifecycle(o);
@@ -50,7 +69,7 @@ function Banners({ o, onGoUsers }) {
 }
 
 /** Overview tab: subscription information only (no license buying or reducing). */
-export function Overview({ overview: o, onGoUsers, cancelSubscription, canCancelNow }) {
+export function Overview({ overview: o, onGoUsers, cancelSubscription, canCancelNow, isPurchaser }) {
   const toast = useToast();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -106,11 +125,19 @@ export function Overview({ overview: o, onGoUsers, cancelSubscription, canCancel
             <button className="tb-btn danger-outline" onClick={() => setCancelOpen(true)}>
               Cancel subscription
             </button>
-          ) : (
-            // Opened from the Teams tab: cancelling needs a Microsoft sign-in first.
+          ) : isPurchaser ? (
+            // The purchaser opened the portal from the Teams tab: cancelling needs a Microsoft sign-in first.
             <a className="tb-btn danger-outline" href={SIGN_IN_URL} title="For your security, confirm with Microsoft sign-in before cancelling.">
               Sign in with Microsoft to cancel
             </a>
+          ) : (
+            // Only the purchaser may cancel: show the button disabled, with who to contact.
+            <div className="tb-flex" style={{ alignItems: "center", gap: 8 }}>
+              <BillingAdminInfo id="tb-cancel-locked-tip" text={billingAdminText(o.purchaserName, o.purchaserEmail, "cancel the subscription")} />
+              <button className="tb-btn danger-outline" disabled>
+                Cancel subscription
+              </button>
+            </div>
           ))}
       </>
     );

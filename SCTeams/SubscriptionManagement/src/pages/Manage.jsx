@@ -26,10 +26,11 @@ function summarize(data) {
     termEnd: data.endDate,
     purchasedOn: data.startDate,
     purchaserEmail: data.purchaserEmail || "",
+    purchaserName: data.userName || "",
   };
 }
 
-export function Manage({ data, onDataChange, cancelSubscription, canCancelNow }) {
+export function Manage({ data, onDataChange, cancelSubscription, canCancelNow, isPurchaser }) {
   const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get("tab") === "users" ? "users" : "overview"));
   // The Users tab is mounted on first open and then stays mounted, so unsaved changes survive tab switches.
   const [usersOpened, setUsersOpened] = useState(tab === "users");
@@ -59,7 +60,7 @@ export function Manage({ data, onDataChange, cancelSubscription, canCancelNow })
         </div>
       </div>
       <div hidden={tab !== "overview"}>
-        <Overview overview={overview} cancelSubscription={cancelSubscription} canCancelNow={canCancelNow} onGoUsers={() => setTab("users")} />
+        <Overview overview={overview} cancelSubscription={cancelSubscription} canCancelNow={canCancelNow} isPurchaser={isPurchaser} onGoUsers={() => setTab("users")} />
       </div>
       {usersOpened && (
         <div className="tb-users-panel" hidden={tab !== "users"}>

@@ -3131,8 +3131,8 @@ const handlerForSafetyBotTab = (app) => {
   });
 
   /**
-   * Desktop fast path: create assistance from client-supplied adminlist
-   * (skips getAdminsOrEmergencyContacts). Body: { adminlist: [admins, [initiator]] }
+   * POST form (older desktop/Tab builds send { adminlist }). The list is ignored:
+   * the server always picks the SOS recipients from the tenant settings.
    */
   app.post("/areyousafetabhandler/requestAssistance", async (req, res) => {
     const clientIncData =
@@ -3158,32 +3158,24 @@ const handlerForSafetyBotTab = (app) => {
       let admins = null;
       let user = null;
 
-      // Desktop cache path: [admins, [initiatorUser]]
-      if (
-        Array.isArray(clientIncData) &&
-        Array.isArray(clientIncData[0]) &&
-        clientIncData[0].length > 0
-      ) {
-        admins = clientIncData[0];
-        user =
-          Array.isArray(clientIncData[1]) && clientIncData[1][0]
-            ? clientIncData[1][0]
-            : null;
-      } else {
+      // Recipients are always chosen here (SOS rules > emergency contacts > admins, tenant-wide).
+      // A client-sent adminlist (clientIncData) is not trusted: cached lists sent SOS to the wrong people.
+      {
         let incData = await incidentService.getAdminsOrEmergencyContacts(
           userAadObjId,
           TeamId,
         );
         if (
-          incData === null ||
+          incData == null ||
           (Array.isArray(incData) && incData.length === 0) ||
+          !Array.isArray(incData[0]) ||
           incData[0].length === 0
         ) {
           res.send("no safety officers");
           return;
         }
         admins = incData[0];
-        user = incData[1][0];
+        user = Array.isArray(incData[1]) ? incData[1][0] : null;
       }
 
       if (!user || user.user_id == null) {
@@ -3235,64 +3227,21 @@ const handlerForSafetyBotTab = (app) => {
       var requestAssistanceid = req.query.requestAssistance;
       var issendemail = req.query.issendemail;
 
-      // Desktop / socket fast path: prefer client-supplied adminlist (skip slow SQL).
-      const parseClientAdminlist = () => {
-        try {
-          const raw = req.body?.data?.adminlist ?? req.body?.adminlist ?? null;
-          if (raw == null) {
-            return null;
-          }
-          const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-          if (
-            Array.isArray(parsed) &&
-            Array.isArray(parsed[0]) &&
-            parsed[0].length > 0 &&
-            Array.isArray(parsed[1]) &&
-            parsed[1].length > 0
-          ) {
-            return parsed;
-          }
-        } catch (parseErr) {
-          console.log(
-            "[sendNeedAssistanceProactiveMessage] adminlist parse failed",
-            parseErr?.message || parseErr,
-          );
-        }
-        return null;
-      };
-
-      incData = parseClientAdminlist();
-      if (!incData) {
-        try {
-          incData = await incidentService.getAdminsOrEmergencyContacts(
-            userAadObjId,
-            teamId,
-          );
-        } catch (err) {
-          console.log(err);
-          processSafetyBotError(
-            err,
-            teamId,
-            "",
-            userAadObjId,
-            "error in /areyousafetabhandler/sendNeedAssistanceProactiveMessage -> getEmergencyContacts",
-          );
-        }
-      }
-      if (
-        incData === null ||
-        (Array.isArray(incData) && incData.length === 0) ||
-        !incData[0] ||
-        incData[0].length === 0
-      ) {
-        // Last resort: body may still have a usable list even if shape check above failed.
-        try {
-          if (req.body?.data?.adminlist) {
-            incData = JSON.parse(req.body.data.adminlist);
-          }
-        } catch {
-          // leave incData as-is
-        }
+      // Recipients are always chosen on the server (a client-sent adminlist is ignored).
+      try {
+        incData = await incidentService.getAdminsOrEmergencyContacts(
+          userAadObjId,
+          teamId,
+        );
+      } catch (err) {
+        console.log(err);
+        processSafetyBotError(
+          err,
+          teamId,
+          "",
+          userAadObjId,
+          "error in /areyousafetabhandler/sendNeedAssistanceProactiveMessage -> getEmergencyContacts",
+        );
       }
       var userlocation = null;
       if (
@@ -3307,7 +3256,7 @@ const handlerForSafetyBotTab = (app) => {
       }
 
       if (
-        incData === null ||
+        incData == null ||
         (Array.isArray(incData) && incData.length === 0) ||
         !incData[0] ||
         incData[0].length === 0
@@ -3375,23 +3324,11 @@ const handlerForSafetyBotTab = (app) => {
 
             void (async () => {
               try {
-                let admins = null;
-                const clientIncData =
-                  reqBody?.adminlist || reqBody?.data?.adminlist || null;
-                if (
-                  Array.isArray(clientIncData) &&
-                  Array.isArray(clientIncData[0]) &&
-                  clientIncData[0].length > 0 &&
-                  Array.isArray(clientIncData[1]) &&
-                  clientIncData[1].length > 0
-                ) {
-                  admins = clientIncData;
-                } else {
-                  admins = await incidentService.getAdminsOrEmergencyContacts(
-                    userAadObjId,
-                    TeamId,
-                  );
-                }
+                // Recipients are always chosen on the server (a client-sent adminlist is ignored).
+                const admins = await incidentService.getAdminsOrEmergencyContacts(
+                  userAadObjId,
+                  TeamId,
+                );
 
                 const officerList =
                   Array.isArray(admins) && Array.isArray(admins[0])
