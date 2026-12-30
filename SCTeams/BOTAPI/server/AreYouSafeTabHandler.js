@@ -48,6 +48,7 @@ const {
   buildDesktopSosUiCopy,
   buildDesktopSosChatSnapshot,
   buildDesktopSosClosedPayload,
+  formatSosRaisedOnForAdaptiveCard,
 } = require("./utils/desktopSosChatCopy");
 const { getHelloText } = require("./models/SafetyCheckCard");
 const { Sms } = require("twilio/lib/twiml/VoiceResponse");
@@ -2934,12 +2935,21 @@ const handlerForSafetyBotTab = (app) => {
     user_tenant_id,
     userAadObjId,
     comment,
+    requestedDate,
   ) => {
     try {
       //requestedUserData should have 2 properties: user_id and user_name
       //closedByUserData should have 2 properties: user_id and user_name
       let requestedUser = requestedUserData[0];
       let closedByUser = closedByUserData[0];
+      const raisedOnLabel = formatSosRaisedOnForAdaptiveCard(requestedDate);
+      const closedCardText = raisedOnLabel
+        ? `Your SOS request raised on **${raisedOnLabel}** has been marked as closed by **<at>${
+            closedByUser.user_name
+          }</at>**.`
+        : `Your SOS request has been marked as closed by **<at>${
+            closedByUser.user_name
+          }</at>**.`;
       // An Alarms & Sensors SOS has no person to tell it was closed.
       if (
         require("./utils/systemSos").isSystemRequester(
@@ -2961,19 +2971,7 @@ const handlerForSafetyBotTab = (app) => {
             },
             {
               type: "TextBlock",
-              text: `Your SOS request raised on **${new Date().toLocaleString(
-                "en-US",
-                {
-                  month: "short",
-                  day: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: true,
-                },
-              )}** has been marked as closed by **<at>${
-                closedByUser.user_name
-              }</at>**.`,
+              text: closedCardText,
               wrap: true,
             },
             {
@@ -3052,6 +3050,27 @@ const handlerForSafetyBotTab = (app) => {
         incidentService
           .updateSosStatus(assistId, ts, closedbyuser, closedbyuser)
           .then(async (respData) => {
+            let requestedDate = null;
+            try {
+              const assistIdNum = Number(assistId);
+              if (Number.isFinite(assistIdNum)) {
+                const pool = await poolPromise;
+                const requestedDateResult = await pool
+                  .request()
+                  .input("assistId", sql.Int, assistIdNum)
+                  .query(
+                    "SELECT requested_date FROM dbo.vw_LegacyAssistance WHERE id = @assistId",
+                  );
+                requestedDate =
+                  requestedDateResult?.recordset?.[0]?.requested_date ?? null;
+              }
+            } catch (requestedDateErr) {
+              console.error(
+                "Failed to load SOS requested_date for close card:",
+                requestedDateErr?.message || requestedDateErr,
+              );
+            }
+
             await SendSOSClosedCardToRequester(
               [
                 {
@@ -3070,6 +3089,7 @@ const handlerForSafetyBotTab = (app) => {
               tenentid,
               assistanceuseraadobjectid,
               comment,
+              requestedDate,
             );
 
             try {
@@ -3079,6 +3099,7 @@ const handlerForSafetyBotTab = (app) => {
                 closedByName: closedByUserName,
                 comment,
                 closedAt: new Date().toISOString(),
+                requestedAt: requestedDate,
               });
               await socketService.emitSosAssistanceUpdateToUser(
                 assistanceuseraadobjectid,

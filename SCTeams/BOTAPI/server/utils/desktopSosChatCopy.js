@@ -662,6 +662,42 @@ async function buildDesktopSosChatSnapshot(userAadObjId, assistRecord) {
   };
 }
 
+/** Convert a SQL/JS SOS timestamp to a UTC ISO string. Datetimes without a zone are treated as UTC. */
+function toUtcIsoString(value) {
+  if (value == null || value === "") return null;
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value.toISOString();
+  }
+  const raw = String(value).trim();
+  if (!raw) return null;
+  const hasZone = /([zZ]|[+\-]\d{2}:?\d{2})$/.test(raw);
+  const normalized = raw.includes("T") ? raw : raw.replace(" ", "T");
+  const parsed = new Date(hasZone ? normalized : `${normalized}Z`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+/** Adaptive Card DATE/TIME markup so Teams renders the SOS raised time in the reader's local zone. */
+function formatSosRaisedOnForAdaptiveCard(value) {
+  const iso = toUtcIsoString(value);
+  if (!iso) return null;
+  const teamsIso = iso.replace(/\.\d{3}Z$/, "Z");
+  return `{{DATE(${teamsIso}, SHORT)}} {{TIME(${teamsIso})}}`;
+}
+
+function formatSosRaisedOnLabel(value) {
+  const iso = toUtcIsoString(value);
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "UTC",
+  });
+}
+
 /**
  * Desktop payload when an SOS request is marked Closed (mirrors Teams Adaptive Card copy).
  */
@@ -671,21 +707,18 @@ function buildDesktopSosClosedPayload({
   closedByName,
   comment,
   closedAt,
+  requestedAt,
 }) {
   const closedAtDate = closedAt ? new Date(closedAt) : new Date();
-  const dateLabel = closedAtDate.toLocaleString("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+  const requestedAtIso = toUtcIsoString(requestedAt);
+  const dateLabel = formatSosRaisedOnLabel(requestedAtIso || requestedAt);
   const closer = (closedByName || "a safety officer").trim();
   const commentText =
     typeof comment === "string" && comment.trim() ? comment.trim() : "";
 
-  const message = `Your SOS request raised on ${dateLabel} has been marked as closed by ${closer}.`;
+  const message = dateLabel
+    ? `Your SOS request raised on ${dateLabel} has been marked as closed by ${closer}.`
+    : `Your SOS request has been marked as closed by ${closer}.`;
   const footerMessage =
     "If this was closed by mistake, please go to the Dashboard tab and click I Need Assistance again.";
 
@@ -695,6 +728,7 @@ function buildDesktopSosClosedPayload({
     status: "Closed",
     closedByName: closer,
     closedAt: closedAtDate.toISOString(),
+    requestedAt: requestedAtIso,
     comment: commentText || null,
     title: "SOS Request Closed",
     message,
@@ -746,6 +780,9 @@ module.exports = {
   buildSosCommentDesktopPayload,
   buildDesktopSosChatSnapshot,
   buildDesktopSosClosedPayload,
+  toUtcIsoString,
+  formatSosRaisedOnForAdaptiveCard,
+  formatSosRaisedOnLabel,
   buildOfficerAcceptAcknowledgment,
   teamsChatUrl,
   teamsCallUrl,

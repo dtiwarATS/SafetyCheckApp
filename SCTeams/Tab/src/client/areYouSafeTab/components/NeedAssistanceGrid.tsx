@@ -2509,10 +2509,11 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                                               )}{" "}
                                               <b>{message.UserName}</b> (
                                               {formatInitiatedOn(
-                                                message.requested_date,
+                                                message.Real_requested_date ||
+                                                  message.requested_date,
                                                 true,
                                                 true,
-                                                true,
+                                                false,
                                               )}
                                               ).
                                             </p>

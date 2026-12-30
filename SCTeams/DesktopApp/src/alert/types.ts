@@ -71,6 +71,7 @@ export interface SosClosedBannerPayload {
   status?: string;
   closedByName?: string | null;
   closedAt?: string | null;
+  requestedAt?: string | null;
   comment?: string | null;
   title?: string | null;
   message?: string | null;

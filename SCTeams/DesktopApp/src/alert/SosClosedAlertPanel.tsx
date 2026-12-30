@@ -9,11 +9,28 @@ interface SosClosedAlertPanelProps {
   payload: SosClosedBannerPayload;
 }
 
+function formatRaisedOnLocal(value?: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
 export function SosClosedAlertPanel({ payload }: SosClosedAlertPanelProps) {
   const title = payload.title?.trim() || "SOS Request Closed";
-  const message =
-    payload.message?.trim() ||
-    "Your SOS request has been marked as closed.";
+  const raisedOnLabel = formatRaisedOnLocal(payload.requestedAt);
+  const closer = payload.closedByName?.trim() || "a safety officer";
+  const message = raisedOnLabel
+    ? `Your SOS request raised on ${raisedOnLabel} has been marked as closed by ${closer}.`
+    : payload.message?.trim() ||
+      "Your SOS request has been marked as closed.";
   const comment = payload.comment?.trim() || "";
   const footer =
     payload.footerMessage?.trim() ||
