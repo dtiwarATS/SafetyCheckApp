@@ -30,6 +30,7 @@ import { getTeamMembersByTeamId } from "../service/botService";
 import { Send20Filled, Send20Regular, Warning48Regular } from "@fluentui/react-icons";
 import { SendingDots } from "./SendingIndicator";
 import { useAppContext } from "../context/AppContext";
+import { useVisibleInterval } from "../hooks/useVisibleInterval";
 import { useTranslation } from "../utils/translations";
 type needAssistanceType = {
   currentAssistanceData: any;
@@ -404,26 +405,14 @@ const NeedAssistance: React.FC<needAssistanceType> = (prop) => {
   }, [updatedCurrentAssistanceData?.comments, clearCommentTypingState]);
 
   // Poll faster while waiting for FIRST_RESPONDER; slow down after accept/close.
-  useEffect(() => {
-    const waitingForResponder =
-      updatedCurrentAssistanceData?.id &&
-      !updatedCurrentAssistanceData?.FIRST_RESPONDER &&
-      !updatedCurrentAssistanceData?.closed_at;
-    const intervalMs = waitingForResponder ? 3000 : 10000;
-
-    const intervalId = setInterval(() => {
-      getAssistanceData(false, true); // Pass true for isAutoRefresh
-    }, intervalMs);
-
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [
-    getAssistanceData,
-    updatedCurrentAssistanceData?.id,
-    updatedCurrentAssistanceData?.FIRST_RESPONDER,
-    updatedCurrentAssistanceData?.closed_at,
-  ]);
+  // No polling while the page is hidden; one refresh as soon as it is visible again.
+  const waitingForResponder =
+    updatedCurrentAssistanceData?.id &&
+    !updatedCurrentAssistanceData?.FIRST_RESPONDER &&
+    !updatedCurrentAssistanceData?.closed_at;
+  useVisibleInterval(() => {
+    getAssistanceData(false, true); // Pass true for isAutoRefresh
+  }, waitingForResponder ? 3000 : 10000);
 
   const clearCommentTypingState = useCallback(() => {
     if (commentTypingTimeoutRef.current) {

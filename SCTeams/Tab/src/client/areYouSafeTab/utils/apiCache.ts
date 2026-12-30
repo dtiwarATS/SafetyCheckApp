@@ -375,6 +375,168 @@ export const cachedFetch = async <T>(
 };
 
 /**
+ * One shared background refresh per data item.
+ *
+ * Loaders show their localStorage copy and refresh it in the background. Several screens call the
+ * same loader on load (dashboard, Settings, create-incident checks), so without this the same
+ * data was fetched once per caller. sharedRefresh() lets those callers share one request:
+ * - a refresh already in flight for the key is reused;
+ * - a result younger than minAgeMs is reused (memory only, this page load);
+ * - errors are not kept, so the next call retries.
+ * Every caller gets its own copy of the data (callers may change what they get).
+ * Any write request to the API (save, set, delete, ...) forgets the kept results, so data read
+ * after a save is always fetched fresh. See installSharedRefreshWriteWatcher().
+ */
+interface SharedRefreshEntry {
+  promise?: Promise<any>;
+  at?: number;
+  data?: any;
+  keepOnWrite?: boolean;
+}
+
+const sharedRefreshEntries = new Map<string, SharedRefreshEntry>();
+
+const cloneData = <T>(data: T): T => {
+  if (data == null || typeof data !== "object") return data;
+  try {
+    return JSON.parse(JSON.stringify(data));
+  } catch {
+    return data;
+  }
+};
+
+export const SHARED_REFRESH_MS = 60 * 1000;
+
+export function sharedRefresh<T>(
+  key: string,
+  fetchFn: () => Promise<T>,
+  options?: { minAgeMs?: number; keepOnWrite?: boolean },
+): Promise<T> {
+  const minAgeMs = options?.minAgeMs ?? SHARED_REFRESH_MS;
+  const existing = sharedRefreshEntries.get(key);
+  if (existing?.promise) {
+    return existing.promise.then(cloneData);
+  }
+  if (existing && existing.at != null && Date.now() - existing.at < minAgeMs) {
+    return Promise.resolve(cloneData(existing.data as T));
+  }
+
+  const entry: SharedRefreshEntry = { keepOnWrite: options?.keepOnWrite };
+  const promise = fetchFn().then(
+    (data) => {
+      // A write may have dropped this entry while it was in flight: then don't keep the result.
+      if (sharedRefreshEntries.get(key) === entry) {
+        entry.promise = undefined;
+        if (data != null) {
+          entry.at = Date.now();
+          entry.data = data;
+        } else {
+          sharedRefreshEntries.delete(key);
+        }
+      }
+      return data;
+    },
+    (err) => {
+      if (sharedRefreshEntries.get(key) === entry) sharedRefreshEntries.delete(key);
+      throw err;
+    },
+  );
+  entry.promise = promise;
+  sharedRefreshEntries.set(key, entry);
+  return promise.then(cloneData);
+}
+
+/** Keep a result fetched outside sharedRefresh (a forced refresh), so later background refreshes reuse it. */
+export function rememberSharedResult(key: string, data: any, options?: { keepOnWrite?: boolean }): void {
+  if (data == null) return;
+  sharedRefreshEntries.set(key, { at: Date.now(), data, keepOnWrite: options?.keepOnWrite });
+}
+
+export function clearSharedRefresh(includeKept = false): void {
+  sharedRefreshEntries.forEach((entry, key) => {
+    if (includeKept || !entry.keepOnWrite) sharedRefreshEntries.delete(key);
+  });
+}
+
+// Endpoints that only read (or only log) and therefore must not drop the shared results.
+const NON_WRITE_ENDPOINTS = new Set(
+  [
+    "checkduplicateInc",
+    "checkUserAppInstallation",
+    "checkUsersAppInstallation",
+    "ExportUserPhones",
+    "subscriptionPortalLink",
+    "translateMessage",
+    "generate",
+    "generateIncidentContent",
+    "trackUserActivity",
+    "saveAITokenUsage",
+    "updateLastAccessDateTime",
+    "AdminConsentInfo",
+    "AllAdminConsentInfo",
+  ].map((n) => n.toLowerCase()),
+);
+
+/** True for a call to a tab-handler endpoint that can change data (save, set, delete, send, ...). */
+export function isWriteApiCall(url: string): boolean {
+  const m = /areyousafetabhandler\/([A-Za-z0-9_]+)/.exec(url || "");
+  if (!m) return false;
+  const name = m[1].toLowerCase();
+  if (name.startsWith("get")) return false;
+  return !NON_WRITE_ENDPOINTS.has(name);
+}
+
+let writeWatcherInstalled = false;
+/**
+ * Watches axios and fetch calls (it only reads the URL; requests are not changed) and forgets the
+ * shared results when a write call starts and when it ends. Call once at startup.
+ */
+export function installSharedRefreshWriteWatcher(axiosInstance: any): void {
+  if (writeWatcherInstalled || typeof window === "undefined") return;
+  writeWatcherInstalled = true;
+
+  try {
+    axiosInstance?.interceptors?.request?.use((config: any) => {
+      try {
+        if (isWriteApiCall(`${config?.baseURL || ""}${config?.url || ""}`)) clearSharedRefresh();
+      } catch {}
+      return config;
+    });
+    axiosInstance?.interceptors?.response?.use(
+      (response: any) => {
+        try {
+          const c = response?.config;
+          if (isWriteApiCall(`${c?.baseURL || ""}${c?.url || ""}`)) clearSharedRefresh();
+        } catch {}
+        return response;
+      },
+      (error: any) => {
+        try {
+          const c = error?.config;
+          if (isWriteApiCall(`${c?.baseURL || ""}${c?.url || ""}`)) clearSharedRefresh();
+        } catch {}
+        return Promise.reject(error);
+      },
+    );
+  } catch (err) {
+    console.warn("Could not watch axios writes:", err);
+  }
+
+  const previousFetch = window.fetch.bind(window);
+  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    let isWrite = false;
+    try {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.href : (input as Request).url;
+      isWrite = isWriteApiCall(url);
+    } catch {}
+    if (!isWrite) return previousFetch(input, init);
+    clearSharedRefresh();
+    return previousFetch(input, init).finally(() => clearSharedRefresh());
+  };
+}
+
+/**
  * Cache invalidation strategies
  */
 /** Latest in-flight assistance fetch. Older responses must not replace newer SOS rows. */

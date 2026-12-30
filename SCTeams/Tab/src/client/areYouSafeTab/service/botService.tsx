@@ -1,11 +1,21 @@
 import axios from "axios";
 import { tabConfig } from "../tabConfig";
 import type { UserActivityEvent } from "../analytics/userActivityTracker";
-import { cachedFetch, requestDeduplicator, apiCache } from "../utils/apiCache";
+import {
+  cachedFetch,
+  requestDeduplicator,
+  apiCache,
+  sharedRefresh,
+  rememberSharedResult,
+  installSharedRefreshWriteWatcher,
+} from "../utils/apiCache";
 import { localStorageCache } from "../utils/localStorageCache";
 import { getDateDifferenceInDays } from "../utils/dateUtils";
 import { nativeNameForCulture } from "../data/languageNativeNames";
 import { LICENSE_PORTAL_URL } from "./licensePortal";
+
+// Saves (set/save/delete/... calls) make the shared background refreshes below fetch fresh data.
+installSharedRefreshWriteWatcher(axios);
 
 export const getUserTeamInfo = async (
   userAadObjId,
@@ -26,12 +36,14 @@ export const getUserTeamInfo = async (
         // Don't await - fetch fresh data in background
         const url = `${tabConfig.serviceUrl}/areyousafetabhandler/getUserTeamInfo/?userAadObjId=${userAadObjId}`;
 
-        // Fetch fresh data in background (don't await)
-        cachedFetch(url, undefined, {
-          ttl: 5 * 60 * 1000,
-          skipCache: true, // Always fetch fresh from DB
-        })
-          .then((result) => {
+        // Fetch fresh data in background (don't await); callers within a minute share one request
+        sharedRefresh(url, () =>
+          cachedFetch(url, undefined, {
+            ttl: 5 * 60 * 1000,
+            skipCache: true, // Always fetch fresh from DB
+          }),
+        )
+          .then((result: any) => {
             if (result != null && Array.isArray(result) && result.length > 0) {
               // Update cache with fresh data
               localStorageCache.set("userTeamData", result, { userAadObjId });
@@ -75,6 +87,7 @@ export const getUserTeamInfo = async (
 
     // Always update localStorage with fresh API data if we got a result
     if (result != null && Array.isArray(result) && result.length > 0) {
+      if (forceRefresh) rememberSharedResult(url, result);
       // Cache in localStorage for persistence
       localStorageCache.set("userTeamData", result, { userAadObjId });
       console.log("✅ User team data updated in localStorage");
@@ -132,12 +145,14 @@ export const getFilterData = async (
       // Return cached data immediately for instant display
       // Don't await - fetch fresh data in background
 
-      // Fetch fresh data in background (don't await)
-      cachedFetch(url, undefined, {
-        ttl: 10 * 60 * 1000,
-        skipCache: true, // Always fetch fresh from DB
-      })
-        .then((result) => {
+      // Fetch fresh data in background (don't await); callers within a minute share one request
+      sharedRefresh(url, () =>
+        cachedFetch(url, undefined, {
+          ttl: 10 * 60 * 1000,
+          skipCache: true, // Always fetch fresh from DB
+        }),
+      )
+        .then((result: any) => {
           if (result != null && result.length > 0) {
             console.log("✅ Filter data updated with fresh data from DB");
 
@@ -233,12 +248,14 @@ export const getTeamMembersByTeamId = async (
       // Don't await - fetch fresh data in background
       const url = `${tabConfig.serviceUrl}/areyousafetabhandler/getTeamsMembers/?teamId=${teamId}&userAadObjId=${userAadObjId}${scopeParam}`;
 
-      // Fetch fresh data in background (don't await)
-      cachedFetch(url, undefined, {
-        ttl: 10 * 60 * 1000,
-        skipCache: true, // Always fetch fresh from DB
-      })
-        .then((teamMembers) => {
+      // Fetch fresh data in background (don't await); callers within a minute share one request
+      sharedRefresh(url, () =>
+        cachedFetch(url, undefined, {
+          ttl: 10 * 60 * 1000,
+          skipCache: true, // Always fetch fresh from DB
+        }),
+      )
+        .then((teamMembers: any) => {
           if (teamMembers) {
             localStorageCache.set("teamMembers", teamMembers, {
               teamId,
@@ -323,12 +340,14 @@ export const getAllMembersByTenantid = async (
         // Don't await - fetch fresh data in background
         const url = `${tabConfig.serviceUrl}/areyousafetabhandler/GetAllMembersByTenantid/?Tenantid=${Tenantid}`;
 
-        // Fetch fresh data in background (don't await)
-        cachedFetch(url, undefined, {
-          ttl: 10 * 60 * 1000,
-          skipCache: true, // Always fetch fresh from DB
-        })
-          .then((teamMembers) => {
+        // Fetch fresh data in background (don't await); callers within a minute share one request
+        sharedRefresh(url, () =>
+          cachedFetch(url, undefined, {
+            ttl: 10 * 60 * 1000,
+            skipCache: true, // Always fetch fresh from DB
+          }),
+        )
+          .then((teamMembers: any) => {
             if (teamMembers && Array.isArray(teamMembers)) {
               // Update cache with fresh data
               localStorageCache.set("tenantUsers", teamMembers, { Tenantid });
@@ -374,6 +393,7 @@ export const getAllMembersByTenantid = async (
 
     // Update localStorage with fresh API data if we got a result
     if (teamMembers && Array.isArray(teamMembers)) {
+      if (forceRefresh) rememberSharedResult(url, teamMembers);
       // Cache in localStorage for persistence
       localStorageCache.set("tenantUsers", teamMembers, { Tenantid });
       console.log("✅ Tenant users updated in localStorage");
@@ -891,8 +911,9 @@ export const getUserPermission = async (
       teamId,
     });
     const makeApiCall = async () => {
-      return new Promise((resolve, reject) => {
-        const url = `${tabConfig.serviceUrl}/areyousafetabhandler/getUserPermission/?teamId=${teamId}&userId=${userId}`;
+      const url = `${tabConfig.serviceUrl}/areyousafetabhandler/getUserPermission/?teamId=${teamId}&userId=${userId}`;
+      // Dashboard and Settings both ask on load: callers within a minute share one request
+      return sharedRefresh(url, () => new Promise((resolve, reject) => {
         axios
           .get(url)
           .then((result) => {
@@ -903,7 +924,7 @@ export const getUserPermission = async (
           .catch((err) => {
             reject(err);
           });
-      });
+      }));
     };
 
     if (cachedData) {
@@ -2082,8 +2103,15 @@ export function filterLanguagesWithTranslations(
 
 async function fetchAllLanguagesFromApi(): Promise<LanguageOption[]> {
   const url = `${tabConfig.serviceUrl}/areyousafetabhandler/getAllLanguages/`;
-  const response = await axios.get(url);
-  return normalizeLanguagesResponse(response?.data);
+  // The list only changes with a deployment: fetch it once per page load, shared by all callers
+  return sharedRefresh(
+    url,
+    async () => {
+      const response = await axios.get(url);
+      return normalizeLanguagesResponse(response?.data);
+    },
+    { minAgeMs: Number.POSITIVE_INFINITY, keepOnWrite: true },
+  );
 }
 
 /**
