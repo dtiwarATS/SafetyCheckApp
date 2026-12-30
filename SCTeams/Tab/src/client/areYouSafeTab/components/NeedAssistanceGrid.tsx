@@ -2230,16 +2230,15 @@ const NeedAssistanceGrid: React.FC<any> = (props) => {
                               className="sosGridCell"
                               style={{ width: "44px", minWidth: "44px", textAlign: "center" }}
                             >
-                              {isOpenSos ? (
-                                <Checkbox
-                                  aria-label={`${t("selectSosRequest") || "Select SOS request"} ${message.UserName || ""}`}
-                                  checked={isSelected}
-                                  disabled={bulkCloseLoading}
-                                  onChange={(_, data) =>
-                                    toggleSosRowSelection(sosId, !!data.checked)
-                                  }
-                                />
-                              ) : null}
+                              <Checkbox
+                                aria-label={`${t("selectSosRequest") || "Select SOS request"} ${message.UserName || ""}`}
+                                checked={isOpenSos && isSelected}
+                                disabled={!isOpenSos || bulkCloseLoading}
+                                onChange={(_, data) => {
+                                  if (!isOpenSos) return;
+                                  toggleSosRowSelection(sosId, !!data.checked);
+                                }}
+                              />
                             </TableCell>
                           )}
                           {isColumnVisible("initiatedBy") && (
