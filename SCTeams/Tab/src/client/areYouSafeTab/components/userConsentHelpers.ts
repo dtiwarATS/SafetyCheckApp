@@ -32,6 +32,22 @@ export const userCanUseChannel = (
   channel: ConsentRecipientChannel,
 ): boolean => (channel === "email" ? !!user.hasEmail : !!user.hasPhone);
 
+/**
+ * Use the same phone-eligible users as the consent counts. The API builds that
+ * list from the configured phone source (spreadsheet or Office 365).
+ */
+export const applyPhoneEligibility = (
+  users: ConsentRecipient[],
+  phoneEligibleIds: string[] | null,
+): ConsentRecipient[] => {
+  if (!phoneEligibleIds) return users;
+  const eligible = new Set(phoneEligibleIds);
+  return users.map((u) => {
+    const hasPhone = eligible.has(u.userId);
+    return hasPhone === !!u.hasPhone ? u : { ...u, hasPhone };
+  });
+};
+
 export const userHasConsented = (
   user: ConsentRecipient,
   channel: ConsentRecipientChannel,
@@ -81,36 +97,32 @@ export const formatConsentDateLabel = (iso: string): string => {
   });
 };
 
-export const consentDateLines = (
-  user: ConsentRecipient,
-): Array<{ dateLabel: string; methodsLabel: string; sortValue: number }> => {
-  const grouped: Record<string, ConsentRecipientChannel[]> = {};
-  for (const ch of CONSENT_CHANNEL_ORDER) {
-    const iso = user.consentDates?.[ch];
-    if (!iso) continue;
-    const label = formatConsentDateLabel(iso);
-    if (!label) continue;
-    if (!grouped[label]) grouped[label] = [];
-    grouped[label].push(ch);
-  }
-  return Object.entries(grouped).map(([dateLabel, methods]) => ({
-    dateLabel,
-    methodsLabel:
-      methods.length === CONSENT_CHANNEL_ORDER.length
-        ? "All"
-        : methods.map((ch) => CONSENT_CHANNEL_LABELS[ch]).join(", "),
-    sortValue: Date.parse(dateLabel) || 0,
-  }));
-};
+export type ConsentCellStatus =
+  | "consented"
+  | "pending"
+  | "missing"
+  | "not_requested";
 
-export const latestConsentSortValue = (user: ConsentRecipient): number => {
-  const values = CONSENT_CHANNEL_ORDER.map((ch) => {
-    const iso = user.consentDates?.[ch];
-    if (!iso) return 0;
-    const t = Date.parse(iso);
-    return Number.isNaN(t) ? 0 : t;
-  });
-  return Math.max(0, ...values);
+/** Order used when sorting a contact-method column. */
+export const CONSENT_CELL_STATUS_ORDER: ConsentCellStatus[] = [
+  "consented",
+  "pending",
+  "missing",
+  "not_requested",
+];
+
+/** Status of one contact method for one user, with the related date if any. */
+export const consentCellStatus = (
+  user: ConsentRecipient,
+  channel: ConsentRecipientChannel,
+): { status: ConsentCellStatus; date: string | null } => {
+  const consentedOn = user.consentDates?.[channel];
+  if (consentedOn) return { status: "consented", date: consentedOn };
+  if (!userCanUseChannel(user, channel)) return { status: "missing", date: null };
+  if ((user.requestedChannels || []).includes(channel)) {
+    return { status: "pending", date: user.requestedDates?.[channel] || null };
+  }
+  return { status: "not_requested", date: null };
 };
 
 export type ConsentRecipientFilter =
@@ -157,20 +169,4 @@ export const recipientMatchesFilter = (
     return !remaining.some((ch) => requested.has(ch));
   }
   return true;
-};
-
-export const splitTeamNames = (team: string | null | undefined): string[] =>
-  String(team || "")
-    .split(",")
-    .map((name) => name.trim())
-    .filter(Boolean);
-
-export const formatTeamColumn = (
-  team: string | null | undefined,
-): { display: string; title: string } => {
-  const names = splitTeamNames(team);
-  if (!names.length) return { display: "—", title: "" };
-  const title = names.join(", ");
-  if (names.length <= 2) return { display: title, title };
-  return { display: `${names[0]}, ${names[1]}, ...`, title };
 };

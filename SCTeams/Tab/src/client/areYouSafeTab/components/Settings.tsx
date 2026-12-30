@@ -67,6 +67,7 @@ import ConsentStatusDialog from "./ConsentStatusDialog";
 import ConsentRecipientsDialog from "./ConsentRecipientsDialog";
 import UserConsentPanel from "./UserConsentPanel";
 import {
+  applyPhoneEligibility,
   defaultSelectedConsentChannels,
   userIsSelectedRecipient,
 } from "./userConsentHelpers";
@@ -1715,12 +1716,16 @@ export const Settings: React.FC<any> = (props) => {
     ConsentChannelStats
   > | null>(null);
   const [consentEligibleIds, setConsentEligibleIds] = useState<{
-    phone: string[];
+    phone: string[] | null;
     email: string[];
-  }>({ phone: [], email: [] });
+  }>({ phone: null, email: [] });
   const [consentStatsLoading, setConsentStatsLoading] = useState(false);
-  const [consentRecipients, setConsentRecipients] = useState<ConsentRecipient[]>(
-    [],
+  const [loadedConsentRecipients, setConsentRecipients] = useState<
+    ConsentRecipient[]
+  >([]);
+  const consentRecipients = useMemo(
+    () => applyPhoneEligibility(loadedConsentRecipients, consentEligibleIds.phone),
+    [loadedConsentRecipients, consentEligibleIds.phone],
   );
   const [consentRecipientsLoading, setConsentRecipientsLoading] =
     useState(false);
@@ -4253,7 +4258,7 @@ export const Settings: React.FC<any> = (props) => {
             "",
         ).trim();
         setConsentStats(null);
-        setConsentEligibleIds({ phone: [], email: [] });
+        setConsentEligibleIds({ phone: null, email: [] });
         setConsentStatsLoading(!!tenantId);
         setConsentRecipients([]);
         setConsentRecipientsLoading(!!tenantId);
@@ -4269,7 +4274,7 @@ export const Settings: React.FC<any> = (props) => {
                 ? ((stats as any).phoneEligibleIds as string[])
                     .map((id) => String(id || "").trim())
                     .filter(Boolean)
-                : [];
+                : null;
               const emailIds = Array.isArray((stats as any).emailEligibleIds)
                 ? ((stats as any).emailEligibleIds as string[])
                     .map((id) => String(id || "").trim())
@@ -4799,7 +4804,7 @@ export const Settings: React.FC<any> = (props) => {
               ? ((stats as any).phoneEligibleIds as string[])
                   .map((id) => String(id || "").trim())
                   .filter(Boolean)
-              : [];
+              : null;
             const emailIds = Array.isArray((stats as any).emailEligibleIds)
               ? ((stats as any).emailEligibleIds as string[])
                   .map((id) => String(id || "").trim())

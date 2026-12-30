@@ -4693,7 +4693,10 @@ const handlerForSafetyBotTab = (app) => {
       }
       const userNotificationConsentService = require("./services/userNotificationConsentService");
       const result =
-        await userNotificationConsentService.getConsentRecipients(tenantId);
+        await userNotificationConsentService.getConsentRecipients(tenantId, {
+          // Same Office 365 lookup as getUserConsentStats.
+          fetchGraphUsers: getUserPhone,
+        });
       res.send(result);
     } catch (err) {
       processSafetyBotError(
@@ -4819,6 +4822,8 @@ const handlerForSafetyBotTab = (app) => {
         companyData,
         integrationConfigure:
           integrationConfigure != null ? integrationConfigure : null,
+        // Same Office 365 lookup as getUserConsentStats when the cache has expired.
+        fetchGraphUsers: getUserPhone,
       });
 
       if (result?.error) {

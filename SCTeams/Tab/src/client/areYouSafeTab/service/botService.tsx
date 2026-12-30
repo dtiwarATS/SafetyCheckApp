@@ -781,6 +781,8 @@ export type ConsentRecipient = {
   hasEmail: boolean;
   consentDates: Record<ConsentRecipientChannel, string | null>;
   requestedChannels: string[];
+  /** Latest consent request per channel. Absent on older API versions. */
+  requestedDates?: Partial<Record<ConsentRecipientChannel, string | null>>;
 };
 
 export type ConsentRecipientsResult = {

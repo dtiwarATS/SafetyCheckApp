@@ -5268,5 +5268,20 @@
     "AttributeName": "consentRecipientsLoadError",
     "TranslatedAttribute": "Unable to load recipients. Please try again.",
     "Language": "English"
+  },
+  "consentPendingStatus": {
+    "AttributeName": "consentPendingStatus",
+    "TranslatedAttribute": "Pending",
+    "Language": "English"
+  },
+  "consentedOnDate": {
+    "AttributeName": "consentedOnDate",
+    "TranslatedAttribute": "Consented on {date}",
+    "Language": "English"
+  },
+  "consentPendingRequestedOnDate": {
+    "AttributeName": "consentPendingRequestedOnDate",
+    "TranslatedAttribute": "Pending, requested on {date}",
+    "Language": "English"
   }
 }

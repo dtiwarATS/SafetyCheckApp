@@ -481,6 +481,7 @@ const getAllTenantUserIds = async (tenantId) => {
  * @param {{
  *   office365PhoneEligibleUserIds?: string[]|Set<string>,
  *   graphUsers?: Array,
+ *   fetchGraphUsers?: (isAppPermissionGranted: any, tenantId: string, userIds: string[]) => Promise<Array>,
  *   useCache?: boolean,
  *   writeCache?: boolean,
  * }} [options]
@@ -525,6 +526,7 @@ const resolveConsentEligibility = async (tenantId, options = {}) => {
           tenantId,
           allIds,
           phoneCtx?.isAppPermissionGranted,
+          options.fetchGraphUsers,
         );
       }
     }
@@ -787,11 +789,18 @@ const getSpreadsheetPhoneLast4Map = async (tenantId) => {
   return map;
 };
 
-const getGraphPhoneLast4Map = async (tenantId, userIds) => {
+const getGraphPhoneLast4Map = async (
+  tenantId,
+  userIds,
+  isAppPermissionGranted,
+  fetchGraphUsers,
+) => {
   const map = new Map();
   if (!tenantId || !userIds?.length) return map;
   try {
-    const graphUsers = await fetchGraphUsersPhones(tenantId, userIds);
+    const graphUsers = fetchGraphUsers
+      ? await fetchGraphUsers(isAppPermissionGranted, tenantId, userIds)
+      : await fetchGraphUsersPhones(tenantId, userIds);
     for (const user of graphUsers || []) {
       const id = String(user?.id || "").trim();
       if (!id || map.has(id) || !userHasValidGraphPhone(user)) continue;
@@ -829,8 +838,11 @@ const getGraphPhoneLast4Map = async (tenantId, userIds) => {
 /**
  * Recipient picker rows for User Consent.
  * Phones are last 4 digits only.
+ * Phones come from the configured source (spreadsheet or Office 365). Pass the
+ * same Graph lookup used for getConsentStats as options.fetchGraphUsers so the
+ * list matches the counts.
  */
-const getConsentRecipients = async (tenantId) => {
+const getConsentRecipients = async (tenantId, options = {}) => {
   if (!tenantId) return { users: [] };
   const safeTenant = escapeSql(tenantId);
 
@@ -874,20 +886,22 @@ const getConsentRecipients = async (tenantId) => {
   }
 
   const consentQry = `
-    SELECT UserId, NotificationChannel, ConsentStatus, ConsentDate
+    SELECT UserId, NotificationChannel, ConsentStatus, ConsentDate, LastUpdatedDate
     FROM UserNotificationConsent
     WHERE TenantId = N'${safeTenant}'
   `;
   const consentRows = (await db.getDataFromDB(consentQry)) || [];
   const consentByUser = new Map();
+  const newConsentEntry = () => ({
+    consentDates: {},
+    requestedChannels: new Set(),
+    requestedDates: {},
+  });
   for (const row of consentRows) {
     const userId = String(row.UserId || "").trim();
     const ch = normalizeChannel(row.NotificationChannel);
     if (!userId || !ch) continue;
-    const entry = consentByUser.get(userId) || {
-      consentDates: {},
-      requestedChannels: new Set(),
-    };
+    const entry = consentByUser.get(userId) || newConsentEntry();
     if (row.ConsentStatus === CONSENT_STATUS.OptedIn) {
       entry.consentDates[ch] = toIsoDate(row.ConsentDate);
     }
@@ -898,25 +912,34 @@ const getConsentRecipients = async (tenantId) => {
     ) {
       entry.requestedChannels.add(ch);
     }
+    // Fallback when no send history exists; history below takes precedence.
+    if (row.ConsentStatus === CONSENT_STATUS.Pending) {
+      entry.requestedDates[ch] = toIsoDate(row.LastUpdatedDate);
+    }
     consentByUser.set(userId, entry);
   }
 
   const historyQry = `
-    SELECT DISTINCT UserId, NotificationChannel
+    SELECT UserId, NotificationChannel, MAX(ActionDate) AS LastRequestedDate
     FROM UserNotificationConsentHistory
     WHERE TenantId = N'${safeTenant}'
       AND Action IN (N'Sent', N'ReminderSent')
+    GROUP BY UserId, NotificationChannel
   `;
   const historyRows = (await db.getDataFromDB(historyQry)) || [];
+  const historyDates = new Map();
   for (const row of historyRows) {
     const userId = String(row.UserId || "").trim();
     const ch = normalizeChannel(row.NotificationChannel);
     if (!userId || !ch) continue;
-    const entry = consentByUser.get(userId) || {
-      consentDates: {},
-      requestedChannels: new Set(),
-    };
+    const entry = consentByUser.get(userId) || newConsentEntry();
     entry.requestedChannels.add(ch);
+    const requestedOn = toIsoDate(row.LastRequestedDate);
+    const key = `${userId}|${ch}`;
+    if (requestedOn && requestedOn > (historyDates.get(key) || "")) {
+      historyDates.set(key, requestedOn);
+      entry.requestedDates[ch] = requestedOn;
+    }
     consentByUser.set(userId, entry);
   }
 
@@ -931,7 +954,12 @@ const getConsentRecipients = async (tenantId) => {
       const userIds = userRows
         .map((r) => String(r.UserId || "").trim())
         .filter(Boolean);
-      phoneLast4Map = await getGraphPhoneLast4Map(tenantId, userIds);
+      phoneLast4Map = await getGraphPhoneLast4Map(
+        tenantId,
+        userIds,
+        phoneCtx.isAppPermissionGranted,
+        options.fetchGraphUsers,
+      );
     }
   } catch (phoneErr) {
     processSafetyBotError(
@@ -947,13 +975,12 @@ const getConsentRecipients = async (tenantId) => {
   const users = userRows.map((row) => {
     const userId = String(row.UserId || "").trim();
     const email = String(row.Email || "").trim();
-    const consent = consentByUser.get(userId) || {
-      consentDates: {},
-      requestedChannels: new Set(),
-    };
+    const consent = consentByUser.get(userId) || newConsentEntry();
     const consentDates = {};
+    const requestedDates = {};
     for (const ch of CONSENT_CHANNELS) {
       consentDates[ch] = consent.consentDates[ch] || null;
+      requestedDates[ch] = consent.requestedDates[ch] || null;
     }
     return {
       userId,
@@ -966,6 +993,7 @@ const getConsentRecipients = async (tenantId) => {
       hasEmail: emailEligibleSet.has(userId),
       consentDates,
       requestedChannels: Array.from(consent.requestedChannels),
+      requestedDates,
     };
   });
 
@@ -1698,6 +1726,7 @@ const sendConsentRequests = async ({
   companyData = null,
   integrationConfigure = null,
   skipEligibilityRecheck = false,
+  fetchGraphUsers = null,
 }) => {
   const chs = normalizeChannels(channels);
   if (!chs.length) {
@@ -1836,6 +1865,7 @@ const sendConsentRequests = async ({
       const eligibility = await resolveConsentEligibility(effectiveTenant, {
         useCache: true,
         writeCache: true,
+        fetchGraphUsers,
       });
       phoneEligibleSet = needsPhoneEligibility
         ? eligibility.phoneEligibleSet
@@ -2222,11 +2252,18 @@ const getSpreadsheetPhoneUserIdSet = async (tenantId, candidateUserIds) => {
 };
 
 /** O365: set of candidate user ids who currently have a usable Graph phone. */
-const getOffice365PhoneUserIdSet = async (tenantId, candidateUserIds, isAppPermissionGranted) => {
+const getOffice365PhoneUserIdSet = async (
+  tenantId,
+  candidateUserIds,
+  isAppPermissionGranted,
+  fetchGraphUsers,
+) => {
   const withPhone = new Set();
   if (!candidateUserIds?.length || !isAppPermissionGranted) return withPhone;
   try {
-    const graphUsers = await fetchGraphUsersPhones(tenantId, candidateUserIds);
+    const graphUsers = fetchGraphUsers
+      ? await fetchGraphUsers(isAppPermissionGranted, tenantId, candidateUserIds)
+      : await fetchGraphUsersPhones(tenantId, candidateUserIds);
     for (const user of graphUsers || []) {
       const id = String(user?.id || "").trim();
       if (!id || !userHasValidGraphPhone(user)) continue;

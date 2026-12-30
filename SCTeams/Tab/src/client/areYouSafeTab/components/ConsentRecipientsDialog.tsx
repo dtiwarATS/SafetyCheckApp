@@ -1,17 +1,25 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import * as ReactDOM from "react-dom";
 import { Spinner } from "@fluentui/react-components";
 import type { ConsentRecipient, ConsentRecipientChannel } from "../service/botService";
 import { useTranslation } from "../utils/translations";
 import {
-  consentDateLines,
-  formatTeamColumn,
-  latestConsentSortValue,
+  CONSENT_CELL_STATUS_ORDER,
+  CONSENT_CHANNEL_LABELS,
+  CONSENT_CHANNEL_ORDER,
+  consentCellStatus,
+  formatConsentDateLabel,
   missingFilterLabel,
-  PHONE_CONSENT_CHANNELS,
   recipientMatchesFilter,
   userIsSelectedRecipient,
   userNeedsConsent,
+  type ConsentCellStatus,
   type ConsentRecipientFilter,
 } from "./userConsentHelpers";
 
@@ -29,7 +37,109 @@ const cellNowrap: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-type SortKey = "name" | "team" | "email" | "phone" | "date";
+type SortKey = "name" | ConsentRecipientChannel;
+
+const CHANNEL_LABEL_KEYS: Record<ConsentRecipientChannel, string> = {
+  sms: "sms",
+  whatsapp: "whatsapp",
+  voice: "voiceCalls",
+  email: "email",
+};
+
+const STATUS_ICONS: Record<
+  ConsentCellStatus,
+  { color: string; shape: React.ReactNode }
+> = {
+  consented: {
+    color: "#0e700e",
+    shape: <path d="M4.5 12.5l5 5 10-11" strokeWidth={2.8} />,
+  },
+  pending: {
+    color: "#a35c00",
+    shape: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.5 2.5" />
+      </>
+    ),
+  },
+  missing: {
+    color: "#b10e1c",
+    shape: (
+      <>
+        <path d="M12 3L2 20.5h20z" />
+        <path d="M12 9.5v5M12 17.4v.1" />
+      </>
+    ),
+  },
+  not_requested: {
+    color: MUTED,
+    shape: <path d="M8 12h8" />,
+  },
+};
+
+const StatusIcon: React.FC<{ status: ConsentCellStatus }> = ({ status }) => (
+  <svg
+    width={20}
+    height={20}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={STATUS_ICONS[status].color}
+    strokeWidth={2.2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    style={{ display: "block", flexShrink: 0 }}
+  >
+    {STATUS_ICONS[status].shape}
+  </svg>
+);
+
+type StatusTip = { text: string; x: number; top: number; bottom: number };
+
+/** Dark tooltip above a status icon; fixed so the scrolling list can't clip it. */
+const StatusTooltip: React.FC<{ tip: StatusTip }> = ({ tip }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const { width, height } = el.getBoundingClientRect();
+    const margin = 8;
+    const left = Math.max(
+      margin,
+      Math.min(tip.x - width / 2, window.innerWidth - width - margin),
+    );
+    const above = tip.top - height - 6;
+    setPos({ left, top: above >= margin ? above : tip.bottom + 6 });
+  }, [tip]);
+
+  return (
+    <div
+      ref={ref}
+      role="tooltip"
+      style={{
+        position: "fixed",
+        left: pos ? pos.left : 0,
+        top: pos ? pos.top : 0,
+        visibility: pos ? "visible" : "hidden",
+        background: INK,
+        color: "#fff",
+        fontSize: 13,
+        lineHeight: "18px",
+        padding: "7px 10px",
+        borderRadius: 4,
+        maxWidth: "calc(100vw - 16px)",
+        boxSizing: "border-box",
+        pointerEvents: "none",
+        zIndex: 2,
+      }}
+    >
+      {tip.text}
+    </div>
+  );
+};
 
 type ConsentRecipientsDialogProps = {
   open: boolean;
@@ -57,6 +167,11 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
   const [filter, setFilter] = useState<ConsentRecipientFilter>("all");
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 } | null>(null);
+  const [tip, setTip] = useState<StatusTip | null>(null);
+
+  useEffect(() => {
+    setTip(null);
+  }, [open, search, filter, page, sort, users]);
 
   useEffect(() => {
     if (!open) return;
@@ -80,10 +195,17 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
     return () => document.removeEventListener("keydown", onKeyDown, true);
   }, [open, onClose]);
 
-  const showEmail = selectedChannels.includes("email");
-  const showPhone = selectedChannels.some((ch) =>
-    PHONE_CONSENT_CHANNELS.includes(ch),
+  const columns = CONSENT_CHANNEL_ORDER.filter((ch) =>
+    selectedChannels.includes(ch),
   );
+
+  const tr = (key: string, fallback: string): string => {
+    const value = t(key);
+    return !value || value === key ? fallback : value;
+  };
+
+  const channelLabel = (ch: ConsentRecipientChannel): string =>
+    tr(CHANNEL_LABEL_KEYS[ch], CONSENT_CHANNEL_LABELS[ch]);
 
   const filterLabel = (key: ConsentRecipientFilter): string => {
     if (key === "all") return t("allUsers") || "All users";
@@ -109,36 +231,30 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
       return `${u.userName} ${u.email} ${u.team}`.toLowerCase().includes(q);
     });
     const collator = new Intl.Collator("en", { sensitivity: "base" });
-    const emptyLast = (a: string, b: string) => {
-      if (!a && !b) return 0;
-      if (!a) return 1;
-      if (!b) return -1;
-      return 0;
-    };
+    const byName = (a: ConsentRecipient, b: ConsentRecipient) =>
+      collator.compare(a.userName || "", b.userName || "");
     list.sort((a, b) => {
       if (!sort) {
         const rank = (u: ConsentRecipient) =>
           userNeedsConsent(u, selectedChannels) ? 0 : u.hasLicense ? 1 : 2;
-        return rank(a) - rank(b) || collator.compare(a.userName, b.userName);
+        return rank(a) - rank(b) || byName(a, b);
       }
       const dir = sort.dir;
-      if (sort.key === "date") {
-        const av = latestConsentSortValue(a);
-        const bv = latestConsentSortValue(b);
-        if (!av || !bv) return (!av ? 1 : 0) - (!bv ? 1 : 0) || 0;
-        return (av - bv) * dir;
+      if (sort.key === "name") {
+        if (!a.userName || !b.userName) {
+          return (!a.userName ? 1 : 0) - (!b.userName ? 1 : 0);
+        }
+        return byName(a, b) * dir;
       }
-      const value = (u: ConsentRecipient) => {
-        if (sort.key === "name") return u.userName || "";
-        if (sort.key === "team") return u.team || "";
-        if (sort.key === "email") return u.email || "";
-        return u.phoneLast4 || "";
-      };
-      const av = value(a);
-      const bv = value(b);
-      const empty = emptyLast(av, bv);
-      if (empty) return empty;
-      return collator.compare(av, bv) * dir;
+      const av = consentCellStatus(a, sort.key);
+      const bv = consentCellStatus(b, sort.key);
+      const byStatus =
+        CONSENT_CELL_STATUS_ORDER.indexOf(av.status) -
+        CONSENT_CELL_STATUS_ORDER.indexOf(bv.status);
+      const byDate =
+        (av.date ? Date.parse(av.date) || 0 : 0) -
+        (bv.date ? Date.parse(bv.date) || 0 : 0);
+      return (byStatus || byDate) * dir || byName(a, b);
     });
     return list;
   }, [users, filter, search, selectedChannels, sort]);
@@ -220,14 +336,47 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
 
   const gridTemplate = [
     "18px",
-    "1.15fr",
-    "0.85fr",
-    showEmail ? "2.15fr" : "",
-    showPhone ? "1.1fr" : "",
-    "1.6fr",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    "minmax(0, 1.8fr)",
+    ...columns.map(() => "minmax(0, 1fr)"),
+  ].join(" ");
+
+  const statusLabel = (status: ConsentCellStatus): string => {
+    if (status === "consented") return tr("consentedStatus", "Consented");
+    if (status === "pending") return tr("consentPendingStatus", "Pending");
+    if (status === "missing") return filterLabel("missing");
+    return tr("notRequested", "Not requested");
+  };
+
+  const statusTipText = (
+    ch: ConsentRecipientChannel,
+    status: ConsentCellStatus,
+    date: string | null,
+  ): string => {
+    const dateLabel = date ? formatConsentDateLabel(date) : "";
+    if (status === "consented" && dateLabel) {
+      return tr("consentedOnDate", "Consented on {date}").replace(
+        "{date}",
+        dateLabel,
+      );
+    }
+    if (status === "pending" && dateLabel) {
+      return tr(
+        "consentPendingRequestedOnDate",
+        "Pending, requested on {date}",
+      ).replace("{date}", dateLabel);
+    }
+    if (status === "missing") {
+      return ch === "email"
+        ? tr("missingEmail", "Missing email")
+        : tr("missingPhoneNumber", "Missing phone number");
+    }
+    return statusLabel(status);
+  };
+
+  const showTip = (el: HTMLElement, text: string) => {
+    const r = el.getBoundingClientRect();
+    setTip({ text, x: r.left + r.width / 2, top: r.top, bottom: r.bottom });
+  };
 
   const title = `${filterLabel(filter)} (${shown.length.toLocaleString("en-US")})`;
 
@@ -356,8 +505,10 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
         </div>
 
         <div
+          onScroll={() => setTip(null)}
           style={{
             height: 380,
+            minHeight: 0,
             overflow: "auto",
             border: "1px solid " + LINE,
             borderRadius: 6,
@@ -408,22 +559,17 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
                 <button type="button" style={headerBtn} onClick={() => toggleSort("name")}>
                   {t("name") || "Name"}
                 </button>
-                <button type="button" style={headerBtn} onClick={() => toggleSort("team")}>
-                  {t("team") || "Team"}
-                </button>
-                {showEmail ? (
-                  <button type="button" style={headerBtn} onClick={() => toggleSort("email")}>
-                    {t("email") || "Email"}
+                {columns.map((ch) => (
+                  <button
+                    key={ch}
+                    type="button"
+                    style={headerBtn}
+                    title={channelLabel(ch)}
+                    onClick={() => toggleSort(ch)}
+                  >
+                    {channelLabel(ch)}
                   </button>
-                ) : null}
-                {showPhone ? (
-                  <button type="button" style={headerBtn} onClick={() => toggleSort("phone")}>
-                    {t("phoneNumber") || "Phone number"}
-                  </button>
-                ) : null}
-                <button type="button" style={headerBtn} onClick={() => toggleSort("date")}>
-                  {t("consentDate") || "Consent date"}
-                </button>
+                ))}
               </div>
               {pageUsers.length === 0 ? (
                 <p style={{ padding: 16, margin: 0 }}>
@@ -437,8 +583,6 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
                     selectedChannels,
                     excludedUserIds,
                   );
-                  const dates = consentDateLines(user);
-                  const team = formatTeamColumn(user.team);
                   return (
                     <label
                       key={user.userId}
@@ -493,35 +637,23 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
                           </span>
                         ) : null}
                       </span>
-                      <span style={cellNowrap} title={team.title || undefined}>
-                        {team.display}
-                      </span>
-                      {showEmail ? (
-                        <span style={cellNowrap} title={user.email || undefined}>
-                          {user.email || "—"}
-                        </span>
-                      ) : null}
-                      {showPhone ? (
-                        <span style={cellNowrap}>
-                          {user.phoneLast4
-                            ? `•••••• ${user.phoneLast4}`
-                            : "—"}
-                        </span>
-                      ) : null}
-                      <span>
-                        {dates.length
-                          ? dates.map((line) => (
-                              <div key={`${user.userId}-${line.dateLabel}`}>
-                                <span style={{ color: "#0e700e" }}>
-                                  {line.dateLabel}
-                                </span>{" "}
-                                <span style={{ color: MUTED }}>
-                                  ({line.methodsLabel})
-                                </span>
-                              </div>
-                            ))
-                          : "—"}
-                      </span>
+                      {columns.map((ch) => {
+                        const { status, date } = consentCellStatus(user, ch);
+                        const text = statusTipText(ch, status, date);
+                        return (
+                          <span
+                            key={ch}
+                            role="img"
+                            aria-label={`${channelLabel(ch)}: ${text}`}
+                            data-consent-status={status}
+                            onMouseEnter={(e) => showTip(e.currentTarget, text)}
+                            onMouseLeave={() => setTip(null)}
+                            style={{ display: "flex", justifySelf: "start" }}
+                          >
+                            <StatusIcon status={status} />
+                          </span>
+                        );
+                      })}
                     </label>
                   );
                 })
@@ -583,6 +715,28 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
           style={{
             display: "flex",
             alignItems: "center",
+            flexWrap: "wrap",
+            gap: "6px 20px",
+            marginTop: 10,
+            fontSize: 14.5,
+            color: MUTED,
+          }}
+        >
+          {CONSENT_CELL_STATUS_ORDER.map((status) => (
+            <span
+              key={status}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <StatusIcon status={status} />
+              {statusLabel(status)}
+            </span>
+          ))}
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
           }}
         >
           <span>
@@ -610,6 +764,7 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
           </button>
         </div>
       </div>
+      {tip ? <StatusTooltip tip={tip} /> : null}
     </div>
   );
 
