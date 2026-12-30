@@ -448,7 +448,7 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
                         gap: 12,
                         padding: "10px 14px",
                         borderBottom: "1px solid " + LINE,
-                        alignItems: "center",
+                        alignItems: user.hasLicense ? "center" : "start",
                         cursor: needs ? "pointer" : "not-allowed",
                         background: user.hasLicense ? "transparent" : SOFT,
                         color: user.hasLicense ? INK : MUTED,
@@ -468,13 +468,19 @@ const ConsentRecipientsDialog: React.FC<ConsentRecipientsDialogProps> = ({
                           accentColor: ACCENT,
                         }}
                       />
-                      <span style={cellNowrap}>
-                        {user.userName || "—"}
+                      <span style={{ minWidth: 0 }}>
+                        <span
+                          style={{ ...cellNowrap, display: "block" }}
+                          title={user.userName || undefined}
+                        >
+                          {user.userName || "—"}
+                        </span>
                         {!user.hasLicense ? (
                           <span
                             style={{
                               display: "inline-block",
-                              marginLeft: 6,
+                              marginTop: 4,
+                              whiteSpace: "nowrap",
                               border: "1px solid " + LINE,
                               borderRadius: 10,
                               padding: "0 8px",
