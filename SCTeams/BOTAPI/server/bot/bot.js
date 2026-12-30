@@ -3860,7 +3860,7 @@ const sendFeedbackEmail = async (incdata, userEmail, user) => {
       emailBody: body,
       emailTo: userEmail,
       emailFrom: "donotreply@safetycheck.in",
-      authkey: "A9fG4dX2pL7qW8mZ",
+      authkey: process.env.EMAIL_SERVICES_AUTH_KEY,
     });
 
     const requestOptions = {
@@ -3869,22 +3869,21 @@ const sendFeedbackEmail = async (incdata, userEmail, user) => {
       body: raw,
       redirect: "follow",
     };
-    const response = fetch(
+    const response = await fetch(
       "https://emailservices.azurewebsites.net/api/sendCustomEmailWithBodyParams",
       requestOptions,
-    )
-      .then((response) => response)
-      .then((result) => console.log(result))
-      .catch((error) => console.error(error));
-
-    console.log(response);
-    const result = await response;
-    console.log(result);
+    );
+    const resultText = await response.text().catch(() => "");
 
     if (!response.ok) {
-      console.error("Email send failed:", result);
+      console.error(
+        "Email send failed:",
+        response.status,
+        response.statusText,
+        resultText,
+      );
     } else {
-      console.log("Feedback email sent successfully!");
+      console.log("Feedback email sent successfully!", response.status);
     }
   } catch (err) {
     console.error("Error sending feedback email:", err);

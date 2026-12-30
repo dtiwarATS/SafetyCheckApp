@@ -57,6 +57,7 @@ new code, or the feature stops working.**
 | Teams Bot/API | `GOOGLE_MAPS_API_KEY` | map image in SOS location card |
 | Teams Bot/API | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | travel weather advisories (`server/travelServices/weather-advisory-feed.js`) |
 | Teams Tab | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | weather alerts route (`src/server/travelServices/weather-alert-routes.js`; was placeholder text, so it never worked) |
+| Teams Bot/API | `EMAIL_SERVICE_AUTH_KEY` | auth key for emailservices.azurewebsites.net (incident emails, error emails, install/uninstall emails). **Required**: without it no email is sent. |
 | Teams Bot/API | `WHATSAPP_VERIFY_TOKEN` | Meta webhook verification (`GET /whatsapp`) |
 | Teams Bot/API | `DEVICE_SIMULATOR_USER`, `DEVICE_SIMULATOR_PASSWORD` | device simulator only (test) |
 | Teams Bot/API | `SOS_REMINDERS_START_AT` | SOS reminder jobs: only SOS requests raised (after-ack: first responder replies) from this UTC time get reminders, e.g. `2027-01-10T18:00:00Z`. Open older requests are not reminded. Optional: not set (or invalid) = `2026-12-30T06:30:00Z` (30 Dec 2026, 12:00 PM IST). |

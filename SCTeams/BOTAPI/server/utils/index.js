@@ -231,7 +231,7 @@ const sendCustomEmail = (EmailFrom, EmailTo, EmailBody, EmailSubject) => {
     };
 
     fetch(
-      `https://emailservices.azurewebsites.net/api/sendCustomEmail?EmailSubject=${EmailSubject}&EmailBody=${EmailBody}&ProjectName=AYS&EmailTo=${EmailTo}&EmailFrom=${EmailFrom}&authKey=A9fG4dX2pL7qW8mZ&Environment=" +
+      `https://emailservices.azurewebsites.net/api/sendCustomEmail?EmailSubject=${EmailSubject}&EmailBody=${EmailBody}&ProjectName=AYS&EmailTo=${EmailTo}&EmailFrom=${EmailFrom}&authKey=${encodeURIComponent(process.env.EMAIL_SERVICE_AUTH_KEY ?? "")}&Environment=" +
         this.build`,
       requestOptions,
     )
