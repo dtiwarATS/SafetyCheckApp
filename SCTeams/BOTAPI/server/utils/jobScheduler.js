@@ -4,6 +4,7 @@ const { getAppDbConfig } = require("../db/dbConn");
 const poolPromise = require("../db/dbConn");
 
 const SCHEDULER_LOCK_RESOURCE = "AreYouSafe_CronScheduler";
+const SCHEDULER_LOCK_RETRY_MS = 60 * 1000;
 let schedulerLockConnection = null;
 
 function getInstanceId() {
@@ -92,12 +93,40 @@ async function shouldStartCronScheduler() {
       return true;
     }
 
+    // Another process holds the lock. On an App Service restart that is usually
+    // the old process, which exits shortly after; giving up here left no
+    // instance running the cron jobs. Keep trying until the lock is free.
     console.log(
-      `[Cron] Scheduler lock not acquired on instance ${getInstanceId()} — another instance is the cron leader`,
+      `[Cron] Scheduler lock not acquired on instance ${getInstanceId()} — another instance is the cron leader; retrying every ${SCHEDULER_LOCK_RETRY_MS / 1000}s`,
     );
-    await schedulerLockConnection.close();
-    schedulerLockConnection = null;
-    return false;
+    for (;;) {
+      await new Promise((resolve) => setTimeout(resolve, SCHEDULER_LOCK_RETRY_MS));
+      try {
+        if (!schedulerLockConnection?.connected) {
+          schedulerLockConnection = await new sql.ConnectionPool({
+            ...getAppDbConfig(),
+            pool: { max: 1, min: 1 },
+          }).connect();
+        }
+        if (
+          await acquireSessionLock(
+            schedulerLockConnection,
+            SCHEDULER_LOCK_RESOURCE,
+            0,
+          )
+        ) {
+          console.log(
+            `[Cron] Scheduler lock acquired on retry on instance ${getInstanceId()}`,
+          );
+          return true;
+        }
+      } catch (retryErr) {
+        console.error(
+          "[Cron] Scheduler lock retry failed:",
+          retryErr?.message || retryErr,
+        );
+      }
+    }
   } catch (err) {
     console.error(
       "[Cron] Failed to acquire scheduler lock; starting scheduler anyway:",
