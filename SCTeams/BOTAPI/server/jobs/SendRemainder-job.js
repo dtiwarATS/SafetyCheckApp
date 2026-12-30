@@ -192,6 +192,12 @@ const { runGuardedJob } = require("../utils/jobGuard");
                     ? JSON.parse(companyData.INTEGRATION_CONFIGURE)
                     : null;
                   let userAadObjIds = [member.user_aadobj_id];
+                  // paid plan, or free/trial under its 50-message limit for that channel
+                  const withinLimit = (count) =>
+                    companyData?.SubscriptionType == 3 ||
+                    ((companyData?.SubscriptionType == 1 ||
+                      companyData?.SubscriptionType == 2) &&
+                      Number(count || 0) < 50);
                   if (member.inc_type == "onetime") {
                     await incidentService.updateremaindercounter(
                       member.inc_id,
@@ -202,14 +208,11 @@ const { runGuardedJob } = require("../utils/jobGuard");
                     );
 
                     if (
-                      (companyData.SubscriptionType == 3 ||
-                        (companyData.SubscriptionType == 1 &&
-                          companyData.SubscriptionType == 2) ||
-                        companyData.SENT_VOICE_CALL_COUNT < 50) &&
+                      withinLimit(companyData.SENT_VOICE_CALL_COUNT) &&
                       inc_type_id == 1 &&
-                      IntegrationConfigure.channels.voice.enabled &&
-                      IntegrationConfigure.channels.voice.events
-                        .incidentFollowUp
+                      IntegrationConfigure?.channels?.voice?.enabled &&
+                      IntegrationConfigure?.channels?.voice?.events
+                        ?.incidentFollowUp
                     ) {
                       await bot.sendSafetyCheckMsgViaVoice(
                         companyData,
@@ -220,12 +223,9 @@ const { runGuardedJob } = require("../utils/jobGuard");
                       );
                     }
                     if (
-                      (companyData.SubscriptionType == 3 ||
-                        (companyData.SubscriptionType == 1 &&
-                          companyData.SubscriptionType == 2) ||
-                        companyData.SENT_VOICE_CALL_COUNT < 50) &&
-                      IntegrationConfigure.channels.sms.enabled &&
-                      IntegrationConfigure.channels.sms.events.incidentFollowUp
+                      withinLimit(companyData.sent_sms_count) &&
+                      IntegrationConfigure?.channels?.sms?.enabled &&
+                      IntegrationConfigure?.channels?.sms?.events?.incidentFollowUp
                     ) {
                       await bot.sendSafetyCheckMsgViaSMS(
                         companyData,
@@ -246,9 +246,10 @@ const { runGuardedJob } = require("../utils/jobGuard");
                   }
                   if (
                     inc_type_id == 1 &&
-                    IntegrationConfigure.channels.whatsapp.enabled &&
-                    IntegrationConfigure.channels.whatsapp.events
-                      .incidentFollowUp
+                    IntegrationConfigure?.channels?.whatsapp?.enabled &&
+                    IntegrationConfigure?.channels?.whatsapp?.events
+                      ?.incidentFollowUp &&
+                    withinLimit(companyData.SENT_WHATSAPP_COUNT)
                   ) {
                     await bot.sendSafetyCheckMsgViaWhatsapp(
                       companyData,
@@ -262,8 +263,8 @@ const { runGuardedJob } = require("../utils/jobGuard");
                     );
                   }
                   if (
-                    IntegrationConfigure.channels.email.enabled &&
-                    IntegrationConfigure.channels.email.events.incidentFollowUp
+                    IntegrationConfigure?.channels?.email?.enabled &&
+                    IntegrationConfigure?.channels?.email?.events?.incidentFollowUp
                   ) {
                     await bot.sendSafetyCheckMsgViaEmail(
                       companyData,
@@ -350,16 +351,27 @@ OUTER APPLY (
 WHERE mstm.response = 0
   AND ISNULL(mstm.SendRemindersCounter, 0) < mst.SendRemindersCount and mstm.is_message_delivered=1;`;
 
+      // Explicit run columns: Mmrr.* repeated id / LastUpdatedDateTime / conversationId / inc_id,
+      // which mssql returns as arrays.
       let querryReccuring = `SELECT
-    Mmrr.*,
     mst.*,
+    Mmrr.id AS MemberResponsesRecurrId,
+    Mmrr.memberResponsesId,
+    Mmrr.runAt,
+    Mmrr.is_message_delivered,
+    Mmrr.response,
+    Mmrr.SendRemindersCounter,
+    Mmrr.LastReminderSentAT,
+    Mmrr.IncidentRunId,
+    Mmrr.RunNo,
+    Mmrr.TenantUserId,
     mtu.user_aadobject_id AS user_aadobj_id,
     mtu.email,
     mtu.LANGUAGE_ID,
-    mtu.conversationId,
+    COALESCE(mtu.conversationId, Mmrr.conversationId) AS conversationId,
     mstm.user_id,
-    mstm.inc_id,
-    Mmrr.id AS MemberResponsesRecurrId
+    mstm.user_name,
+    mstm.inc_id
 FROM dbo.vw_LegacyMemberResponseRecurr Mmrr
 INNER JOIN dbo.vw_LegacyMemberResponse mstm
     ON mstm.id = Mmrr.memberResponsesId
@@ -369,7 +381,7 @@ INNER JOIN dbo.vw_LegacyIncident mst
     AND mst.INC_STATUS_ID = 1
     AND mst.SendRemindersCount > 0
     AND mst.SendRemindersTime > 0
-    AND mst.inc_type = 'reccurringIncident'
+    AND mst.inc_type = 'recurringIncident'
 INNER JOIN dbo.vw_LegacySubEvent mse
     ON mse.INC_ID = mstm.inc_id
     AND mse.LAST_RUN_AT = Mmrr.runAt

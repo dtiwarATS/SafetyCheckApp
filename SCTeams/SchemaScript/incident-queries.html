@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety Check (Teams) – tenant and incident data: tables and queries</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1f2328; --muted: #5b6470; --line: #d9dde3;
+    --accent: #2f5bd3; --accent-soft: #e8eefc; --code-bg: #0f1720; --code-text: #e6edf3;
+    --warn-bg: #fff6e5; --warn-line: #f0c36d; --ok-bg: #eaf7ee; --ok-line: #8fd0a2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 15px/1.55 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--text); background: var(--bg); display: flex; }
+  nav { width: 290px; flex: 0 0 290px; height: 100vh; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 18px 14px 40px; position: sticky; top: 0; }
+  nav h1 { font-size: 16px; margin: 0 0 4px; }
+  nav .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+  nav input { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13.5px; margin-bottom: 10px; }
+  nav .tools { display: flex; gap: 6px; margin-bottom: 8px; }
+  nav .tools button { flex: 1; font: 12.5px "Segoe UI", sans-serif; padding: 4px 6px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; cursor: pointer; color: var(--text); }
+  nav .tools button:hover { background: var(--accent-soft); }
+  nav details.grp { margin: 2px 0; border-radius: 8px; }
+  nav details.grp > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); user-select: none; }
+  nav details.grp > summary::-webkit-details-marker { display: none; }
+  nav details.grp > summary::before { content: "\25B8"; font-size: 11px; width: 10px; transition: transform .15s; }
+  nav details.grp[open] > summary::before { transform: rotate(90deg); }
+  nav details.grp > summary:hover { background: var(--bg); color: var(--text); }
+  nav details.grp > summary .cnt { margin-left: auto; font-weight: 500; font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 0 7px; letter-spacing: 0; }
+  nav details.grp .items { padding: 2px 0 6px 12px; }
+  nav a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 14px; }
+  nav a:hover { background: var(--bg); }
+  nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  nav a .n { display: inline-block; min-width: 30px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  main { flex: 1; height: 100vh; overflow-y: auto; padding: 28px 40px 80px; }
+  .wrap { max-width: 1020px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; margin-bottom: 22px; scroll-margin-top: 16px; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
+  h3 { font-size: 15.5px; margin: 20px 0 6px; }
+  p { margin: 6px 0 10px; }
+  .when { color: var(--muted); margin-bottom: 12px; }
+  code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; font-size: 13px; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .sql { position: relative; margin: 10px 0 12px; }
+  .sql pre { margin: 0; background: var(--code-bg); color: var(--code-text); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13px/1.5 Consolas, "Cascadia Mono", Menlo, monospace; white-space: pre; }
+  .sql button { position: absolute; top: 8px; right: 8px; background: #2b3645; color: #e6edf3; border: 1px solid #3d4a5c; border-radius: 6px; padding: 3px 10px; font: 12.5px "Segoe UI", sans-serif; cursor: pointer; }
+  .sql button:hover { background: #3a475a; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg); font-weight: 600; font-size: 13px; }
+  td code { white-space: nowrap; }
+  .note { border-left: 4px solid var(--warn-line); background: var(--warn-bg); padding: 9px 13px; border-radius: 6px; margin: 10px 0; }
+  .tip { border-left: 4px solid var(--ok-line); background: var(--ok-bg); padding: 9px 13px; border-radius: 6px; margin: 10px 0; }
+  ul { margin: 6px 0 10px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  .diagram { font: 13px/1.45 Consolas, "Cascadia Mono", Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
+  .tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-left: 6px; vertical-align: 2px; }
+  @media (max-width: 860px) { body { display: block; } nav { position: static; width: auto; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } main { height: auto; padding: 18px; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <h1>Tenant and incident data</h1>
+  <div class="sub">Teams DB, tenant model. Read-only queries.</div>
+  <input id="filter" type="search" placeholder="Filter…" aria-label="Filter the menu">
+  <div class="tools"><button type="button" id="expandAll">Expand all</button><button type="button" id="collapseAll">Collapse all</button></div>
+  <div id="menu">
+    <details class="grp" open><summary>Start here<span class="cnt"></span></summary><div class="items">
+      <a href="#overview">How the data fits together</a>
+      <a href="#rules">Rules before you run anything</a>
+    </div></details>
+
+    <details class="grp"><summary>Tables<span class="cnt"></span></summary><div class="items">
+      <a href="#t-tenant">Tenant, users, admins, teams</a>
+      <a href="#t-incident">Incident tables</a>
+      <a href="#t-runs">Runs and responses</a>
+      <a href="#t-sos">SOS tables</a>
+      <a href="#t-log">Message log</a>
+      <a href="#t-codes">Value codes</a>
+      <a href="#t-legacy">Old names (legacy views)</a>
+    </div></details>
+
+    <details class="grp"><summary>Tenant &amp; users<span class="cnt"></span></summary><div class="items">
+      <a href="#tq1"><span class="n">T1</span>Find a tenant</a>
+      <a href="#tq2"><span class="n">T2</span>Tenant overview</a>
+      <a href="#tq3"><span class="n">T3</span>All users with their type</a>
+      <a href="#tq4"><span class="n">T4</span>User counts by type</a>
+      <a href="#tq5"><span class="n">T5</span>Owners and admins</a>
+      <a href="#tq6"><span class="n">T6</span>Teams</a>
+      <a href="#tq7"><span class="n">T7</span>Team members / users in no team</a>
+      <a href="#tq8"><span class="n">T8</span>Settings and channels</a>
+      <a href="#tq9"><span class="n">T9</span>Subscription</a>
+      <a href="#tq10"><span class="n">T10</span>SOS responders, emergency contacts</a>
+      <a href="#tq11"><span class="n">T11</span>SOS requests</a>
+    </div></details>
+
+    <details class="grp"><summary>Find an incident<span class="cnt"></span></summary><div class="items">
+      <a href="#q1"><span class="n">1</span>Search incidents</a>
+    </div></details>
+
+    <details class="grp"><summary>Incident level<span class="cnt"></span></summary><div class="items">
+      <a href="#q2"><span class="n">2</span>All details of one incident</a>
+      <a href="#q3"><span class="n">3</span>Recipients</a>
+      <a href="#q4"><span class="n">4</span>All responses (every run)</a>
+      <a href="#q5"><span class="n">5</span>Summary counts per run</a>
+      <a href="#q10"><span class="n">6</span>Who has not responded</a>
+      <a href="#q11"><span class="n">7</span>Delivery failures</a>
+      <a href="#q12"><span class="n">8</span>Message log (SMS, email…)</a>
+      <a href="#q15"><span class="n">8b</span>Channels per user</a>
+    </div></details>
+
+    <details class="grp"><summary>Recurring incidents<span class="cnt"></span></summary><div class="items">
+      <a href="#q6"><span class="n">9</span>List recurring incidents</a>
+      <a href="#q7"><span class="n">10</span>Runs of one incident</a>
+      <a href="#q8"><span class="n">11</span>Responses of one run</a>
+      <a href="#q9"><span class="n">12</span>One user's responses</a>
+      <a href="#q14"><span class="n">13</span>Health check: missed runs</a>
+    </div></details>
+
+    <details class="grp"><summary>Users<span class="cnt"></span></summary><div class="items">
+      <a href="#q13"><span class="n">14</span>Find a user and their incidents</a>
+    </div></details>
+  </div>
+</nav>
+
+<main><div class="wrap">
+
+<section id="overview">
+  <h2>How the data fits together</h2>
+  <p>Every incident belongs to a <b>tenant</b> (one Microsoft 365 organization). An incident is sent in one or more <b>runs</b>. A one-time incident has exactly one run. A recurring incident gets a new run each time its schedule fires. Each run has one <b>response row per recipient</b>, which holds the delivery result, the answer, reminders and any admin override.</p>
+  <div class="diagram">Tenant ─┬─ TenantUser (people) ─┬─ TeamMember ── Team   (a team is only a filter)
+        │                       └─ TenantAdmin (Owner / Admin)
+        ├─ TenantSetting       (tenant-wide settings, channels)
+        ├─ TenantSubscription  (plan: Free / Trial / Paid)
+        ├─ SosResponderRule ── SosResponderRuleUser   (who gets SOS, by location)
+        ├─ SosRequest ── SosRequestRecipient
+        │
+        └─ Incident ─┬─ IncidentSchedule  (recurring only: when it runs)
+                     ├─ IncidentRecipient (who it goes to: TenantUserId)
+                     ├─ IncidentResponseTarget (where replies are reported)
+                     ├─ IncidentRecipientFilter / IncidentAttachment
+                     └─ IncidentRun  (one per send: RunNo 1, 2, 3 …)
+                          └─ IncidentResponse  (one per person per run)
+
+MessageActivityLog: one row per message sent (Teams, SMS, WhatsApp, email, voice),
+linked by IncidentRef (= IncidentId), IncidentRunId and TenantUserId.</div>
+  <div class="tip"><b>The key join:</b> <code>Incident → IncidentRun (IncidentId) → IncidentResponse (IncidentRunId) → TenantUser (TenantUserId)</code>. Almost every query on this page starts from it.</div>
+</section>
+
+<section id="rules">
+  <h2>Rules before you run anything</h2>
+  <ul>
+    <li>Every query here is <b>read-only</b> (SELECT only). Don't change data on the production database (<code>AreYouSafeTeamsAppProduction</code>). Test any change on <code>DevelopmentAreYouSafeTeamsApp</code> inside a transaction that you roll back.</li>
+    <li>Set the variables at the top of each query (<code>@incidentId</code>, <code>@user</code>, …) and run the whole block.</li>
+    <li>Times in the new tables are <b>UTC</b> (<code>CreatedOn</code>, <code>ScheduledFor</code>, <code>RespondedOn</code>, <code>NextRunAt</code>…). A schedule's <code>StartTime</code>/<code>EndTime</code> are local to its <code>TimeZone</code>.</li>
+    <li>Look people up <b>by tenant</b>, not by team: a recipient doesn't have to be in the incident's team.</li>
+    <li><code>@user</code> accepts an AAD object id, an email, a UPN, or part of a display name.</li>
+  </ul>
+</section>
+
+<section id="t-incident">
+  <h2>Incident tables</h2>
+  <table>
+    <tr><th style="width:210px">Table</th><th>What it holds</th><th style="width:150px">Rows</th></tr>
+    <tr><td><code>Incident</code></td><td>The incident: <code>Name</code>, <code>Kind</code> (onetime / recurringIncident), <code>IncidentTypeId</code>, <code>StatusId</code>, creator (<code>CreatedByTenantUserId</code>, <code>CreatedByName</code>), message text (<code>Guidance</code>, <code>Situation</code>, <code>AdditionalInfo</code>, <code>ContactInfo</code>), answer buttons (<code>ResponseType</code>, <code>ResponseOptionsJson</code>), reminders (<code>RemindersEnabled</code>, <code>ReminderCount</code>, <code>ReminderIntervalMin</code>), flags (<code>IsDrill</code>, <code>IsTest</code>, <code>IsDraft</code>, <code>IsTemplate</code>, <code>IsDeleted</code>). <code>OriginTeamId</code> is the team it was created from.</td><td>One per incident</td></tr>
+    <tr><td><code>IncidentSchedule</code></td><td>Recurring settings: <code>Cron</code>, <code>TimeZone</code>, <code>OccursEvery</code> (weekdays, 0 = Sunday), <code>StartDate</code>/<code>StartTime</code>, <code>EndDate</code>/<code>EndTime</code>, <code>NextRunAt</code> (next send, UTC), <code>LastRunAt</code>, <code>IsCompleted</code>.</td><td>One per recurring incident</td></tr>
+    <tr><td><code>IncidentRecipient</code></td><td>Who the incident goes to (<code>IncidentId</code>, <code>TenantUserId</code>). A recurring incident uses the same list for every run.</td><td>One per person</td></tr>
+    <tr><td><code>IncidentResponseTarget</code></td><td>Where replies are reported: <code>TargetType</code> = <code>User</code> (a person, <code>TenantUserId</code>) or <code>TeamChannel</code> (<code>TeamId</code>/<code>ChannelId</code>).</td><td>One per target</td></tr>
+    <tr><td><code>IncidentRecipientFilter</code></td><td>The filter used to pick recipients (location, department…), as JSON in <code>FilterJson</code>.</td><td>0 or 1 per incident</td></tr>
+    <tr><td><code>IncidentAttachment</code></td><td>Files attached to the incident (<code>FileName</code>, <code>FileSize</code>, <code>Blob</code> = storage name).</td><td>One per file</td></tr>
+  </table>
+</section>
+
+<section id="t-runs">
+  <h2>Runs and responses</h2>
+  <table>
+    <tr><th style="width:210px">Table</th><th>What it holds</th><th style="width:150px">Rows</th></tr>
+    <tr><td><code>IncidentRun</code></td><td>One send of the incident: <code>RunNo</code> (1, 2, 3…), <code>ScheduledFor</code>, <code>StartedOn</code>, <code>CompletedOn</code>, <code>Status</code>. A one-time incident has only <code>RunNo = 1</code>.</td><td>One per run</td></tr>
+    <tr><td><code>IncidentResponse</code></td><td>One person in one run (<code>IncidentRunId</code> + <code>TenantUserId</code>):
+      <ul>
+        <li><b>Delivery:</b> <code>IsDelivered</code>, <code>DeliveryStatus</code> (HTTP code from Teams, 201 = sent), <code>DeliveryError</code>, <code>ConversationId</code>, <code>ActivityId</code></li>
+        <li><b>Answer:</b> <code>HasResponded</code>, <code>ResponseValue</code> (the option <code>id</code>), <code>Comment</code>, <code>RespondedOn</code>, <code>ResponseVia</code></li>
+        <li><b>Reminders:</b> <code>ReminderCount</code>, <code>LastReminderOn</code></li>
+        <li><b>Marked by an admin:</b> <code>MarkedByAdmin</code>, <code>MarkedByName</code>, <code>MarkedByAadObjectId</code></li>
+        <li><b>Visitor questions:</b> <code>VisitorAnswer1</code>–<code>3</code>. <code>UserNameSnapshot</code> = the name at send time.</li>
+      </ul></td><td>One per person per run</td></tr>
+  </table>
+  <div class="tip">A row with <code>HasResponded = 0</code> means the person got the message but hasn't answered. No row at all means they aren't a recipient, or that run hasn't happened yet.</div>
+</section>
+
+<section id="t-tenant">
+  <h2>Tenant, users, admins, teams</h2>
+  <table>
+    <tr><th style="width:210px">Table</th><th>What it holds</th><th style="width:150px">Rows</th></tr>
+    <tr><td><code>Tenant</code></td><td>The organization: <code>DisplayName</code> (often empty, so use the users' email domain to recognise it), <code>Status</code> (Active / Uninstalled), <code>FirstInstallSource</code> (Team / Personal), install and uninstall dates, <code>LastAccessOn</code>, <code>ServiceUrl</code> (Bot Framework), <code>IsAppPermissionGranted</code>, <code>BotBlockedByTenant</code>.</td><td>One per M365 org</td></tr>
+    <tr><td><code>TenantUser</code></td><td>A person in a tenant: <code>AadObjectId</code>, <code>BotUserId</code> (29:…), <code>ConversationId</code> (their chat with the bot; empty = we can't message them in Teams), <code>DisplayName</code>, <code>Email</code>, <code>UserPrincipalName</code>, <code>Phone</code>, location (<code>Country</code>, <code>State</code>, <code>City</code>), <code>Department</code>, <code>TeamsRole</code> (user / guest), <code>IsActive</code>, <code>HasLicense</code>, <code>HasPersonalInstall</code>, <code>Source</code> (TeamRoster / Personal), <code>LanguageId</code>.</td><td>One per person per tenant</td></tr>
+    <tr><td><code>TenantAdmin</code></td><td>Who manages the app: <code>Role</code> = <code>Owner</code> or <code>Admin</code>, <code>AddedOn</code>, <code>AddedBy</code> (AAD id). Anyone not in this table is a normal user.</td><td>One per owner / admin</td></tr>
+    <tr><td><code>Team</code></td><td>Teams the app is or was installed in: <code>Name</code>, <code>GeneralChannelId</code>/<code>Name</code>, <code>IsBotInstalled</code>, install and uninstall dates, <code>InstalledByAadObjectId</code>. Rows with a numeric <code>TeamId</code>, no name and no channel are old personal-install placeholders, not real teams.</td><td>One per team</td></tr>
+    <tr><td><code>TeamMember</code></td><td>Who is in which team (<code>TeamId</code>, <code>TenantUserId</code>). A team is only a filter: a user belongs to the tenant whether or not they're in a team.</td><td>One per user per team</td></tr>
+    <tr><td><code>TenantSetting</code></td><td>Tenant-wide settings:
+      <ul>
+        <li><code>IntegrationConfigJson</code>: channel settings for SMS / WhatsApp / email / voice, each with <code>enabled</code> and <code>events.incident</code> / <code>incidentFollowUp</code> / <code>sos</code>, plus the phone and location source</li>
+        <li><code>WhoCanCreateIncident</code>, <code>DefaultLanguage</code>, <code>ShowSosButton</code></li>
+        <li><code>EmergencyContactsJson</code>: comma-separated AAD ids, not JSON</li>
+        <li>SOS reminder settings, visitor questions</li>
+        <li><code>WhatsappTokenEnc</code>: the tenant's own WhatsApp number</li>
+      </ul>
+      The older <code>SendSms</code> / <code>SendWhatsapp</code> / <code>SendEmail</code> flags are no longer used for sending: the channel settings decide.</td><td>One per tenant</td></tr>
+    <tr><td><code>TenantSubscription</code></td><td>The plan: <code>SubscriptionType</code> (1 Free, 2 Trial, 3 Paid), <code>Status</code> (Active / Expired), <code>UserLimit</code>, <code>StartDate</code>, <code>ExpiryDate</code>, <code>MarketplaceSubscriptionId</code>, <code>PurchaserEmail</code>. <code>IsCurrent = 1</code> is the plan in use.</td><td>One per plan (history)</td></tr>
+  </table>
+  <div class="note">Free and Trial plans can send at most <b>50</b> SMS, 50 WhatsApp messages and 50 voice calls. Paid plans have no limit.</div>
+</section>
+
+<section id="t-sos">
+  <h2>SOS tables</h2>
+  <table>
+    <tr><th style="width:210px">Table</th><th>What it holds</th></tr>
+    <tr><td><code>SosResponderRule</code></td><td>A location rule (<code>Country</code>, <code>State</code>, <code>City</code>, <code>Department</code>). "All" works as a wildcard.</td></tr>
+    <tr><td><code>SosResponderRuleUser</code></td><td>The responders for a rule (<code>TenantUserId</code>)</td></tr>
+    <tr><td><code>SosRequest</code></td><td>One SOS: <code>RequestedByTenantUserId</code>, <code>RequestedOn</code>, <code>Status</code> (Open / Closed), <code>UserLocation</code>, <code>Comments</code>, <code>SentToNames</code>, <code>FirstResponder</code>, reminder counters, <code>ClosedByUser</code>, <code>ClosedOn</code>, <code>TriggerSource</code>.</td></tr>
+    <tr><td><code>SosRequestRecipient</code></td><td>Who the SOS was sent to (<code>TenantUserId</code>, <code>SortOrder</code>)</td></tr>
+  </table>
+  <p>Who gets an SOS is decided in this order:</p>
+  <ol>
+    <li>a rule matching the user's city and country</li>
+    <li>a rule matching the city only, then the country only</li>
+    <li>an "All/All" rule</li>
+    <li>the emergency contacts</li>
+    <li>the owners and admins</li>
+  </ol>
+</section>
+
+
+<section id="t-log">
+  <h2>Message log</h2>
+  <p><code>MessageActivityLog</code> has one row per message attempt on any channel. Use it to see whether an SMS, WhatsApp message, email or call was attempted, and why it failed.</p>
+  <table>
+    <tr><th style="width:210px">Column</th><th>Meaning</th></tr>
+    <tr><td><code>IncidentRef</code>, <code>IncidentId</code></td><td>Incident id: <code>IncidentRef</code> is an int, <code>IncidentId</code> is text. Teams rows fill both; SMS, WhatsApp and email rows fill <b>only the text one</b>. Always filter on both: <code>(IncidentRef = @id OR IncidentId = CAST(@id AS nvarchar(20)))</code>.</td></tr>
+    <tr><td><code>IncidentRunId</code>, <code>TenantUserId</code>, <code>UserId</code></td><td>Which run and which person. SMS, WhatsApp and email rows leave <code>TenantUserId</code> empty and give only <code>UserId</code> (the AAD id), so match the user on either one.</td></tr>
+    <tr><td><code>STATUS_UPDATE</code> rows</td><td>Twilio's callbacks for an SMS. The last one has the Twilio JSON in <code>MessageContent</code>: <code>JSON_VALUE(MessageContent, '$.status')</code> gives <code>delivered</code>, <code>undelivered</code> or <code>failed</code>.</td></tr>
+    <tr><td><code>MessageSentVia</code></td><td><code>TEAMS</code>, <code>SMS</code>, <code>EMAIL</code>, <code>WHATSAPP</code>, <code>SOS_TEAMS</code>, …</td></tr>
+    <tr><td><code>MessageType</code></td><td><code>onetime</code>, <code>recurringIncident</code>, <code>Follow-up</code>, <code>Manual_Resend</code>, …</td></tr>
+    <tr><td><code>DeliveryStatus</code>, <code>FailureReason</code></td><td>For example <code>SEND_SUCCESS</code>, <code>SENDING_ERROR</code>, <code>EMAIL_NOT_FOUND</code>, with the reason</td></tr>
+    <tr><td><code>RecipientContact</code>, <code>UserResponse</code>, <code>EventDateTime</code></td><td>Phone or email used, the answer given through that channel, and when (datetime, UTC)</td></tr>
+  </table>
+  <div class="note">The old view <code>vw_MessageActivityLogWithUser</code> stores <code>MessageSendDateTime</code> as <b>text</b> (<code>dd-MM-yyyy HH:mm:ss</code>). Never sort or compare it as text; use <code>TRY_CONVERT(datetime, MessageSendDateTime, 105)</code>. The table's <code>EventDateTime</code> is a real datetime.</div>
+</section>
+
+<section id="t-codes">
+  <h2>Value codes</h2>
+  <table>
+    <tr><th style="width:210px">Column</th><th>Values</th></tr>
+    <tr><td><code>Incident.StatusId</code></td><td>1 = Open (in progress), 2 = Closed</td></tr>
+    <tr><td><code>Incident.Kind</code></td><td><code>onetime</code>, <code>recurringIncident</code></td></tr>
+    <tr><td><code>Incident.IncidentTypeId</code></td><td>1 = Safety Check, 2 = Safety Alert, 3 = Important Bulletin, 4 = Travel Advisory, 5 = Stakeholder Notice (table <code>MSTeamsIncidentType</code>)</td></tr>
+    <tr><td><code>Incident.ResponseType</code></td><td><code>buttons</code>, <code>dropdown</code>, or empty (no answer needed)</td></tr>
+    <tr><td><code>IncidentResponse.ResponseValue</code></td><td>The <code>id</code> of the chosen option in <code>Incident.ResponseOptionsJson</code>. With the default options, 1 = "I am safe" and 2 = "I need assistance". Custom options can use other ids: the queries read the text from the JSON.</td></tr>
+    <tr><td><code>IncidentResponse.ResponseVia</code></td><td><code>TEAMS</code>, <code>SMS</code>, <code>Email</code>, <code>whatsapp</code>, <code>Desktop</code>, or empty (no answer)</td></tr>
+    <tr><td><code>IncidentResponseTarget.TargetType</code></td><td><code>User</code>, <code>TeamChannel</code></td></tr>
+    <tr><td><code>TenantAdmin.Role</code></td><td><code>Owner</code>, <code>Admin</code> (no row = normal user)</td></tr>
+    <tr><td><code>TenantUser.TeamsRole</code></td><td><code>user</code>, <code>guest</code></td></tr>
+    <tr><td><code>TenantUser.Source</code></td><td><code>TeamRoster</code> (added from a team's member list), <code>Personal</code> (added from a personal install)</td></tr>
+    <tr><td><code>TenantSubscription.SubscriptionType</code></td><td>1 = Free, 2 = Trial, 3 = Paid</td></tr>
+    <tr><td><code>Tenant.Status</code> / <code>SosRequest.Status</code></td><td>Active / Uninstalled; Open / Closed</td></tr>
+  </table>
+</section>
+
+<section id="t-legacy">
+  <h2>Old names (legacy views)</h2>
+  <p>Older code still reads the old table names through compatibility views. They show the new data in the old shape. Use the new tables for your own queries.</p>
+  <table>
+    <tr><th style="width:290px">View (old table)</th><th>Built from</th></tr>
+    <tr><td><code>vw_LegacyIncident</code> (MSTeamsIncidents)</td><td><code>Incident</code> + <code>IncidentSchedule</code></td></tr>
+    <tr><td><code>vw_LegacySubEvent</code> (MSTEAMS_SUB_EVENT)</td><td><code>IncidentSchedule</code> (<code>RUN_AT</code> = <code>NextRunAt</code>)</td></tr>
+    <tr><td><code>vw_LegacyMemberResponse</code> (MSTeamsMemberResponses)</td><td>One row per recipient. Carries answers for one-time incidents only.</td></tr>
+    <tr><td><code>vw_LegacyMemberResponseRecurr</code> (MSTeamsMemberResponsesRecurr)</td><td>One row per run per user of a recurring incident. <code>IsLastRun = 1</code> = latest run.</td></tr>
+    <tr><td><code>vw_LegacyTeamsUser</code> (MSTeamsTeamsUsers)</td><td>One row per user <b>per team</b>, so de-duplicate.</td></tr>
+    <tr><td><code>vw_LegacyInstallation</code> (MSTeamsInstallationDetails)</td><td>One row per team (one row with no team for a tenant with no teams)</td></tr>
+  </table>
+</section>
+
+<!-- ============================ QUERIES ============================ -->
+
+<section id="tq1">
+  <h2>T1 · Find a tenant</h2>
+  <p class="when">Start here to get the tenant id. Search by tenant name, tenant id, an email domain (e.g. <code>contoso.com</code>), a user's email, or part of a name. Most tenants have no display name, so <code>MainEmailDomain</code> helps you recognise them.</p>
+  <script type="text/sql">DECLARE @search nvarchar(256) = N'contoso.com';   -- tenant name / id, email domain, user email or name
+
+SELECT t.TenantId, t.DisplayName AS TenantName, d.MainEmailDomain, t.Status, t.FirstInstallSource,
+       t.InstalledOn, t.LastAccessOn,
+       (SELECT COUNT(*) FROM dbo.TenantUser u WHERE u.TenantId = t.TenantId AND u.IsActive = 1)    AS ActiveUsers,
+       (SELECT COUNT(*) FROM dbo.Team tm WHERE tm.TenantId = t.TenantId AND tm.IsBotInstalled = 1) AS InstalledTeams
+FROM dbo.Tenant t
+OUTER APPLY (SELECT TOP 1 SUBSTRING(u.Email, CHARINDEX('@', u.Email) + 1, 200) AS MainEmailDomain
+             FROM dbo.TenantUser u WHERE u.TenantId = t.TenantId AND u.Email LIKE '%@%'
+             GROUP BY SUBSTRING(u.Email, CHARINDEX('@', u.Email) + 1, 200)
+             ORDER BY COUNT(*) DESC) d
+WHERE t.TenantId = @search
+   OR t.DisplayName LIKE N'%' + @search + N'%'
+   OR EXISTS (SELECT 1 FROM dbo.TenantUser u WHERE u.TenantId = t.TenantId
+              AND (u.Email LIKE N'%' + @search + N'%' OR u.UserPrincipalName LIKE N'%' + @search + N'%'
+                   OR u.DisplayName LIKE N'%' + @search + N'%'))
+ORDER BY ActiveUsers DESC;</script>
+</section>
+
+<section id="tq2">
+  <h2>T2 · Tenant overview</h2>
+  <p class="when">One row with everything at a glance: status, current plan, and counts of users, licences, bot chats, admins, teams, incidents and open SOS requests.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';   -- from query T1
+
+SELECT t.TenantId, t.DisplayName AS TenantName, t.Status, t.FirstInstallSource, t.InstalledOn, t.UninstalledOn,
+       t.LastAccessOn, t.IsAppPermissionGranted, t.BotBlockedByTenant,
+       CASE s.SubscriptionType WHEN 1 THEN 'Free' WHEN 2 THEN 'Trial' WHEN 3 THEN 'Paid' END AS PlanType,
+       s.Status AS PlanStatus, s.UserLimit, s.StartDate, s.ExpiryDate,
+       (SELECT COUNT(*) FROM dbo.TenantUser u WHERE u.TenantId = t.TenantId)                    AS AllUsers,
+       (SELECT COUNT(*) FROM dbo.TenantUser u WHERE u.TenantId = t.TenantId AND u.IsActive = 1) AS ActiveUsers,
+       (SELECT COUNT(*) FROM dbo.TenantUser u WHERE u.TenantId = t.TenantId AND u.IsActive = 1 AND u.HasLicense = 1) AS LicensedUsers,
+       (SELECT COUNT(*) FROM dbo.TenantUser u WHERE u.TenantId = t.TenantId AND u.IsActive = 1 AND u.ConversationId IS NOT NULL) AS UsersWithBotChat,
+       (SELECT COUNT(*) FROM dbo.TenantAdmin a WHERE a.TenantId = t.TenantId)                   AS Admins,
+       (SELECT COUNT(*) FROM dbo.Team tm WHERE tm.TenantId = t.TenantId AND tm.IsBotInstalled = 1) AS InstalledTeams,
+       (SELECT COUNT(*) FROM dbo.Incident i WHERE i.TenantId = t.TenantId AND i.IsDeleted = 0)  AS Incidents,
+       (SELECT COUNT(*) FROM dbo.Incident i WHERE i.TenantId = t.TenantId AND i.IsDeleted = 0 AND i.StatusId = 1) AS OpenIncidents,
+       (SELECT COUNT(*) FROM dbo.SosRequest r WHERE r.TenantId = t.TenantId AND r.Status = 'Open') AS OpenSos
+FROM dbo.Tenant t
+OUTER APPLY (SELECT TOP 1 * FROM dbo.TenantSubscription x WHERE x.TenantId = t.TenantId
+             ORDER BY x.IsCurrent DESC, x.TenantSubscriptionId DESC) s
+WHERE t.TenantId = @tenantId;</script>
+</section>
+
+<section id="tq3">
+  <h2>T3 · All users with their type</h2>
+  <p class="when">Every user of the tenant with:</p>
+  <ul>
+    <li>app role (Owner / Admin / User) and Teams role (user / guest)</li>
+    <li>licence, and whether we can message them (bot chat)</li>
+    <li>contact details, location, and the teams they're in</li>
+  </ul>
+  <p class="when">Owners first, then admins. Set <code>@onlyActive = 0</code> to include removed users.</p>
+  <script type="text/sql">DECLARE @tenantId   nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
+DECLARE @onlyActive bit          = 1;
+
+SELECT u.TenantUserId, u.DisplayName, u.Email, u.UserPrincipalName, u.AadObjectId,
+       ISNULL(a.Role, 'User')  AS AppRole,
+       ISNULL(u.TeamsRole, '') AS TeamsRole,
+       u.IsActive, u.HasLicense, u.HasPersonalInstall,
+       CASE WHEN u.ConversationId IS NULL THEN 0 ELSE 1 END AS HasBotChat,
+       u.BotBlockedByUser, u.Source,
+       u.Phone, u.Country, u.State, u.City, u.Department,
+       tms.Teams, u.LastAccessOn, u.CreatedOn
+FROM dbo.TenantUser u
+LEFT JOIN dbo.TenantAdmin a ON a.TenantId = u.TenantId AND a.TenantUserId = u.TenantUserId
+OUTER APPLY (SELECT STRING_AGG(tm.Name, ', ') AS Teams
+             FROM dbo.TeamMember m JOIN dbo.Team tm ON tm.TeamId = m.TeamId
+             WHERE m.TenantUserId = u.TenantUserId AND ISNULL(tm.Name, '') <> '') tms
+WHERE u.TenantId = @tenantId
+  AND (@onlyActive = 0 OR u.IsActive = 1)
+ORDER BY CASE a.Role WHEN 'Owner' THEN 0 WHEN 'Admin' THEN 1 ELSE 2 END, u.DisplayName;</script>
+</section>
+
+<section id="tq4">
+  <h2>T4 · User counts by type</h2>
+  <p class="when">How many users there are of each kind: role, guest or not, active, licensed, and reachable in Teams.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
+
+SELECT ISNULL(a.Role, 'User') AS AppRole, ISNULL(u.TeamsRole, '') AS TeamsRole,
+       u.IsActive, u.HasLicense,
+       CASE WHEN u.ConversationId IS NULL THEN 0 ELSE 1 END AS HasBotChat,
+       COUNT(*) AS Users
+FROM dbo.TenantUser u
+LEFT JOIN dbo.TenantAdmin a ON a.TenantId = u.TenantId AND a.TenantUserId = u.TenantUserId
+WHERE u.TenantId = @tenantId
+GROUP BY ISNULL(a.Role, 'User'), ISNULL(u.TeamsRole, ''), u.IsActive, u.HasLicense,
+         CASE WHEN u.ConversationId IS NULL THEN 0 ELSE 1 END
+ORDER BY AppRole, IsActive DESC, HasLicense DESC;</script>
+</section>
+
+<section id="tq5">
+  <h2>T5 · Owners and admins</h2>
+  <p class="when">Who manages the app, and who added them.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
+
+SELECT a.Role, u.DisplayName, u.Email, u.AadObjectId, u.IsActive,
+       CASE WHEN u.ConversationId IS NULL THEN 0 ELSE 1 END AS HasBotChat,
+       a.AddedOn, ab.DisplayName AS AddedByName
+FROM dbo.TenantAdmin a
+JOIN dbo.TenantUser u        ON u.TenantUserId = a.TenantUserId
+LEFT JOIN dbo.TenantUser ab  ON ab.TenantId = a.TenantId AND ab.AadObjectId = a.AddedBy
+WHERE a.TenantId = @tenantId
+ORDER BY CASE a.Role WHEN 'Owner' THEN 0 ELSE 1 END, u.DisplayName;</script>
+</section>
+
+<section id="tq6">
+  <h2>T6 · Teams</h2>
+  <p class="when">The tenant's teams, whether the app is still installed, who installed it, and active member counts. <code>IsPersonalPlaceholder = 1</code> marks old personal-install rows, which aren't real teams. Use a <code>TeamId</code> from here in T7.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
+
+SELECT tm.TeamId, tm.Name, tm.GeneralChannelName, tm.IsBotInstalled, tm.InstalledOn, tm.UninstalledOn,
+       ib.DisplayName AS InstalledByName, tm.BotBlocked,
+       (SELECT COUNT(*) FROM dbo.TeamMember m JOIN dbo.TenantUser u ON u.TenantUserId = m.TenantUserId
+         WHERE m.TeamId = tm.TeamId AND u.IsActive = 1) AS ActiveMembers,
+       CASE WHEN ISNULL(tm.Name, '') = '' AND tm.GeneralChannelId IS NULL THEN 1 ELSE 0 END AS IsPersonalPlaceholder
+FROM dbo.Team tm
+LEFT JOIN dbo.TenantUser ib ON ib.TenantId = tm.TenantId AND ib.AadObjectId = tm.InstalledByAadObjectId
+WHERE tm.TenantId = @tenantId
+ORDER BY tm.IsBotInstalled DESC, tm.Name;</script>
+</section>
+
+<section id="tq7">
+  <h2>T7 · Team members / users in no team</h2>
+  <p class="when">With <code>@teamId</code> set: the members of that team. With <code>@teamId = NULL</code>: users who are in no installed team, for example people added by a personal install. They're still normal users of the tenant.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64)  = N'00000000-0000-0000-0000-000000000000';
+DECLARE @teamId   nvarchar(256) = NULL;   -- a TeamId from T6, or NULL for "users in no team"
+
+SELECT u.DisplayName, u.Email, u.IsActive, u.HasLicense, ISNULL(a.Role, 'User') AS AppRole, m.AddedOn
+FROM dbo.TenantUser u
+LEFT JOIN dbo.TeamMember m  ON m.TenantUserId = u.TenantUserId AND m.TeamId = @teamId
+LEFT JOIN dbo.TenantAdmin a ON a.TenantId = u.TenantId AND a.TenantUserId = u.TenantUserId
+WHERE u.TenantId = @tenantId
+  AND (   (@teamId IS NOT NULL AND m.TeamId IS NOT NULL)
+       OR (@teamId IS NULL AND NOT EXISTS (
+              SELECT 1 FROM dbo.TeamMember m2 JOIN dbo.Team t2 ON t2.TeamId = m2.TeamId
+              WHERE m2.TenantUserId = u.TenantUserId AND t2.IsBotInstalled = 1)) )
+ORDER BY u.DisplayName;</script>
+</section>
+
+<section id="tq8">
+  <h2>T8 · Settings and channels</h2>
+  <p class="when">The tenant's settings, with the channel switches read out of <code>IntegrationConfigJson</code>. These switches, together with the plan, decide whether SMS, WhatsApp, email and voice are sent.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
+
+SELECT s.TenantId,
+       JSON_VALUE(s.IntegrationConfigJson, '$.channels.sms.enabled')           AS SmsEnabled,
+       JSON_VALUE(s.IntegrationConfigJson, '$.channels.sms.events.incident')   AS SmsForIncidents,
+       JSON_VALUE(s.IntegrationConfigJson, '$.channels.whatsapp.enabled')      AS WhatsappEnabled,
+       JSON_VALUE(s.IntegrationConfigJson, '$.channels.email.enabled')         AS EmailEnabled,
+       JSON_VALUE(s.IntegrationConfigJson, '$.channels.voice.enabled')         AS VoiceEnabled,
+       JSON_VALUE(s.IntegrationConfigJson, '$.channels.sms.optInRequired')     AS SmsOptInRequired,
+       JSON_VALUE(s.IntegrationConfigJson, '$.phone.source')                   AS PhoneSource,
+       JSON_VALUE(s.IntegrationConfigJson, '$.location.source')                AS LocationSource,
+       s.PhoneField, s.WhoCanCreateIncident, s.DefaultLanguage, s.ShowSosButton, s.LocationFilterEnabled,
+       s.IncidentChannels, s.FollowUpChannels, s.SosChannels,
+       s.SosRemindBeforeAckEnabled, s.SosRemindBeforeAckMaxCount, s.SosRemindBeforeAckIntervalMin,
+       s.SosRemindAfterAckEnabled, s.SosRemindAfterAckMaxCount, s.SosRemindAfterAckIntervalMin,
+       s.VisitorCheckEnabled, s.DisableAiGenerateMessage,
+       CASE WHEN s.WhatsappTokenEnc IS NULL THEN 0 ELSE 1 END AS HasOwnWhatsappNumber,
+       s.UpdatedOn, s.UpdatedBy,
+       s.IntegrationConfigJson
+FROM dbo.TenantSetting s
+WHERE s.TenantId = @tenantId;</script>
+</section>
+
+<section id="tq9">
+  <h2>T9 · Subscription</h2>
+  <p class="when">The current plan first, then older ones. On Free and Trial plans, SMS, WhatsApp and voice are limited to 50 messages each.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
+
+SELECT s.TenantSubscriptionId, s.IsCurrent,
+       CASE s.SubscriptionType WHEN 1 THEN 'Free' WHEN 2 THEN 'Trial' WHEN 3 THEN 'Paid' END AS PlanType,
+       s.Status, s.LastAction, s.UserLimit, s.TermUnit, s.SubscriptionDate, s.StartDate, s.ExpiryDate,
+       s.TrialStartDate, s.IsTrialExpired, s.PurchaserEmail, s.MarketplaceSubscriptionId, s.CreatedOn, s.UpdatedOn
+FROM dbo.TenantSubscription s
+WHERE s.TenantId = @tenantId
+ORDER BY s.IsCurrent DESC, s.TenantSubscriptionId DESC;</script>
+</section>
+
+<section id="tq10">
+  <h2>T10 · SOS responders and emergency contacts</h2>
+  <p class="when">Who receives SOS requests: the location rules with their responders, then the emergency contacts (stored as a comma-separated list of AAD ids). If neither matches, the owners and admins get the SOS.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
+
+-- 1. location rules and their responders
+SELECT r.SosResponderRuleId, r.Country, r.State, r.City, r.Department,
+       STRING_AGG(u.DisplayName, ', ') AS Responders, r.UpdatedOn
+FROM dbo.SosResponderRule r
+LEFT JOIN dbo.SosResponderRuleUser ru ON ru.SosResponderRuleId = r.SosResponderRuleId
+LEFT JOIN dbo.TenantUser u            ON u.TenantUserId = ru.TenantUserId
+WHERE r.TenantId = @tenantId
+GROUP BY r.SosResponderRuleId, r.Country, r.State, r.City, r.Department, r.UpdatedOn
+ORDER BY r.Country, r.City;
+
+-- 2. emergency contacts
+SELECT LTRIM(RTRIM(c.value)) AS AadObjectId, u.DisplayName, u.Email, u.IsActive,
+       CASE WHEN u.ConversationId IS NULL THEN 0 ELSE 1 END AS HasBotChat
+FROM dbo.TenantSetting s
+CROSS APPLY STRING_SPLIT(ISNULL(s.EmergencyContactsJson, ''), ',') c
+LEFT JOIN dbo.TenantUser u ON u.TenantId = s.TenantId AND u.AadObjectId = LTRIM(RTRIM(c.value))
+WHERE s.TenantId = @tenantId AND LTRIM(RTRIM(c.value)) <> '';</script>
+</section>
+
+<section id="tq11">
+  <h2>T11 · SOS requests</h2>
+  <p class="when">Recent SOS requests: who raised them, where, who they were sent to, who answered first, and whether they're closed.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
+DECLARE @days     int          = 30;
+
+SELECT TOP 200 r.SosRequestId, r.Status, r.RequestedOn, u.DisplayName AS RequestedBy, u.Email,
+       r.UserLocation, r.Comments, r.SentToNames, r.FirstResponder, r.FirstResponderRespondedOn,
+       r.ClosedByUser, r.ClosedOn, r.TriggerSource
+FROM dbo.SosRequest r
+LEFT JOIN dbo.TenantUser u ON u.TenantUserId = r.RequestedByTenantUserId
+WHERE r.TenantId = @tenantId
+  AND r.RequestedOn >= DATEADD(DAY, -@days, SYSUTCDATETIME())
+ORDER BY r.RequestedOn DESC;</script>
+</section>
+
+<section id="q1">
+  <h2>1 · Search incidents</h2>
+  <p class="when">Use when you have a name, part of a name or an id, and need the incident id. All filters are optional: leave them <code>NULL</code>.</p>
+  <script type="text/sql">DECLARE @tenantId nvarchar(64)  = NULL;          -- e.g. N'00000000-0000-0000-0000-000000000000'
+DECLARE @search   nvarchar(200) = N'fire drill';  -- part of the name, or the incident id
+DECLARE @days     int           = 30;             -- created in the last N days
+
+SELECT TOP 100 i.IncidentId, i.Name, i.Kind, t.incident_type AS IncidentType,
+       CASE i.StatusId WHEN 1 THEN 'Open' WHEN 2 THEN 'Closed' END AS Status,
+       i.CreatedByName, i.CreatedOn, i.IsDrill, i.IsDraft, i.IsDeleted,
+       tn.DisplayName AS TenantName, i.TenantId
+FROM dbo.Incident i
+LEFT JOIN dbo.MSTeamsIncidentType t ON t.id = i.IncidentTypeId
+LEFT JOIN dbo.Tenant tn             ON tn.TenantId = i.TenantId
+WHERE (@tenantId IS NULL OR i.TenantId = @tenantId)
+  AND (@search IS NULL OR i.Name LIKE N'%' + @search + N'%' OR CAST(i.IncidentId AS nvarchar(20)) = @search)
+  AND i.CreatedOn >= DATEADD(DAY, -@days, SYSUTCDATETIME())
+ORDER BY i.CreatedOn DESC;</script>
+</section>
+
+<section id="q2">
+  <h2>2 · All details of one incident</h2>
+  <p class="when">Everything about one incident in a single run: the incident row, its schedule (recurring only), where replies go, the recipient filter, and attachments. It returns 5 result sets.</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;   -- the incident id
+
+-- 1. the incident, with type, tenant, origin team, creator and counts
+SELECT i.IncidentId, i.Name, i.Kind, t.incident_type AS IncidentType,
+       CASE i.StatusId WHEN 1 THEN 'Open' WHEN 2 THEN 'Closed' END AS Status,
+       i.TenantId, tn.DisplayName AS TenantName, i.OriginTeamId, tm.Name AS OriginTeam,
+       i.CreatedByName, cu.Email AS CreatedByEmail, i.CreatedOn,
+       i.Guidance, i.Situation, i.AdditionalInfo, i.ContactInfo,
+       i.ResponseType, i.ResponseOptionsJson,
+       i.RemindersEnabled, i.ReminderCount, i.ReminderIntervalMin,
+       i.IsDrill, i.IsTest, i.IsDraft, i.IsTemplate, i.IsDeleted,
+       (SELECT COUNT(*) FROM dbo.IncidentRecipient r WHERE r.IncidentId = i.IncidentId) AS Recipients,
+       (SELECT COUNT(*) FROM dbo.IncidentRun run   WHERE run.IncidentId = i.IncidentId) AS Runs
+FROM dbo.Incident i
+LEFT JOIN dbo.MSTeamsIncidentType t ON t.id = i.IncidentTypeId
+LEFT JOIN dbo.Tenant tn             ON tn.TenantId = i.TenantId
+LEFT JOIN dbo.Team tm               ON tm.TeamId = i.OriginTeamId
+LEFT JOIN dbo.TenantUser cu         ON cu.TenantUserId = i.CreatedByTenantUserId
+WHERE i.IncidentId = @incidentId;
+
+-- 2. schedule (recurring incidents only)
+SELECT * FROM dbo.IncidentSchedule WHERE IncidentId = @incidentId;
+
+-- 3. where replies are reported
+SELECT * FROM dbo.IncidentResponseTarget WHERE IncidentId = @incidentId;
+
+-- 4. filter used to pick recipients
+SELECT * FROM dbo.IncidentRecipientFilter WHERE IncidentId = @incidentId;
+
+-- 5. attachments
+SELECT IncidentAttachmentId, FileName, FileSize, CreatedOn
+FROM dbo.IncidentAttachment WHERE IncidentId = @incidentId;</script>
+</section>
+
+<section id="q3">
+  <h2>3 · Recipients</h2>
+  <p class="when">Everyone the incident was sent to, with contact details. <code>HasBotChat = 0</code> means we have no Teams chat with that person, so they can only be reached by SMS, email and so on.</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+
+SELECT r.IncidentRecipientId, u.TenantUserId, u.DisplayName, u.Email, u.Phone,
+       u.Country, u.City, u.Department, u.IsActive, u.HasLicense,
+       CASE WHEN u.ConversationId IS NULL THEN 0 ELSE 1 END AS HasBotChat
+FROM dbo.IncidentRecipient r
+JOIN dbo.TenantUser u ON u.TenantUserId = r.TenantUserId
+WHERE r.IncidentId = @incidentId
+ORDER BY u.DisplayName;</script>
+</section>
+
+<section id="q4">
+  <h2>4 · All responses (every run)</h2>
+  <p class="when">One row per person per run, newest run first. This works for both one-time and recurring incidents. <code>ResponseText</code> is read from the incident's own options, so custom answers show correctly.</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+
+SELECT run.RunNo, run.ScheduledFor, u.DisplayName, u.Email,
+       x.IsDelivered, x.DeliveryStatus, x.DeliveryError,
+       x.HasResponded, x.ResponseValue,
+       JSON_VALUE(o.value, '$.option') AS ResponseText,
+       x.Comment, x.RespondedOn, x.ResponseVia,
+       x.ReminderCount, x.LastReminderOn, x.MarkedByAdmin, x.MarkedByName,
+       x.VisitorAnswer1, x.VisitorAnswer2, x.VisitorAnswer3
+FROM dbo.Incident i
+JOIN dbo.IncidentRun run     ON run.IncidentId = i.IncidentId
+JOIN dbo.IncidentResponse x  ON x.IncidentRunId = run.IncidentRunId
+JOIN dbo.TenantUser u        ON u.TenantUserId = x.TenantUserId
+OUTER APPLY (SELECT TOP 1 j.value
+             FROM OPENJSON(i.ResponseOptionsJson) j
+             WHERE ISJSON(i.ResponseOptionsJson) = 1
+               AND TRY_CONVERT(int, JSON_VALUE(j.value, '$.id')) = x.ResponseValue) o
+WHERE i.IncidentId = @incidentId
+ORDER BY run.RunNo DESC, u.DisplayName;</script>
+</section>
+
+<section id="q5">
+  <h2>5 · Summary counts per run</h2>
+  <p class="when">The numbers the dashboard shows: sent, delivered, failed, answered, and the count for each answer (Option1/Option2 = option ids 1 and 2).</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+
+SELECT run.RunNo, run.ScheduledFor, run.Status,
+       COUNT(*)                                                               AS Recipients,
+       SUM(CASE WHEN x.IsDelivered = 1 THEN 1 ELSE 0 END)                     AS Delivered,
+       SUM(CASE WHEN x.IsDelivered = 0 OR x.DeliveryError IS NOT NULL THEN 1 ELSE 0 END) AS Failed,
+       SUM(CASE WHEN x.HasResponded = 1 THEN 1 ELSE 0 END)                    AS Responded,
+       SUM(CASE WHEN x.HasResponded = 1 AND x.ResponseValue = 1 THEN 1 ELSE 0 END) AS Option1,
+       SUM(CASE WHEN x.HasResponded = 1 AND x.ResponseValue = 2 THEN 1 ELSE 0 END) AS Option2,
+       SUM(CASE WHEN ISNULL(x.HasResponded, 0) = 0 THEN 1 ELSE 0 END)         AS NotResponded
+FROM dbo.IncidentRun run
+JOIN dbo.IncidentResponse x ON x.IncidentRunId = run.IncidentRunId
+WHERE run.IncidentId = @incidentId
+GROUP BY run.RunNo, run.ScheduledFor, run.Status
+ORDER BY run.RunNo DESC;</script>
+</section>
+
+<section id="q10">
+  <h2>6 · Who has not responded</h2>
+  <p class="when">People in the <b>latest run</b> who haven't answered yet, with how many reminders they've had. For a one-time incident, the latest run is the only run.</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+
+SELECT u.DisplayName, u.Email, u.Phone, x.IsDelivered, x.DeliveryError,
+       x.ReminderCount, x.LastReminderOn
+FROM dbo.IncidentRun run
+JOIN dbo.IncidentResponse x ON x.IncidentRunId = run.IncidentRunId
+JOIN dbo.TenantUser u       ON u.TenantUserId = x.TenantUserId
+WHERE run.IncidentId = @incidentId
+  AND run.RunNo = (SELECT MAX(r2.RunNo) FROM dbo.IncidentRun r2 WHERE r2.IncidentId = @incidentId)
+  AND ISNULL(x.HasResponded, 0) = 0
+ORDER BY u.DisplayName;</script>
+</section>
+
+<section id="q11">
+  <h2>7 · Delivery failures</h2>
+  <p class="when">Teams messages that didn't arrive, with likely causes next to them: the user is inactive, blocked the bot, or has no bot chat.</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+
+SELECT run.RunNo, u.DisplayName, u.Email, x.IsDelivered, x.DeliveryStatus, x.DeliveryError,
+       u.IsActive, u.BotBlockedByUser,
+       CASE WHEN u.ConversationId IS NULL THEN 0 ELSE 1 END AS HasBotChat
+FROM dbo.IncidentRun run
+JOIN dbo.IncidentResponse x ON x.IncidentRunId = run.IncidentRunId
+JOIN dbo.TenantUser u       ON u.TenantUserId = x.TenantUserId
+WHERE run.IncidentId = @incidentId
+  AND (ISNULL(x.IsDelivered, 0) = 0 OR x.DeliveryError IS NOT NULL)
+ORDER BY run.RunNo DESC, u.DisplayName;</script>
+</section>
+
+<section id="q12">
+  <h2>8 · Message log (SMS, WhatsApp, email, voice)</h2>
+  <p class="when">Use when a customer says the SMS or email didn't arrive. If a channel has <b>no rows at all</b>, it was never attempted: check the tenant's channel settings and plan. Rows with an error show the reason.</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+DECLARE @via nvarchar(20) = NULL;   -- e.g. N'SMS', N'EMAIL', N'WHATSAPP', N'TEAMS'
+
+SELECT l.EventDateTime, l.MessageSentVia, l.MessageType, l.DeliveryStatus, l.FailureReason,
+       l.RecipientContact, l.UserResponse, run.RunNo, u.DisplayName, u.Email
+FROM dbo.MessageActivityLog l
+LEFT JOIN dbo.IncidentRun run ON run.IncidentRunId = l.IncidentRunId
+LEFT JOIN dbo.TenantUser u    ON u.TenantId = (SELECT TenantId FROM dbo.Incident WHERE IncidentId = @incidentId)
+                             AND (u.TenantUserId = l.TenantUserId OR u.AadObjectId = l.UserId)
+WHERE (l.IncidentRef = @incidentId OR l.IncidentId = CAST(@incidentId AS nvarchar(20)))
+  AND (@via IS NULL OR l.MessageSentVia = @via)
+ORDER BY l.EventDateTime DESC;
+
+-- channels per message type at a glance
+SELECT l.MessageSentVia, l.MessageType, l.DeliveryStatus, COUNT(*) AS Messages
+FROM dbo.MessageActivityLog l
+WHERE (l.IncidentRef = @incidentId OR l.IncidentId = CAST(@incidentId AS nvarchar(20)))
+GROUP BY l.MessageSentVia, l.MessageType, l.DeliveryStatus
+ORDER BY l.MessageSentVia, l.MessageType;</script>
+</section>
+
+<section id="q15">
+  <h2>8b · Which channels reached each user</h2>
+  <p class="when">Use when someone says "I got the Teams message but no SMS". Result 1 has one row per recipient and one column per channel. An empty cell means nothing was attempted on that channel: check the phone/email on file and the tenant's channel settings (T8). <code>twilio:delivered</code> means the phone network accepted the SMS. Result 2 lists every attempt for one person (set <code>@user</code>), with the masked number used. Result 3 lists log rows that match no user of the tenant.</p>
+  <div class="note">The phone number can come from the user's Microsoft 365 profile (setting <code>PhoneField</code>, e.g. <code>mobilePhone</code>), not only <code>TenantUser.Phone</code>. So <code>PhoneInDb = no</code> with an SMS sent is normal.</div>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+DECLARE @user nvarchar(256) = NULL;   -- AAD id, email, UPN or part of the name; NULL = everyone
+
+DECLARE @tid nvarchar(64) = (SELECT TenantId FROM dbo.Incident WHERE IncidentId = @incidentId);
+DECLARE @inc nvarchar(20) = CAST(@incidentId AS nvarchar(20));
+
+-- 1. one row per recipient, one column per channel
+WITH logs AS (
+  SELECT DISTINCT u.TenantUserId, UPPER(l.MessageSentVia) AS Via,
+         CASE WHEN l.DeliveryStatus = 'STATUS_UPDATE' AND ISJSON(l.MessageContent) = 1
+              THEN 'twilio:' + JSON_VALUE(l.MessageContent, '$.status') ELSE l.DeliveryStatus END AS St
+  FROM dbo.MessageActivityLog l
+  JOIN dbo.TenantUser u ON u.TenantId = @tid AND (u.TenantUserId = l.TenantUserId OR u.AadObjectId = l.UserId)
+  WHERE (l.IncidentRef = @incidentId OR l.IncidentId = @inc)
+    AND NOT (l.DeliveryStatus = 'STATUS_UPDATE' AND ISJSON(l.MessageContent) = 0)
+), agg AS (
+  SELECT TenantUserId, Via, STRING_AGG(St, ', ') AS Statuses FROM logs GROUP BY TenantUserId, Via
+)
+SELECT u.DisplayName, u.Email,
+       CASE WHEN u.Phone IS NULL OR u.Phone = '' THEN 'no' ELSE 'yes' END AS PhoneInDb,
+       MAX(CASE WHEN a.Via = 'TEAMS'      THEN a.Statuses END) AS Teams,
+       MAX(CASE WHEN a.Via = 'SMS'        THEN a.Statuses END) AS SMS,
+       MAX(CASE WHEN a.Via = 'WHATSAPP'   THEN a.Statuses END) AS WhatsApp,
+       MAX(CASE WHEN a.Via = 'EMAIL'      THEN a.Statuses END) AS EmailMsg,
+       MAX(CASE WHEN a.Via = 'VOICE_CALL' THEN a.Statuses END) AS Voice,
+       MAX(CASE WHEN a.Via IN ('DESKTOP', 'MOBILE') THEN a.Via + ': ' + a.Statuses END) AS DesktopMobile
+FROM dbo.IncidentRecipient r
+JOIN dbo.TenantUser u ON u.TenantUserId = r.TenantUserId
+LEFT JOIN agg a       ON a.TenantUserId = r.TenantUserId
+WHERE r.IncidentId = @incidentId
+GROUP BY u.DisplayName, u.Email, u.Phone
+ORDER BY u.DisplayName;
+
+-- 2. every attempt per user and channel (set @user to narrow it down)
+SELECT u.DisplayName, u.Email, l.MessageSentVia, l.MessageType, l.DeliveryStatus,
+       COUNT(*) AS Rows, MIN(l.EventDateTime) AS FirstAt, MAX(l.EventDateTime) AS LastAt,
+       MAX(l.RecipientContact) AS SentTo, MAX(NULLIF(l.FailureReason, N'')) AS FailureReason,
+       MAX(CASE WHEN ISJSON(l.MessageContent) = 1 THEN JSON_VALUE(l.MessageContent, '$.status') END) AS TwilioStatus
+FROM dbo.MessageActivityLog l
+JOIN dbo.TenantUser u ON u.TenantId = @tid
+                     AND (u.TenantUserId = l.TenantUserId OR u.AadObjectId = l.UserId)
+WHERE (l.IncidentRef = @incidentId OR l.IncidentId = @inc)
+  AND (@user IS NULL OR u.AadObjectId = @user OR u.Email = @user OR u.UserPrincipalName = @user
+       OR u.DisplayName LIKE N'%' + @user + N'%')
+GROUP BY u.DisplayName, u.Email, l.MessageSentVia, l.MessageType, l.DeliveryStatus
+ORDER BY u.DisplayName, l.MessageSentVia, MIN(l.EventDateTime);
+
+-- 3. log rows that match no user of the tenant
+SELECT l.MessageSentVia, l.DeliveryStatus, COUNT(*) AS Rows
+FROM dbo.MessageActivityLog l
+WHERE (l.IncidentRef = @incidentId OR l.IncidentId = @inc)
+  AND l.TenantUserId IS NULL
+  AND NOT EXISTS (SELECT 1 FROM dbo.TenantUser u WHERE u.TenantId = @tid AND u.AadObjectId = l.UserId)
+GROUP BY l.MessageSentVia, l.DeliveryStatus;</script>
+</section>
+
+<section id="q6">
+  <h2>9 · List recurring incidents <span class="tag">recurring</span></h2>
+  <p class="when">All recurring incidents with their schedule, last run, next run and how many runs so far. Set <code>@onlyActive = 0</code> to include closed, deleted and draft ones.</p>
+  <script type="text/sql">DECLARE @tenantId   nvarchar(64) = NULL;
+DECLARE @onlyActive bit          = 1;
+
+SELECT i.IncidentId, i.Name, i.TenantId, i.CreatedByName, i.CreatedOn,
+       CASE i.StatusId WHEN 1 THEN 'Open' WHEN 2 THEN 'Closed' END AS Status,
+       s.Cron, s.TimeZone, s.OccursEvery, s.StartDate, s.StartTime, s.EndDate, s.EndTime,
+       s.LastRunAt, s.NextRunAt,
+       (SELECT MAX(run.RunNo) FROM dbo.IncidentRun run WHERE run.IncidentId = i.IncidentId) AS RunsSoFar
+FROM dbo.Incident i
+JOIN dbo.IncidentSchedule s ON s.IncidentId = i.IncidentId
+WHERE i.Kind = 'recurringIncident'
+  AND (@tenantId IS NULL OR i.TenantId = @tenantId)
+  AND (@onlyActive = 0 OR (i.StatusId = 1 AND i.IsDeleted = 0 AND i.IsDraft = 0))
+ORDER BY s.NextRunAt;</script>
+</section>
+
+<section id="q7">
+  <h2>10 · Runs of one incident <span class="tag">recurring</span></h2>
+  <p class="when">Every run of an incident, with recipient and answer counts. Use the <code>RunNo</code> from here in query 11.</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+
+SELECT run.IncidentRunId, run.RunNo, run.ScheduledFor, run.StartedOn, run.CompletedOn, run.Status,
+       COUNT(x.IncidentResponseId)                         AS Recipients,
+       SUM(CASE WHEN x.HasResponded = 1 THEN 1 ELSE 0 END) AS Responded
+FROM dbo.IncidentRun run
+LEFT JOIN dbo.IncidentResponse x ON x.IncidentRunId = run.IncidentRunId
+WHERE run.IncidentId = @incidentId
+GROUP BY run.IncidentRunId, run.RunNo, run.ScheduledFor, run.StartedOn, run.CompletedOn, run.Status
+ORDER BY run.RunNo DESC;</script>
+</section>
+
+<section id="q8">
+  <h2>11 · Responses of one run <span class="tag">recurring</span></h2>
+  <p class="when">All answers for one occurrence. Leave <code>@runNo = NULL</code> for the latest run. People who haven't answered are listed first.</p>
+  <script type="text/sql">DECLARE @incidentId int = 0;
+DECLARE @runNo      int = NULL;   -- NULL = latest run
+
+SELECT run.RunNo, run.ScheduledFor, u.DisplayName, u.Email,
+       x.IsDelivered, x.DeliveryError, x.HasResponded, x.ResponseValue,
+       x.Comment, x.RespondedOn, x.ResponseVia, x.ReminderCount
+FROM dbo.IncidentRun run
+JOIN dbo.IncidentResponse x ON x.IncidentRunId = run.IncidentRunId
+JOIN dbo.TenantUser u       ON u.TenantUserId = x.TenantUserId
+WHERE run.IncidentId = @incidentId
+  AND run.RunNo = ISNULL(@runNo, (SELECT MAX(r2.RunNo) FROM dbo.IncidentRun r2 WHERE r2.IncidentId = @incidentId))
+ORDER BY x.HasResponded, u.DisplayName;</script>
+</section>
+
+<section id="q9">
+  <h2>12 · One user's responses <span class="tag">recurring</span></h2>
+  <p class="when">One person's delivery and answer for each run of an incident. Works for one-time incidents too (one row). No rows means the person isn't a recipient, or the name or id doesn't match.</p>
+  <script type="text/sql">DECLARE @incidentId int           = 0;
+DECLARE @user       nvarchar(256) = N'someone@example.com';  -- AAD id, email, UPN or part of the name
+
+SELECT run.RunNo, run.ScheduledFor, u.DisplayName, u.Email, u.AadObjectId,
+       x.IsDelivered, x.DeliveryStatus, x.DeliveryError,
+       x.HasResponded, x.ResponseValue, x.Comment, x.RespondedOn, x.ResponseVia,
+       x.ReminderCount, x.LastReminderOn, x.MarkedByAdmin, x.MarkedByName
+FROM dbo.IncidentRun run
+JOIN dbo.IncidentResponse x ON x.IncidentRunId = run.IncidentRunId
+JOIN dbo.TenantUser u       ON u.TenantUserId = x.TenantUserId
+WHERE run.IncidentId = @incidentId
+  AND (u.AadObjectId = @user OR u.Email = @user OR u.UserPrincipalName = @user
+       OR u.DisplayName LIKE N'%' + @user + N'%')
+ORDER BY run.RunNo DESC;</script>
+</section>
+
+<section id="q14">
+  <h2>13 · Health check: missed runs <span class="tag">recurring</span></h2>
+  <p class="when">Open recurring incidents whose next run is more than 20 minutes overdue but still inside their end date. <b>Any row here is a real problem.</b> The recurring job runs every 15 minutes, so a missed run usually means the cron scheduler isn't running.</p>
+  <script type="text/sql">SELECT i.IncidentId, i.Name, i.TenantId, s.NextRunAt, s.LastRunAt,
+       s.EndDate, s.EndTime, s.TimeZone,
+       DATEDIFF(MINUTE, s.NextRunAt, SYSUTCDATETIME()) AS MinutesLate
+FROM dbo.IncidentSchedule s
+JOIN dbo.Incident i ON i.IncidentId = s.IncidentId
+WHERE i.Kind = 'recurringIncident' AND i.StatusId = 1 AND i.IsDeleted = 0 AND i.IsDraft = 0
+  AND s.NextRunAt < DATEADD(MINUTE, -20, SYSUTCDATETIME())
+  AND ISNULL(TRY_CONVERT(date, s.EndDate), '9999-12-31') >= CAST(SYSUTCDATETIME() AS date)
+ORDER BY s.NextRunAt;
+
+-- is the cron scheduler running? one row = yes (the instance holding the lock)
+SELECT l.request_session_id, s.host_name, s.login_time
+FROM sys.dm_tran_locks l
+JOIN sys.dm_exec_sessions s ON s.session_id = l.request_session_id
+WHERE l.resource_type = 'APPLICATION' AND l.resource_description LIKE '%AreYouSafe_CronScheduler%';</script>
+  <div class="tip">A schedule past its end date just stops moving forward (<code>NextRunAt</code> stays in the past). The first query leaves those out.</div>
+</section>
+
+<section id="q13">
+  <h2>14 · Find a user and their incidents</h2>
+  <p class="when">Look up a person (a name can match more than one) and list their latest incidents and answers. The second result set uses an exact id, email or UPN.</p>
+  <script type="text/sql">DECLARE @user nvarchar(256) = N'someone@example.com';  -- AAD id, email, UPN or part of the name
+
+-- 1. the person (one row per tenant they're in)
+SELECT TenantUserId, TenantId, DisplayName, Email, UserPrincipalName, AadObjectId, Phone,
+       Country, City, IsActive, HasLicense, HasPersonalInstall,
+       CASE WHEN ConversationId IS NULL THEN 0 ELSE 1 END AS HasBotChat, LastAccessOn
+FROM dbo.TenantUser
+WHERE AadObjectId = @user OR Email = @user OR UserPrincipalName = @user
+   OR DisplayName LIKE N'%' + @user + N'%';
+
+-- 2. their latest incidents and answers
+SELECT TOP 50 i.IncidentId, i.Name, i.Kind, i.CreatedOn, run.RunNo,
+       x.HasResponded, x.ResponseValue, x.RespondedOn, x.ResponseVia
+FROM dbo.TenantUser u
+JOIN dbo.IncidentResponse x ON x.TenantUserId = u.TenantUserId
+JOIN dbo.IncidentRun run    ON run.IncidentRunId = x.IncidentRunId
+JOIN dbo.Incident i         ON i.IncidentId = run.IncidentId
+WHERE u.AadObjectId = @user OR u.Email = @user OR u.UserPrincipalName = @user
+ORDER BY i.CreatedOn DESC, run.RunNo DESC;</script>
+</section>
+
+</div></main>
+
+<script>
+  // Turn each <script type="text/sql"> into a code block with a Copy button (keeps < > as typed).
+  document.querySelectorAll('script[type="text/sql"]').forEach(function (s) {
+    var box = document.createElement('div');
+    box.className = 'sql';
+    var pre = document.createElement('pre');
+    pre.textContent = s.textContent.replace(/^\n+|\s+$/g, '');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', function () {
+      var text = pre.textContent;
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = 'Select and copy'; }
+        document.body.removeChild(ta);
+      }
+    });
+    box.appendChild(btn);
+    box.appendChild(pre);
+    s.parentNode.replaceChild(box, s);
+  });
+
+  // Collapsible groups: counts, expand / collapse all, filter
+  var groups = Array.prototype.slice.call(document.querySelectorAll('#menu details.grp'));
+  groups.forEach(function (g) { g.querySelector('.cnt').textContent = g.querySelectorAll('a').length; });
+  document.getElementById('expandAll').addEventListener('click', function () { groups.forEach(function (g) { g.open = true; }); });
+  document.getElementById('collapseAll').addEventListener('click', function () { groups.forEach(function (g) { g.open = false; }); });
+  var savedOpen = null;
+  var filter = document.getElementById('filter');
+  filter.addEventListener('input', function () {
+    var q = filter.value.trim().toLowerCase();
+    if (q && savedOpen === null) savedOpen = groups.map(function (g) { return g.open; });
+    groups.forEach(function (g, i) {
+      var groupName = g.querySelector('summary').textContent.toLowerCase();
+      var groupHit = q && groupName.indexOf(q) >= 0;
+      var shown = 0;
+      g.querySelectorAll('a').forEach(function (a) {
+        var hit = !q || groupHit || a.textContent.toLowerCase().indexOf(q) >= 0;
+        a.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      g.style.display = shown ? '' : 'none';
+      if (q) g.open = shown > 0;
+      else if (savedOpen) g.open = savedOpen[i];
+    });
+    if (!q) savedOpen = null;
+  });
+
+  // Highlight the section in view
+  var links = {};
+  document.querySelectorAll('#menu a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  var main = document.querySelector('main');
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting && links[e.target.id]) {
+        document.querySelectorAll('#menu a.active').forEach(function (a) { a.classList.remove('active'); });
+        links[e.target.id].classList.add('active');
+        var g = links[e.target.id].closest('details.grp');
+        if (g && !g.open && !filter.value) g.open = true;
+      }
+    });
+  }, { root: main, rootMargin: '0px 0px -70% 0px' });
+  document.querySelectorAll('section[id]').forEach(function (s) { observer.observe(s); });
+  if (location.hash && links[location.hash.slice(1)]) {
+    var g0 = links[location.hash.slice(1)].closest('details.grp');
+    if (g0) g0.open = true;
+  }
+</script>
+</body>
+</html>

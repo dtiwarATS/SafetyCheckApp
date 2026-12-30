@@ -3499,10 +3499,13 @@ function getSafetyCheckEmailHtml(
   user,
   runat = null,
 ) {
+  // follow-up rows carry user_aadobj_id / user_aadobject_id, not userAadObjId
+  const linkUserId =
+    user?.userAadObjId || user?.user_aadobj_id || user?.user_aadobject_id;
   let safeUrl =
     process.env.serviceUrl +
     "/posresp?userId=" +
-    encodeURIComponent(user.userAadObjId) +
+    encodeURIComponent(linkUserId) +
     "&eventId=" +
     encodeURIComponent(incid) +
     "&isfrom=Email&runat=" +
@@ -3510,7 +3513,7 @@ function getSafetyCheckEmailHtml(
   let notSafeUrl =
     process.env.serviceUrl +
     "/negresp?userId=" +
-    encodeURIComponent(user.userAadObjId) +
+    encodeURIComponent(linkUserId) +
     "&eventId=" +
     encodeURIComponent(incid) +
     "&isfrom=Email&runat=" +
@@ -3860,7 +3863,7 @@ const sendFeedbackEmail = async (incdata, userEmail, user) => {
       emailBody: body,
       emailTo: userEmail,
       emailFrom: "donotreply@safetycheck.in",
-      authkey: process.env.EMAIL_SERVICES_AUTH_KEY,
+      authkey: process.env.EMAIL_SERVICE_AUTH_KEY,
     });
 
     const requestOptions = {
@@ -4939,11 +4942,41 @@ const sendSafetyCheckMessageAsync = async (
           resendSafetyCheck,
         );
         let userAadObjIds = allMembersArr.map((x) => x.userAadObjId);
+        // Same channel rules as a new incident (NewsendSafetyCheckMessageAsync): the tenant's
+        // integration settings + subscription limits. The old send_sms flag was never set.
+        let IntegrationConfigure = null;
+        try {
+          IntegrationConfigure = companyData?.INTEGRATION_CONFIGURE
+            ? JSON.parse(companyData.INTEGRATION_CONFIGURE)
+            : null;
+        } catch (e) {
+          IntegrationConfigure = null;
+        }
+        const isResendSend = resendSafetyCheck === "true";
+        const withinLimit = (count) =>
+          companyData.SubscriptionType == 3 ||
+          ((companyData.SubscriptionType == 1 ||
+            companyData.SubscriptionType == 2) &&
+            Number(count || 0) < 50);
+        // no voice calls on Resend: it goes to every recipient again
         if (
-          companyData.send_sms &&
-          (companyData.SubscriptionType == 3 ||
-            (companyData.SubscriptionType == 2 &&
-              companyData.sent_sms_count < 50))
+          !isResendSend &&
+          incData.incTypeId == 1 &&
+          IntegrationConfigure?.channels?.voice?.enabled &&
+          IntegrationConfigure?.channels?.voice?.events?.incident &&
+          withinLimit(companyData.SENT_VOICE_CALL_COUNT)
+        ) {
+          sendSafetyCheckMsgViaVoice(
+            companyData,
+            userAadObjIds,
+            incObj,
+            createdByUserInfo,
+          );
+        }
+        if (
+          IntegrationConfigure?.channels?.sms?.enabled &&
+          IntegrationConfigure?.channels?.sms?.events?.incident &&
+          withinLimit(companyData.sent_sms_count)
         ) {
           sendSafetyCheckMsgViaSMS(
             companyData,
@@ -4953,7 +4986,12 @@ const sendSafetyCheckMessageAsync = async (
             incData,
           );
         }
-        if (incData.incTypeId == 1 && companyData.send_whatsapp) {
+        if (
+          incData.incTypeId == 1 &&
+          IntegrationConfigure?.channels?.whatsapp?.enabled &&
+          IntegrationConfigure?.channels?.whatsapp?.events?.incident &&
+          withinLimit(companyData.SENT_WHATSAPP_COUNT)
+        ) {
           sendSafetyCheckMsgViaWhatsapp(
             companyData,
             userAadObjIds,
@@ -4964,7 +5002,10 @@ const sendSafetyCheckMessageAsync = async (
             incData,
           );
         }
-        if (companyData.SEND_EMAIL) {
+        if (
+          IntegrationConfigure?.channels?.email?.enabled &&
+          IntegrationConfigure?.channels?.email?.events?.incident
+        ) {
           incData.incCreatedByName = incCreatedByUserObj.name;
           sendSafetyCheckMsgViaEmail(
             companyData,
