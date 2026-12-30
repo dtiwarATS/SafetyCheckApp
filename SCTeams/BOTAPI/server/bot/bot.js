@@ -3860,7 +3860,7 @@ const sendFeedbackEmail = async (incdata, userEmail, user) => {
       emailBody: body,
       emailTo: userEmail,
       emailFrom: "donotreply@safetycheck.in",
-      authkey: "A9fG4dX2pL7qW8mZ",
+      authkey: process.env.EMAIL_SERVICES_AUTH_KEY,
     });
 
     const requestOptions = {
@@ -3869,22 +3869,21 @@ const sendFeedbackEmail = async (incdata, userEmail, user) => {
       body: raw,
       redirect: "follow",
     };
-    const response = fetch(
+    const response = await fetch(
       "https://emailservices.azurewebsites.net/api/sendCustomEmailWithBodyParams",
       requestOptions,
-    )
-      .then((response) => response)
-      .then((result) => console.log(result))
-      .catch((error) => console.error(error));
-
-    console.log(response);
-    const result = await response;
-    console.log(result);
+    );
+    const resultText = await response.text().catch(() => "");
 
     if (!response.ok) {
-      console.error("Email send failed:", result);
+      console.error(
+        "Email send failed:",
+        response.status,
+        response.statusText,
+        resultText,
+      );
     } else {
-      console.log("Feedback email sent successfully!");
+      console.log("Feedback email sent successfully!", response.status);
     }
   } catch (err) {
     console.error("Error sending feedback email:", err);
@@ -4115,7 +4114,20 @@ const proccessSMSLinkClick = async (
     }
     const compData = await incidentService.getCompanyData(incData.teamId);
     const users = await incidentService.getUserInfo(incData.teamId, userId);
-    let user = users[0];
+    let user = Array.isArray(users) ? users[0] : null;
+    if (!user) {
+      // not found through the incident's team/tenant: try any row of this user
+      const anyRows = await incidentService.getUserInfoByUserAadObjId(userId);
+      user = Array.isArray(anyRows) ? anyRows[0] : null;
+    }
+    if (!user) {
+      console.log("[proccessSMSLinkClick] user not found, using id only", {
+        userId,
+        eventId,
+      });
+      // keeps the admin alert ("needs assistance") working; Teams mentions accept the AAD id
+      user = { user_id: userId, user_name: "User", user_aadobject_id: userId, _notFound: true };
+    }
     let context = {
       activity: {
         serviceUrl: compData.serviceUrl,
@@ -4348,6 +4360,10 @@ const acknowledgeSMSReplyInTeams = async (
       type: "AdaptiveCard",
       version: "1.4",
     };
+    if (!user || user._notFound || !user.user_id) {
+      console.log("[acknowledgeSMSReplyInTeams] skip: user not found");
+      return;
+    }
     let member = [
       {
         id: user.user_id,

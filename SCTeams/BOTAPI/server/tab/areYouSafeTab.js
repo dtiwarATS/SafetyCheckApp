@@ -1088,7 +1088,7 @@ order by u.DisplayName;`;
                         emailBody: emailBody,
                         emailTo: admins[i].email,
                         emailFrom: "donotreply@safetycheck.in",
-                        authkey: "A9fG4dX2pL7qW8mZ",
+                        authkey: process.env.EMAIL_SERVICE_AUTH_KEY,
                       });
                       const myHeaders = new Headers();
                       myHeaders.append("Content-Type", "application/json");
@@ -1638,6 +1638,7 @@ order by u.DisplayName;`;
                 admins[i].user_tenant_id,
                 null,
                 userAadObjId,
+                admins[i].conversationId ?? null,
               ).then(() => {
                 incidentService.saveAllTypeQuerylogs(
                   admins[i].user_aadobject_id,

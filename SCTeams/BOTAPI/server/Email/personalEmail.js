@@ -27,7 +27,9 @@ class PersonalEmail {
     fetch(
       "https://emailservices.azurewebsites.net/api/sendemail?projectName=AYS&emailType=NewInstall&emailTo=" +
         toUserEmailId +
-        "&userCount=0&authKey=A9fG4dX2pL7qW8mZ&Environment=" +
+        "&userCount=0&authKey=" +
+        encodeURIComponent(process.env.EMAIL_SERVICE_AUTH_KEY ?? "") +
+        "&Environment=" +
         encodeURIComponent(build ?? ""),
       requestOptions
     )
@@ -66,7 +68,9 @@ class PersonalEmail {
     fetch(
       "https://emailservices.azurewebsites.net/api/sendemail?projectName=AYS&emailType=UnInstall&emailTo=" +
         toUserEmailId +
-        "&userCount=0&authKey=A9fG4dX2pL7qW8mZ&Environment=" +
+        "&userCount=0&authKey=" +
+        encodeURIComponent(process.env.EMAIL_SERVICE_AUTH_KEY ?? "") +
+        "&Environment=" +
         encodeURIComponent(build ?? ""),
       requestOptions
     )

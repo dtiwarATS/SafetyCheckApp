@@ -2718,7 +2718,7 @@ WHERE rn = 1;
                         emailBody: emailBody,
                         emailTo: userEmail,
                         emailFrom: "donotreply@safetycheck.in",
-                        authkey: "A9fG4dX2pL7qW8mZ",
+                        authkey: process.env.EMAIL_SERVICE_AUTH_KEY,
                       };
 
                       const axios = require("axios");

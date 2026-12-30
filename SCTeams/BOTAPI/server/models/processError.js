@@ -242,7 +242,7 @@ processSafetyBotError = async (err, teamId, userName, userAadObjId, otherDetails
           emailBody: emailBody,
           emailTo: process.env.ADMIN_EMAIL,
           emailFrom: "donotreply@safetycheck.in",
-          authkey: "A9fG4dX2pL7qW8mZ",
+          authkey: process.env.EMAIL_SERVICE_AUTH_KEY,
         };
 
         const myHeaders = { "Content-Type": "application/json" };
