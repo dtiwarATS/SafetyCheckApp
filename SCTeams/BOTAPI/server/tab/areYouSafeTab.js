@@ -1638,6 +1638,7 @@ order by u.DisplayName;`;
                 admins[i].user_tenant_id,
                 null,
                 userAadObjId,
+                admins[i].conversationId ?? null,
               ).then(() => {
                 incidentService.saveAllTypeQuerylogs(
                   admins[i].user_aadobject_id,
