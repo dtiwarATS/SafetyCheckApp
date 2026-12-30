@@ -1353,16 +1353,27 @@ const dedupeRecipientsByUserId = (recipients) => {
   return Array.from(map.values());
 };
 
-const persistConversationId = async (userId, conversationId) => {
+const persistConversationId = async (userId, conversationId, replacesConversationId = null) => {
   const id = normalizeStoredConversationId(conversationId);
   if (!userId || !id) return;
+  // replacesConversationId: a stored chat id Teams no longer knows; swap only rows that still hold it.
+  const oldId = normalizeStoredConversationId(replacesConversationId);
+  const whereStored = oldId
+    ? `conversationId = N'${escapeSql(oldId)}'`
+    : `(conversationId IS NULL OR conversationId = '' OR conversationId = 'null')`;
   const qry = `
     UPDATE vw_LegacyTeamsUser
     SET conversationId = N'${escapeSql(id)}'
     WHERE user_aadobject_id = N'${escapeSql(userId)}'
-      AND (conversationId IS NULL OR conversationId = '' OR conversationId = 'null')
+      AND ${whereStored}
   `;
   await db.getDataFromDB(qry);
+};
+
+/** Teams answered "Conversation not found" for a stored chat id (removed app, other bot, expired). */
+const isConversationNotFound = (resp) => {
+  if (Number(resp?.status) === 404) return true;
+  return /Conversation not found|ConversationNotFound/i.test(String(resp?.error || ""));
 };
 
 const getUserConsentForChannels = async (tenantId, userId, channels) => {
@@ -2001,39 +2012,57 @@ const sendConsentRequests = async ({
           recipient.ConversationId,
         );
 
-        const resp = await sendProactiveMessaageToUser(
-          [member],
-          card,
-          null,
-          company.serviceUrl,
-          effectiveTenant,
-          null,
-          userId,
-          existingConversationId,
-          batchConnectorClient,
-          null,
-          false, // do not email expected Teams install failures during consent send
-        );
+        const sendCard = (conversationId) =>
+          sendProactiveMessaageToUser(
+            [member],
+            card,
+            null,
+            company.serviceUrl,
+            effectiveTenant,
+            null,
+            userId,
+            conversationId,
+            batchConnectorClient,
+            null,
+            false, // do not email expected Teams install failures during consent send
+          );
+        const didSendFail = (r) =>
+          !!r?.error ||
+          !r?.activityId ||
+          (r?.status != null && Number(r.status) >= 400);
+
+        let resp = await sendCard(existingConversationId);
+
+        // Stored chat id unknown to Teams: start a new chat with the user once and try again
+        let replacedConversationId = null;
+        if (
+          existingConversationId &&
+          didSendFail(resp) &&
+          isConversationNotFound(resp)
+        ) {
+          console.log(
+            `Consent send: stored conversation not found for user ${userId}; retrying with a new conversation`,
+          );
+          resp = await sendCard(null);
+          replacedConversationId = existingConversationId;
+        }
 
         // Wrong/expired conversationId or send failure → skip this user, continue others
-        const sendFailed =
-          !!resp?.error ||
-          !resp?.activityId ||
-          (resp?.status != null && Number(resp.status) >= 400);
-
-        if (sendFailed) {
+        if (didSendFail(resp)) {
           console.log(
             `Consent send skipped for user ${userId}: status=${resp?.status}, error=${resp?.error || "no activityId"}`,
           );
           return "skipped";
         }
 
-        // Persist newly created conversationId for next sends
+        // Persist newly created conversationId for next sends (or replace the one Teams rejected)
+        const newConversationId = normalizeStoredConversationId(resp?.conversationId);
         if (
-          !existingConversationId &&
-          normalizeStoredConversationId(resp?.conversationId)
+          newConversationId &&
+          (!existingConversationId || replacedConversationId) &&
+          newConversationId !== replacedConversationId
         ) {
-          await persistConversationId(userId, resp.conversationId);
+          await persistConversationId(userId, newConversationId, replacedConversationId);
         }
 
         await markConsentRequestSent({
@@ -2043,7 +2072,9 @@ const sendConsentRequests = async ({
           performedBy: performedBy || "admin",
           teamsMessageId: resp?.activityId || null,
           conversationId:
-            resp?.conversationId || existingConversationId || null,
+            resp?.conversationId ||
+            (replacedConversationId ? null : existingConversationId) ||
+            null,
           existingStatusMap: statusMap,
         });
         return "sent";
