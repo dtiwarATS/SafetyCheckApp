@@ -479,7 +479,7 @@ const IncidentCardFluent: React.FC<any> = (props) => {
           ? t("template")
           : status,
     },
-    { label: t("team"), value: teamName??"-" },
+    // { label: t("team"), value: teamName??"-" },
     { label: t("createdBy"), value: createdBy },
     {
       label:

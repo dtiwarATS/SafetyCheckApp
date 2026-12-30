@@ -592,7 +592,7 @@ const ExportIncComp: React.FC<ExportIncProps> = (props) => {
       let detailsHeader = [
         t("incidentName"),
         t("status"),
-        t("team"),
+        // t("team"),
         t("createdBy"),
         t("startedOn"),
         t("duration"),
@@ -636,7 +636,7 @@ const ExportIncComp: React.FC<ExportIncProps> = (props) => {
       let detailsRow = [
         title || "",
         computedStatus || "",
-        teamName || "",
+        // teamName || "",
         createdBy || "",
         startedOn,
         formattedDuration,

@@ -32,7 +32,6 @@ const VALUE_COLOR = "#111827";
 const LEFT_FIELD_IDS = [
   "status",
   "createdBy",
-  "team",
   "frequency",
   "totalRecipients",
   "responseRate",

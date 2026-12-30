@@ -136,7 +136,7 @@ export interface SummaryReportRow {
   createdOn: string;
   createdBy: string;
   status: string;
-  team?: string;
+  // team?: string;
   duration: string;
   frequency: string;
   recurrencePattern: string;
@@ -259,7 +259,7 @@ export const getReportSectionsForIncident = (
       { labelKey: "status", value: row.status ?? "" },
       { labelKey: "createdOn", value: row.createdOn ?? "" },
       { labelKey: "createdBy", value: row.createdBy ?? "" },
-      { labelKey: "team", value: row.team ?? "" },
+      // { labelKey: "team", value: row.team ?? "" },
       { labelKey: "duration", value: row.duration ?? "" },
     ];
 
@@ -1344,7 +1344,7 @@ export const transformIncidentsToSummaryRows = (
       createdOn,
       createdBy: inc.createdBy || "",
       status: translateIncidentStatus(inc.status || "", t),
-      team: inc.teamName || "",
+      // team: inc.teamName || "",
       duration: formatDurationAbbreviation(inc.duration || "", t, language),
       frequency,
       recurrencePattern,
