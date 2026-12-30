@@ -57,6 +57,7 @@ new code, or the feature stops working.**
 | Teams Bot/API | `GOOGLE_MAPS_API_KEY` | map image in SOS location card |
 | Teams Bot/API | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | travel weather advisories (`server/travelServices/weather-advisory-feed.js`) |
 | Teams Tab | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | weather alerts route (`src/server/travelServices/weather-alert-routes.js`; was placeholder text, so it never worked) |
+| Teams Bot/API | `SMS_CONFIRMATION_URL` | page shown after an email/SMS reply link (I'm safe / I need help), where the user can add a comment. Set it to this API's own page: `<API base URL>/sms-confirmation` (prod `https://api-teams.safetycheck.in/sms-confirmation`). The page posts the comment back to the same API. |
 | Teams Bot/API | `EMAIL_SERVICE_AUTH_KEY` | auth key for emailservices.azurewebsites.net (incident emails, error emails, install/uninstall emails). **Required**: without it no email is sent. |
 | Teams Bot/API | `WHATSAPP_VERIFY_TOKEN` | Meta webhook verification (`GET /whatsapp`) |
 | Teams Bot/API | `DEVICE_SIMULATOR_USER`, `DEVICE_SIMULATOR_PASSWORD` | device simulator only (test) |

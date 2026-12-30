@@ -3,6 +3,17 @@ const sql = require("mssql");
 const incidentService = require("./services/incidentService");
 const { saveInstalledUsers } = require("./services/installedUsersService");
 const path = require("path");
+
+/** Reply-link confirmation page with the user, incident and channel (SMS_CONFIRMATION_URL may already have a query). */
+const buildSmsConfirmationUrl = (userId, eventId, isfrom) => {
+  const base = process.env.SMS_CONFIRMATION_URL || "/sms-confirmation";
+  const query = new URLSearchParams({
+    userId: String(userId ?? ""),
+    eventId: String(eventId ?? ""),
+    isfrom: String(isfrom ?? ""),
+  }).toString();
+  return `${base}${base.includes("?") ? "&" : "?"}${query}`;
+};
 const poolPromise = require("./db/dbConn");
 const db = require("./db");
 const dbOperation = require("./db/dbOperations");
@@ -5496,11 +5507,11 @@ const handlerForSafetyBotTab = (app) => {
       );
 
       // --- 5. Redirect to confirmation page ---
-      const redirectUrl = `${
-        process.env.SMS_CONFIRMATION_URL
-      }?userId=${userId}&eventId=${eventId}&isfrom=${
-        isfromemail ? "Email" : "SMS"
-      }`;
+      const redirectUrl = buildSmsConfirmationUrl(
+        userId,
+        eventId,
+        isfromemail ? "Email" : "SMS",
+      );
       console.log("Redirecting user to:", redirectUrl);
       return res.redirect(redirectUrl);
     } catch (err) {
@@ -5816,17 +5827,25 @@ const handlerForSafetyBotTab = (app) => {
       );
 
       // --- 5. Redirect to confirmation page ---
-      const redirectUrl = `${
-        process.env.SMS_CONFIRMATION_URL
-      }?userId=${userId}&eventId=${eventId}&isfrom=${
-        isfromemail ? "Email" : "SMS"
-      }`;
+      const redirectUrl = buildSmsConfirmationUrl(
+        userId,
+        eventId,
+        isfromemail ? "Email" : "SMS",
+      );
       console.log("Redirecting user to:", redirectUrl);
       return res.redirect(redirectUrl);
     } catch (err) {
       console.error("Error in /negresp:", err);
       return res.status(500).send("Internal Server Error");
     }
+  });
+
+  // Confirmation page after a reply link (/posresp, /negresp). It posts the comment back to this
+  // server's /smscomment, so every environment uses its own API.
+  // Set SMS_CONFIRMATION_URL to <this API's base URL>/sms-confirmation.
+  app.get("/sms-confirmation", (req, res) => {
+    res.set("Cache-Control", "no-cache");
+    res.sendFile(path.join(__dirname, "pages", "sms-confirmation.html"));
   });
 
   app.post("/smscomment", async (req, res) => {

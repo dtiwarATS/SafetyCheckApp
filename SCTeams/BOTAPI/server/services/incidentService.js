@@ -5089,7 +5089,13 @@ const saveAllTypeQuerylogs = (
 };
 const updateCommentViaSMSLink = async (userId, incId, comment) => {
   try {
-    await incidentRepo.updateResponses({ incId, users: [userId], run: "base" }, { comment });
+    // One-time incident: its only run ("base"). "base" matches nothing for a recurring incident,
+    // so then the comment goes on the latest run (the links carry no run time).
+    const n = await incidentRepo.updateResponses({ incId, users: [userId], run: "base" }, { comment });
+    if (!n) {
+      const nLast = await incidentRepo.updateResponses({ incId, users: [userId], run: "last" }, { comment });
+      if (!nLast) console.log("[updateCommentViaSMSLink] no response row for user", userId, "incId", incId);
+    }
   } catch (err) {
     console.log(err);
     processSafetyBotError(err, "", "", userId, "error in updateCommentViaSMSLink incId=" + incId);

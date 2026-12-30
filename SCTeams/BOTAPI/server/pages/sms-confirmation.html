@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Safety Check</title>
+    <style>
+      /* Base font settings */
+      html {
+        font-size: 16px; /* Desktop base font size */
+      }
+    
+      /* Body and layout styling */
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+    
+      /* Message container styling */
+      .message-container {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 20px 40px;
+        text-align: center;
+        width: 90%; /* Adjust for smaller screens */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      #divMain{        
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+      .icon {
+        font-size: 2.5rem; /* Scales with root font */
+        color: #28a745;
+        margin-bottom: 1.25rem;
+      }
+    
+      .message-container p {
+        font-size: 1.125rem; /* Readable on both desktop and mobile */
+        color: #333333;
+        margin: 0;
+        line-height: 1.5;
+        width: 100%;
+      }
+    
+      textarea {
+        width: 80%;
+        font-size: 1rem;
+        padding: 0.5rem;
+      }
+    
+      button {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        margin-top: 0.5rem;
+      }
+    
+      #dvComments {
+        width: 100%;
+        margin-top: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+    
+      /* Responsive adjustments for mobile */
+      @media (min-width: 800px) {
+        html {
+          font-size: 2rem; /* Slightly smaller font base */
+        }
+        .message-container p {
+          font-size: 2rem; /* Readable on both desktop and mobile */
+          color: #333333;
+          margin: 0;
+          line-height: 1.5;
+          width: 600px;
+
+        }
+        .message-container {
+          padding: 15px 20px; /* Reduce padding for smaller screens */
+        }
+    
+        .message-container p,
+        textarea,
+        button {
+          font-size: 1rem; /* Consistent, readable size */
+        }
+    
+        .icon {
+          font-size: 2rem; /* Adjust icon size */
+        }
+      }
+    </style>
+    <script>
+      // Served by the Teams Bot/API at /sms-confirmation (App Service setting SMS_CONFIRMATION_URL).
+      // The comment goes back to the same server, so each environment posts to its own API.
+      function setStatus(text) {
+        var el = document.getElementById("dvError");
+        el.textContent = text || "";
+        el.style.display = text ? "" : "none";
+      }
+
+      function handleClick() {
+        var comments = document.getElementById("txtComment").value.trim();
+        if (!comments) {
+          setStatus("Please type a comment first.");
+          return;
+        }
+        var params = Object.fromEntries(new URLSearchParams(window.location.search).entries());
+        params.comments = comments;
+
+        var button = document.getElementById("btnSubmit");
+        button.disabled = true;
+        setStatus("");
+
+        fetch("/smscomment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(params),
+        })
+          .then(function (response) {
+            return response
+              .json()
+              .catch(function () { return {}; })
+              .then(function (result) {
+                if (!response.ok || result.success === false) throw new Error("save failed");
+              });
+          })
+          .then(function () {
+            document.getElementById("divMain").style.display = "none";
+            document.getElementById("dvSuccess").style.display = "";
+          })
+          .catch(function (error) {
+            console.error("Comment not saved:", error);
+            setStatus("Your comment could not be sent. Please try again.");
+            button.disabled = false;
+          });
+      }
+    </script>
+  </head>
+  <body>
+    <div class="message-container">
+      <div class="icon">&#x2714;</div>
+      <div id="divMain">
+        <p >
+          Your safety status has been recorded and your team has been notified.
+        </p>
+        <textarea
+          id="txtComment"
+          style="width: 80%"
+          rows="5"
+          placeholder="If you have any additional comments, please type them here."
+        ></textarea>
+        <p id="dvError" style="display: none; color: #c0392b"></p>
+        <button id="btnSubmit" type="button" onclick="handleClick()" style="margin-top: 5px">
+          Submit Comment
+        </button>
+      </div>
+      <div id="dvSuccess" style="display: none">
+        <p>Your message has been sent to the team.</p>
+      </div>
+    </div>
+  </body>
+</html>
