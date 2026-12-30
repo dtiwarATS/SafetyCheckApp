@@ -28,6 +28,13 @@ export const WarnIcon = ({ size = 18 }) => (
   </svg>
 );
 
+export const InfoIcon = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" strokeWidth="2" style={{ flex: "none" }} {...stroke}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 11v6M12 7.5h.01" />
+  </svg>
+);
+
 export const SearchIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" strokeWidth="2" {...stroke} stroke="#596070">
     <circle cx="11" cy="11" r="7" />

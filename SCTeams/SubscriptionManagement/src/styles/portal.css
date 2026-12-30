@@ -137,6 +137,9 @@
   opacity: 1;
   visibility: visible;
 }
+/* Info icon next to billing controls the viewer can't use ("Contact your billing admin …") */
+.tb-billing-info { align-items: center; color: #596070; cursor: pointer; border-radius: 50%; }
+.tb-billing-info:focus-visible { outline: 2px solid var(--tb-accent); outline-offset: 2px; }
 .tb-step-wrap.tip-right .tb-step-tip {
   right: auto;
   left: calc(100% + 10px);

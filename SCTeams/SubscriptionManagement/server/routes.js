@@ -10,8 +10,8 @@ const {
   cancelTenantSubscription,
 } = require("./subscriptionService");
 const { handleWebhook } = require("./webhookService");
-const { requireSession, requireVerified } = require("./auth");
-const { isTenantManager } = require("./accessService");
+const { requireSession, requireVerified, requirePurchaser, isMicrosoftSignIn } = require("./auth");
+const { isTenantManager, isPurchaser } = require("./accessService");
 
 const router = express.Router();
 
@@ -91,7 +91,15 @@ router.use("/me", requireSession);
 
 router.get(
   "/me/licenses",
-  handle((req) => getTenantLicenseData(req.user.tenantId))
+  handle(async (req) => {
+    const data = await getTenantLicenseData(req.user.tenantId);
+    // Only the purchaser, signed in with Microsoft, may cancel; the page shows others who to contact.
+    const purchaser = await isPurchaser(req.user.tenantId, req.user.oid, req.user.email);
+    return {
+      ...data,
+      viewer: { isPurchaser: purchaser, canCancel: purchaser && isMicrosoftSignIn(req.user) },
+    };
+  })
 );
 
 router.post(
@@ -108,10 +116,11 @@ router.post(
   })
 );
 
-// Cancelling needs a Microsoft sign-in, not only a tab handoff.
+// Cancelling needs a Microsoft sign-in (not a tab handoff), and only the purchaser may do it.
 router.post(
   "/me/cancel",
   requireVerified,
+  requirePurchaser,
   requireManagerNow,
   handle(async (req) => {
     audit("subscription.cancel.requested", req.user);

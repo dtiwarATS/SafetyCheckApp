@@ -83,4 +83,33 @@ const isTenantManager = async (tenantId, oid, email) => {
   return result.recordset[0]?.allowed === 1;
 };
 
-module.exports = { getTenantForTeamAdmin, isTenantManager };
+/**
+ * Is this user the purchaser of the tenant's current subscription? Matched by the purchaser's
+ * AAD object id, or by email as a fallback. The purchaser may not be in any team.
+ */
+const isPurchaser = async (tenantId, oid, email) => {
+  const tid = cleanId(tenantId, 100);
+  const user = cleanId(oid, 100);
+  if (!tid || !OID_PATTERN.test(user)) return false;
+  const mail = cleanId(email, 320).toLowerCase();
+
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input("tenantId", sql.NVarChar(64), tid)
+    .input("oid", sql.NVarChar(100), user)
+    .input("email", sql.NVarChar(320), mail).query(`
+      SELECT CASE WHEN EXISTS (
+        SELECT 1
+        FROM dbo.TenantSubscription
+        WHERE TenantId = @tenantId AND IsCurrent = 1
+          AND (
+            PurchaserAadObjectId = @oid
+            OR (@email <> '' AND LOWER(PurchaserEmail) = @email)
+          )
+      ) THEN 1 ELSE 0 END AS purchaser
+    `);
+  return result.recordset[0]?.purchaser === 1;
+};
+
+module.exports = { getTenantForTeamAdmin, isTenantManager, isPurchaser };

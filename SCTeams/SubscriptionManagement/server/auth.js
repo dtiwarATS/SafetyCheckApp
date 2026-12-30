@@ -3,12 +3,14 @@
  *  - verifyMicrosoftIdToken: checks an Entra id_token from the sign-in flow against Microsoft's keys
  *  - requireSession: every /api/me route; the tenant comes from the session only
  *  - requireVerified: actions that need a Microsoft sign-in (cancel subscription)
+ *  - requirePurchaser: only the subscription's purchaser, signed in with Microsoft (cancel subscription)
  *  - handoffKeyMatches: the shared PORTAL_HANDOFF_KEY sent by the Safety Check tab server
  */
 const crypto = require("crypto");
 const { createRemoteJWKSet, jwtVerify } = require("jose");
 const { auth } = require("./config");
 const { verifySession } = require("./session");
+const { isPurchaser } = require("./accessService");
 
 const microsoftKeys = createRemoteJWKSet(
   new URL("https://login.microsoftonline.com/common/discovery/v2.0/keys")
@@ -65,6 +67,33 @@ const requireVerified = (req, res, next) => {
   });
 };
 
+/** Signed in with Microsoft in the portal (not a Teams tab handoff). */
+const isMicrosoftSignIn = (user) => user?.verified === true && user?.src === "microsoft";
+
+/**
+ * Cancelling changes the customer's Microsoft bill: only the purchaser, signed in with Microsoft.
+ * Tenant admins who aren't the purchaser are refused, even after signing in.
+ */
+const requirePurchaser = async (req, res, next) => {
+  try {
+    const purchaser = await isPurchaser(req.user.tenantId, req.user.oid, req.user.email);
+    if (purchaser && isMicrosoftSignIn(req.user)) return next();
+    if (purchaser) {
+      return res.status(403).json({
+        error: "Please confirm with Microsoft sign-in to cancel the subscription.",
+        code: "verification_required",
+      });
+    }
+    res.status(403).json({
+      error: "Only the person who purchased the subscription, signed in with Microsoft, can cancel it.",
+      code: "purchaser_only",
+    });
+  } catch (err) {
+    console.error("Purchaser check failed:", err.message);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
+  }
+};
+
 /** Constant-time comparison of the x-handoff-key header with PORTAL_HANDOFF_KEY. */
 const handoffKeyMatches = (given) => {
   if (!auth.handoffKey || typeof given !== "string" || !given) return false;
@@ -73,4 +102,11 @@ const handoffKeyMatches = (given) => {
   return crypto.timingSafeEqual(a, b);
 };
 
-module.exports = { verifyMicrosoftIdToken, requireSession, requireVerified, handoffKeyMatches };
+module.exports = {
+  verifyMicrosoftIdToken,
+  requireSession,
+  requireVerified,
+  requirePurchaser,
+  isMicrosoftSignIn,
+  handoffKeyMatches,
+};
