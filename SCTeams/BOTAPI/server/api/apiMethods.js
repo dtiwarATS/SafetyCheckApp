@@ -739,7 +739,9 @@ const sendProactiveMessaageToUser = async (
     log.addLog(JSON.stringify(err));
     log.addLog(`Error occured for user: ${JSON.stringify(members)}`);
     console.log(err);
-    let sendErrorEmail = true;
+    // Callers pass sendErrorEmail=false for failures they expect (consent send); a local
+    // variable with the same name used to hide that argument, so the email was always sent.
+    let shouldSendErrorEmail = sendErrorEmail !== false;
     if (
       err?.code == "ConversationBlockedByUser" ||
       err?.status == "User blocked the conversation with the bot." ||
@@ -749,9 +751,9 @@ const sendProactiveMessaageToUser = async (
     ) {
       // let sqlUpdateBlockedByUser = `UPDATE vw_LegacyTeamsUser set BotBlockedByUser=1 where user_aadobject_id='${teamMember?.aadObjectId}'`;
       // db.getDataFromDB(sqlUpdateBlockedByUser, teamMember?.aadObjectId);
-      sendErrorEmail = false;
+      shouldSendErrorEmail = false;
     }
-    if (sendErrorEmail)
+    if (shouldSendErrorEmail)
       processSafetyBotError(
         err,
         "",
