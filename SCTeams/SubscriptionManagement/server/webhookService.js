@@ -209,6 +209,23 @@ const verifyOperation = async (payload, testMode) => {
   }
 };
 
+/**
+ * Acknowledge a ChangeQuantity / ChangePlan operation. Marketplace answers 400/409 "Conflict:
+ * PATCH Operation API called while operation is not in progress" when the operation is already
+ * closed (Microsoft completes it itself after a few seconds, or an earlier delivery acknowledged it),
+ * even when GET still says InProgress. Nothing is left to acknowledge: carry on, instead of failing
+ * the webhook and making Microsoft retry for hours.
+ */
+const acknowledgeSuccess = async (subscriptionId, operationId) => {
+  try {
+    await marketplace.updateOperation(subscriptionId, operationId, "Success");
+  } catch (err) {
+    const closed = (err?.status === 400 || err?.status === 409) && err?.code === "Conflict";
+    if (!closed) throw err;
+    console.warn(`Webhook: operation ${operationId} was already closed; not acknowledged again.`);
+  }
+};
+
 const handleWebhook = async (body) => {
   const payload = normalizePayload(body);
   if (!payload || typeof payload.subscriptionId !== "string" || !payload.subscriptionId) {
@@ -233,7 +250,7 @@ const handleWebhook = async (body) => {
   });
   if (alreadyDone) {
     // Microsoft retried an operation we already applied: only (re)send the acknowledgement.
-    if (needsAck) await marketplace.updateOperation(subscriptionId, operation.id, "Success");
+    if (needsAck) await acknowledgeSuccess(subscriptionId, operation.id);
     return { status: "ok", action, duplicate: true, rowsAffected: 0 };
   }
 
@@ -267,7 +284,7 @@ const handleWebhook = async (body) => {
     console.warn(`Webhook ${action}: no TenantSubscription row has MarketplaceSubscriptionId ${subscriptionId}.`);
   }
   if (needsAck) {
-    await marketplace.updateOperation(subscriptionId, operation.id, "Success");
+    await acknowledgeSuccess(subscriptionId, operation.id);
   }
   await finishEvent(operationId, "ok");
 
