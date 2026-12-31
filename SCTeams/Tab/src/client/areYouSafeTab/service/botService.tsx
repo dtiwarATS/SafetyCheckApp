@@ -1441,6 +1441,36 @@ export const saveSOSResponder = async (teamId, rows) => {
   });
 };
 
+/** SOS responder rules per team (BOTAPI getSosTeamRules / saveSosTeamRule / deleteSosTeamRule). */
+export type SosTeamRulesData = {
+  available: boolean;
+  teams: { teamId: string; teamName: string; memberIds: string[] }[];
+  rules: {
+    ruleId: number;
+    teamId: string;
+    teamName: string | null;
+    isInstalled: boolean;
+    updatedOn?: string;
+    responders: { id: string; name: string | null; email: string | null }[];
+  }[];
+};
+export const getSosTeamRules = async (teamId: string, userId: string): Promise<SosTeamRulesData> => {
+  const url = `${tabConfig.serviceUrl}/areyousafetabhandler/getSosTeamRules?teamId=${encodeURIComponent(teamId || "")}&userId=${encodeURIComponent(userId || "")}`;
+  const result = await axios.get(url);
+  const d = result.data || {};
+  return { available: !!d.available, teams: d.teams || [], rules: d.rules || [] };
+};
+export const saveSosTeamRule = async (teamId: string, userId: string, ruleTeamId: string, responders: string[]) => {
+  const url = `${tabConfig.serviceUrl}/areyousafetabhandler/saveSosTeamRule`;
+  const result = await axios.post(url, { teamId: teamId || "", userId, ruleTeamId, responders });
+  return result.data;
+};
+export const deleteSosTeamRule = async (teamId: string, userId: string, ruleTeamId: string) => {
+  const url = `${tabConfig.serviceUrl}/areyousafetabhandler/deleteSosTeamRule`;
+  const result = await axios.post(url, { teamId: teamId || "", userId, ruleTeamId });
+  return result.data;
+};
+
 export const saveSafetyCheckFilter = async (body: {
   id?: number;
   tenantId: string;

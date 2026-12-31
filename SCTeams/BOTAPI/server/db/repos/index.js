@@ -6,4 +6,5 @@ module.exports = {
   accessRepo: require("./accessRepo"),
   incidentRepo: require("./incidentRepo"),
   sosRepo: require("./sosRepo"),
+  sosTeamRuleRepo: require("./sosTeamRuleRepo"),
 };

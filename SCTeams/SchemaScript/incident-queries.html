@@ -132,7 +132,7 @@
         │                       └─ TenantAdmin (Owner / Admin)
         ├─ TenantSetting       (tenant-wide settings, channels)
         ├─ TenantSubscription  (plan: Free / Trial / Paid)
-        ├─ SosResponderRule ── SosResponderRuleUser   (who gets SOS, by location)
+        ├─ SosResponderRule ── SosResponderRuleUser   (who gets SOS, by location or by team)
         ├─ SosRequest ── SosRequestRecipient
         │
         └─ Incident ─┬─ IncidentSchedule  (recurring only: when it runs)
@@ -215,7 +215,7 @@ linked by IncidentRef (= IncidentId), IncidentRunId and TenantUserId.</div>
   <h2>SOS tables</h2>
   <table>
     <tr><th style="width:210px">Table</th><th>What it holds</th></tr>
-    <tr><td><code>SosResponderRule</code></td><td>A location rule (<code>Country</code>, <code>State</code>, <code>City</code>, <code>Department</code>). "All" works as a wildcard.</td></tr>
+    <tr><td><code>SosResponderRule</code></td><td>A location rule (<code>Country</code>, <code>State</code>, <code>City</code>, <code>Department</code>; "All" works as a wildcard), or a team rule when <code>ScopeTeamId</code> is set (script 10): an SOS from a member of that team goes to the rule's responders, plus the matching location rule's. <code>vw_LegacySOSResponder</code> shows location rules only.</td></tr>
     <tr><td><code>SosResponderRuleUser</code></td><td>The responders for a rule (<code>TenantUserId</code>)</td></tr>
     <tr><td><code>SosRequest</code></td><td>One SOS: <code>RequestedByTenantUserId</code>, <code>RequestedOn</code>, <code>Status</code> (Open / Closed), <code>UserLocation</code>, <code>Comments</code>, <code>SentToNames</code>, <code>FirstResponder</code>, reminder counters, <code>ClosedByUser</code>, <code>ClosedOn</code>, <code>TriggerSource</code>.</td></tr>
     <tr><td><code>SosRequestRecipient</code></td><td>Who the SOS was sent to (<code>TenantUserId</code>, <code>SortOrder</code>)</td></tr>
@@ -466,18 +466,20 @@ ORDER BY s.IsCurrent DESC, s.TenantSubscriptionId DESC;</script>
 
 <section id="tq10">
   <h2>T10 · SOS responders and emergency contacts</h2>
-  <p class="when">Who receives SOS requests: the location rules with their responders, then the emergency contacts (stored as a comma-separated list of AAD ids). If neither matches, the owners and admins get the SOS.</p>
+  <p class="when">Who receives SOS requests: a user in a team with a team rule notifies that team's responders plus the matching location rule's. Everyone else: the location rules with their responders, then the emergency contacts (stored as a comma-separated list of AAD ids). If neither matches, the owners and admins get the SOS.</p>
   <script type="text/sql">DECLARE @tenantId nvarchar(64) = N'00000000-0000-0000-0000-000000000000';
 
--- 1. location rules and their responders
-SELECT r.SosResponderRuleId, r.Country, r.State, r.City, r.Department,
+-- 1. responder rules and their responders (Scope: a team name = team rule, '-' = location rule)
+SELECT r.SosResponderRuleId, ISNULL(t.Name + CASE WHEN t.IsBotInstalled = 1 THEN '' ELSE ' (app removed: not used)' END, '-') AS Scope,
+       r.Country, r.State, r.City, r.Department,
        STRING_AGG(u.DisplayName, ', ') AS Responders, r.UpdatedOn
 FROM dbo.SosResponderRule r
+LEFT JOIN dbo.Team t                  ON t.TeamId = r.ScopeTeamId AND t.TenantId = r.TenantId
 LEFT JOIN dbo.SosResponderRuleUser ru ON ru.SosResponderRuleId = r.SosResponderRuleId
 LEFT JOIN dbo.TenantUser u            ON u.TenantUserId = ru.TenantUserId
 WHERE r.TenantId = @tenantId
-GROUP BY r.SosResponderRuleId, r.Country, r.State, r.City, r.Department, r.UpdatedOn
-ORDER BY r.Country, r.City;
+GROUP BY r.SosResponderRuleId, t.Name, t.IsBotInstalled, r.Country, r.State, r.City, r.Department, r.UpdatedOn
+ORDER BY CASE WHEN r.ScopeTeamId IS NULL THEN 1 ELSE 0 END, t.Name, r.Country, r.City;
 
 -- 2. emergency contacts
 SELECT LTRIM(RTRIM(c.value)) AS AadObjectId, u.DisplayName, u.Email, u.IsActive,

@@ -58,6 +58,8 @@ new code, or the feature stops working.**
 | Teams Bot/API | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | travel weather advisories (`server/travelServices/weather-advisory-feed.js`) |
 | Teams Tab | `AZURE_MAPS_SUBSCRIPTION_KEY`, `AZURE_MAPS_CLIENT_ID` | weather alerts route (`src/server/travelServices/weather-alert-routes.js`; was placeholder text, so it never worked) |
 | Teams Bot/API | `SMS_CONFIRMATION_URL` | page shown after an email/SMS reply link (I'm safe / I need help), where the user can add a comment. Set it to this API's own page: `<API base URL>/sms-confirmation` (prod `https://api-teams.safetycheck.in/sms-confirmation`). The page posts the comment back to the same API. |
+| Teams Bot/API | `SOS_LOCATION_RULES_WHEN_LOCATION_OFF` | optional. `ignore` (default): for a tenant with location off, SOS city/country rules are not used (team rules, then emergency contacts, admins, installer). `use`: the old behaviour, city/country rules apply even with location off. |
+| Teams Bot/API | `SOS_TEAM_RULES_WHEN_LOCATION_ON` | optional. `ignore` (default): for a tenant with location on, SOS team responder rules are not used (city/country rules only, as before). `use`: team rules apply too, together with the matching city/country rule. |
 | Teams Bot/API | `EMAIL_SERVICE_AUTH_KEY` | auth key for emailservices.azurewebsites.net (incident emails, error emails, install/uninstall emails). **Required**: without it no email is sent. |
 | Teams Bot/API | `WHATSAPP_VERIFY_TOKEN` | Meta webhook verification (`GET /whatsapp`) |
 | Teams Bot/API | `DEVICE_SIMULATOR_USER`, `DEVICE_SIMULATOR_PASSWORD` | device simulator only (test) |

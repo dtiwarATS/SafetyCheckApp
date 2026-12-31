@@ -108,6 +108,8 @@ import { tabConfig } from "../tabConfig";
 import { useTeamsFluentTheme } from "../theme/teamsFluentTheme";
 import Office365MappingTable from "./Office365MappingTable";
 import RecipientSelector from "./RecipientSelector";
+import SosRespondersDialog from "./SosRespondersDialog";
+import { getSosTeamRules, SosTeamRulesData } from "../service/botService";
 import DeviceIntegrations from "./integrations/devices/DeviceIntegrations";
 import { ENABLE_DEVICE_INTEGRATIONS } from "./integrations/devices/deviceFeature";
 import CheckStatus from "./CheckStatus";
@@ -951,6 +953,11 @@ export const Settings: React.FC<any> = (props) => {
   const [smsInfoDisplayOption, setSmsInfoDisplayOption] =
     useState<any>("includeHyperlink");
   const [showRecipientPopup, setShowRecipientPopup] = useState(false);
+  // SOS responders per team (SosRespondersDialog). null = not loaded / not available: the old screens are used.
+  const [sosTeamRules, setSosTeamRules] = useState<SosTeamRulesData | null>(null);
+  const [showSosRespondersDialog, setShowSosRespondersDialog] = useState(false);
+  const sosTeamRulesLoadedRef = useRef(false);
+  const [sosTeamRulesDone, setSosTeamRulesDone] = useState(false);
   const [openSettingModal, setOpenSettingModal] = React.useState(false);
   const [settingsModalShow, setSettingModalShow] = React.useState(false);
   const settingsLauncherRef = useRef<HTMLButtonElement | null>(null);
@@ -1370,6 +1377,24 @@ export const Settings: React.FC<any> = (props) => {
     props.teamId,
     props?.userId,
   ]);
+
+  // SOS team rules: loaded once, when the SOS section is first opened.
+  const loadSosTeamRules = useCallback(async () => {
+    try {
+      const data = await getSosTeamRules(currentTeamInfo?.teamId || props.teamId || "", props.userId);
+      setSosTeamRules(data);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setSosTeamRulesDone(true);
+    }
+  }, [currentTeamInfo?.teamId, props.teamId, props.userId]);
+  // loaded when Settings opens, so the SOS field already shows the right control (no switch on screen)
+  useEffect(() => {
+    if ((!settingsModalShow && selectedSection !== "sos") || sosTeamRulesLoadedRef.current || !props.userId) return;
+    sosTeamRulesLoadedRef.current = true;
+    void loadSosTeamRules();
+  }, [settingsModalShow, selectedSection, props.userId, loadSosTeamRules]);
 
   // Keep settings draft aligned with committed UI language from Settings/DB.
   useEffect(() => {
@@ -5976,6 +6001,69 @@ export const Settings: React.FC<any> = (props) => {
       }
       setShowRecipientPopup(true);
     };
+    // Emergency contacts picker (unchanged); also shown inside the SOS responders dialog.
+    const renderEmergencyContactsPicker = () => (
+          <AutoPlacedMultiSelect
+            options={incMembers.map((m) => ({
+              label: m.title,
+              value: m.value || m.userAadObjId,
+            }))}
+            value={selectedEmergencyContacts.map((m) => ({
+              label: m.title,
+              value: m.value || m.userAadObjId,
+            }))}
+            onChange={(selected: any[]) => {
+              const selectedList = incMembers.filter((m) =>
+                selected.some(
+                  (s) => s.value === m.value || s.value === m.userAadObjId,
+                ),
+              );
+              onEmergencyContactsSelectDeselect(selectedList, null);
+            }}
+            labelledBy="sos-emergency-contacts-multiselect-label"
+            valueRenderer={(selected) => {
+              if (selected.length === 0) return t("selectEmergencyContacts");
+              return selected.map((s) => s.label).join(", ");
+            }}
+            disableSearch={false}
+            overrideStrings={{
+              search: t("search") || "Search",
+            }}
+            style={{ minWidth: "100%" }}
+          />
+    );
+    // Which screen the SOS responder field opens:
+    //   location on                      -> city/country rules (RecipientSelector), unchanged
+    //   location off, one team           -> emergency contacts dropdown, unchanged
+    //   location off, more than one team -> SOS responders by team (also when team rules already exist)
+    const sosLocationOn = !!(
+      currentTeamInfo?.FILTER_ENABLED ||
+      integrationsConfig?.location?.source === "manual"
+    );
+    const useSosTeamDialog =
+      !sosLocationOn &&
+      !!sosTeamRules?.available &&
+      (sosTeamRules.teams.length > 1 || sosTeamRules.rules.length > 0);
+    // same text as the city/country field: rows with contacts ("All teams" = emergency contacts, + team rows)
+    const sosTeamRowCount =
+      (sosTeamRules?.rules?.length || 0) + ((selectedEmergencyContacts || []).length > 0 ? 1 : 0);
+    const sosFieldSummary = sosTeamRowCount ? `${sosTeamRowCount} ${t("mappingSAdded")}` : "";
+    // location off and the team rules not answered yet: a neutral placeholder instead of a control
+    // that would switch a moment later
+    const sosTeamRulesPending = !sosLocationOn && !sosTeamRulesDone && !!props.userId;
+    const openSosRespondersDialog = () => setShowSosRespondersDialog(true);
+    const closeSosRespondersDialog = () => {
+      setShowSosRespondersDialog(false);
+      window.setTimeout(() => {
+        const target = sosEmergencyContactsInputRef.current;
+        if (!target || !document.contains(target) || document.activeElement === target) return;
+        try {
+          target.focus({ preventScroll: true });
+        } catch {
+          target.focus();
+        }
+      }, 0);
+    };
     const openSosFollowUpPanelFrom = (key: SosFollowUpPanelKey) => {
       const triggerEl = document.getElementById(sosFollowUpConfigureButtonIds[key]);
       sosFollowUpReturnFocusRef.current =
@@ -6040,8 +6128,42 @@ export const Settings: React.FC<any> = (props) => {
             <Info16Regular />
           </Tooltip>
         </Form.Label>
-        {
-        currentTeamInfo?.FILTER_ENABLED ||
+        {sosTeamRulesPending ? (
+          <Input
+            readOnly
+            disabled
+            aria-labelledby="sos-emergency-contacts-multiselect-label"
+            style={{ width: "100%", minHeight: "34px" }}
+            placeholder={t("loading")}
+            contentAfter={<ChevronDown16Regular />}
+          ></Input>
+        ) : useSosTeamDialog ? (
+          <Input
+            id="txtEmergencyContacts"
+            ref={sosEmergencyContactsInputRef}
+            readOnly
+            aria-haspopup="dialog"
+            aria-expanded={showSosRespondersDialog}
+            aria-labelledby="sos-emergency-contacts-multiselect-label"
+            style={{
+              width: "100%",
+              border: "1px solid #ced4da !important",
+              minHeight: "34px",
+              cursor: "pointer",
+            }}
+            placeholder={t("selectEmergencyContacts")}
+            onClick={openSosRespondersDialog}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openSosRespondersDialog();
+              }
+            }}
+            contentAfter={<ChevronDown16Regular style={{ cursor: "pointer" }} onClick={openSosRespondersDialog} />}
+            value={sosFieldSummary}
+            {...restoreFocusTargetAttribute}
+          ></Input>
+        ) : currentTeamInfo?.FILTER_ENABLED ||
         integrationsConfig?.location?.source === "manual" ? (
           <Input
             id="txtEmergencyContacts"
@@ -6068,36 +6190,24 @@ export const Settings: React.FC<any> = (props) => {
             {...restoreFocusTargetAttribute}
           ></Input>
         ) : (
-          <AutoPlacedMultiSelect
-            options={incMembers.map((m) => ({
-              label: m.title,
-              value: m.value || m.userAadObjId,
-            }))}
-            value={selectedEmergencyContacts.map((m) => ({
-              label: m.title,
-              value: m.value || m.userAadObjId,
-            }))}
-            onChange={(selected: any[]) => {
-              const selectedList = incMembers.filter((m) =>
-                selected.some(
-                  (s) => s.value === m.value || s.value === m.userAadObjId,
-                ),
-              );
-              onEmergencyContactsSelectDeselect(selectedList, null);
-            }}
-            labelledBy="sos-emergency-contacts-multiselect-label"
-            valueRenderer={(selected) => {
-              if (selected.length === 0) return t("selectEmergencyContacts");
-              return selected.map((s) => s.label).join(", ");
-            }}
-            disableSearch={false}
-            overrideStrings={{
-              search: t("search") || "Search",
-            }}
-            style={{ minWidth: "100%" }}
-          />
+          renderEmergencyContactsPicker()
         )}
       </Form.Group>
+      {showSosRespondersDialog && sosTeamRules && (
+        <SosRespondersDialog
+          open={showSosRespondersDialog}
+          onClose={closeSosRespondersDialog}
+          contextTeamId={currentTeamInfo?.teamId || props.teamId || ""}
+          userId={props.userId}
+          users={incMembers}
+          data={sosTeamRules}
+          onChanged={loadSosTeamRules}
+          emergencyContacts={selectedEmergencyContacts || []}
+          onEmergencyContactsChange={(selectedList) =>
+            onEmergencyContactsSelectDeselect(selectedList, null)
+          }
+        />
+      )}
 
       {sosChannelTeams.length > 1 && (
         <Form.Group className="mb-3">
@@ -7798,6 +7908,7 @@ export const Settings: React.FC<any> = (props) => {
         auditTrailDialogOpen ||
         openPermissionDialog ||
         showRecipientPopup ||
+        showSosRespondersDialog ||
         consentRecipientsOpen ||
         open
       ) {
@@ -7874,6 +7985,7 @@ export const Settings: React.FC<any> = (props) => {
     auditTrailDialogOpen,
     openPermissionDialog,
     showRecipientPopup,
+    showSosRespondersDialog,
     consentRecipientsOpen,
     openIntegrationConfigPanel,
     openLocationConfigDialog,
@@ -7960,6 +8072,11 @@ export const Settings: React.FC<any> = (props) => {
             }
             // Nested recipient dialog is open: keep parent settings dialog active.
             if (showRecipientPopup) {
+              return;
+            }
+            // SOS responders by team (nested): Esc closes that dialog, not Settings.
+            if (showSosRespondersDialog) {
+              setShowSosRespondersDialog(false);
               return;
             }
             if (consentRecipientsOpen) {

@@ -17,6 +17,7 @@ Design: `SC_Teams/docs/TENANT_DB_REDESIGN.md`. The scripts target Azure SQL Data
 | 6d | Other feature scripts in `../` the new release needs (device-integrations*, travel-advisory*, countries, seeds, delivery-status indexes) and the portal's `SubscriptionManagement/server/sql/*.sql` | After 07, before the new release starts; skip any already applied on the source DB | New tables / seed rows |
 | 6e | Partner Center: point the SaaS **webhook** and **landing page** URLs at the Subscription portal | Same window. The old webhook service writes `MSTeamsSubscriptionDetails`, which no longer exists after 04 | – |
 | 7 | `05-drop-legacy.sql` | After the rollback window | Irreversible |
+| – | `10-sos-team-rules.sql` (feature: SOS responders per team) | **Before** deploying the BOTAPI/Tab release with team rules. Safe for the running release: `vw_LegacySOSResponder` returns the same rows until a team rule exists. Re-runnable | Nullable `SosResponderRule.ScopeTeamId` + index; view and its INSERT trigger skip team rules |
 
 Notes:
 - `02` runs in one transaction for the core sections. The big log backfills (`MessageActivityLog`, `AUDIT_TRAIL`) run afterwards in 50k batches and only touch rows that are still NULL.

@@ -2907,6 +2907,21 @@ const pickSosContactIds = (usr, respDetailsForCurTeam, usercity, usercountry) =>
 };
 
 /**
+ * Steps 1-3 of pickSosContactIds only: the responders of the city/country rule that matches the user,
+ * with the same comparisons and order. [] when no location rule matches (no All row, no fallbacks).
+ * Used to add location responders to team-rule responders (getAdminsOrEmergencyContacts).
+ */
+const matchLocationRuleIds = (respDetailsForCurTeam, usercity, usercountry) => {
+  if (!respDetailsForCurTeam || respDetailsForCurTeam.length == 0) return [];
+  let hit = respDetailsForCurTeam.filter((r) => usercity == r.CITY && usercountry == r.COUNTRY);
+  if (hit.length == 0) hit = respDetailsForCurTeam.filter((r) => usercity == r.CITY);
+  if (hit.length == 0) hit = respDetailsForCurTeam.filter((r) => usercountry == r.COUNTRY && (r.CITY == "" || r.CITY == null));
+  const responders = hit.length > 0 && hit[0].RESPONDER ? hit[0].RESPONDER : null;
+  if (!responders || responders.trim() === "") return [];
+  return JSON.parse(responders).map((r) => r).join(",").split(",").filter((c) => c && c.trim() !== "");
+};
+
+/**
  * Responders for an SOS raised by an Alarms & Sensors device group: the same rules as a
  * user SOS, applied to EVERY team of the tenant with the group's country/city, de-duplicated.
  * Returns admin rows shaped like getAdminsOrEmergencyContacts()[0].
@@ -2968,6 +2983,27 @@ const getSystemSosAdmins = async (tenantId, country, city) => {
   return admins;
 };
 
+/** Location is on for SOS purposes: the location filter is on, or user-chosen ("manual") locations. */
+const isSosLocationOn = (settingsRow) => {
+  const f = settingsRow?.FILTER_ENABLED;
+  if (f === true || f === 1 || String(f).toLowerCase() === "true" || String(f) === "1") return true;
+  try {
+    const cfg = typeof settingsRow?.INTEGRATION_CONFIGURE === "string"
+      ? JSON.parse(settingsRow.INTEGRATION_CONFIGURE || "{}")
+      : settingsRow?.INTEGRATION_CONFIGURE || {};
+    return cfg?.location?.source === "manual";
+  } catch {
+    return false;
+  }
+};
+/** SOS_LOCATION_RULES_WHEN_LOCATION_OFF: "ignore" (default) or "use" (old behaviour: rules apply even with location off). */
+const useLocationRulesWhenLocationOff = () =>
+  String(process.env.SOS_LOCATION_RULES_WHEN_LOCATION_OFF || "ignore").trim().toLowerCase() === "use";
+
+/** SOS_TEAM_RULES_WHEN_LOCATION_ON: "ignore" (default) or "use" (team rules also apply with location on). */
+const useTeamRulesWhenLocationOn = () =>
+  String(process.env.SOS_TEAM_RULES_WHEN_LOCATION_ON || "ignore").trim().toLowerCase() === "use";
+
 const getAdminsOrEmergencyContacts = async (aadObjuserId, TeamID) => {
   console.log("Getting admins or emergency contacts");
   try {
@@ -2986,20 +3022,59 @@ const getAdminsOrEmergencyContacts = async (aadObjuserId, TeamID) => {
         WHERE x.user_tenant_id = @tid AND ISNULL(x.TenantStatus, '') <> 'Uninstalled'
         ORDER BY CASE WHEN x.team_id = N'${team}' THEN 0 ELSE 1 END,
                  CASE WHEN x.uninstallation_date IS NULL THEN 0 ELSE 1 END, x.team_name`;
-    const userSql = `${tenantSql}
-      SELECT TOP 1 s.user_obj_id, s.super_users, s.EMERGENCY_CONTACTS, s.team_id, s.team_name FROM (${settingsRowSql}) s;
-      SELECT r.SosResponderRuleId AS ID, r.Country AS COUNTRY, r.State AS STATE, r.City AS CITY, r.Department AS DEPARTMENT,
+    // Responder rules: location rules only (team rules, ScopeTeamId set, are handled below). The team-rule
+    // column comes with migrations/tenant-v1/10-sos-team-rules.sql; until it exists this runs the old query.
+    const rulesSql = (extraWhere) => `SELECT r.SosResponderRuleId AS ID, r.Country AS COUNTRY, r.State AS STATE, r.City AS CITY, r.Department AS DEPARTMENT,
         ISNULL((SELECT '[' + STRING_AGG(CAST('"' + STRING_ESCAPE(u.AadObjectId, 'json') + '"' AS nvarchar(max)), ',') + ']'
                 FROM dbo.SosResponderRuleUser ru JOIN dbo.TenantUser u ON u.TenantUserId = ru.TenantUserId
                 WHERE ru.SosResponderRuleId = r.SosResponderRuleId), '[]') AS RESPONDER
-        FROM dbo.SosResponderRule r WHERE r.TenantId = @tid;
+        FROM dbo.SosResponderRule r WHERE r.TenantId = @tid${extraWhere};`;
+    // Team rules: responders of every installed team of the tenant the user is a member of, minus the user.
+    const teamRespondersSql = `SELECT DISTINCT ru_u.AadObjectId AS id
+        FROM dbo.TenantUser me
+        JOIN dbo.TeamMember m ON m.TenantUserId = me.TenantUserId
+        JOIN dbo.Team t ON t.TeamId = m.TeamId AND t.TenantId = @tid AND t.IsBotInstalled = 1
+        JOIN dbo.SosResponderRule r ON r.TenantId = @tid AND r.ScopeTeamId = t.TeamId
+        JOIN dbo.SosResponderRuleUser ru ON ru.SosResponderRuleId = r.SosResponderRuleId
+        JOIN dbo.TenantUser ru_u ON ru_u.TenantUserId = ru.TenantUserId AND ru_u.TenantId = @tid AND ru_u.IsActive = 1
+        WHERE me.TenantId = @tid AND me.AadObjectId = @aad AND ru_u.AadObjectId <> @aad;`;
+    const nq = (v) => v.replace(/'/g, "''");
+    const userSql = `${tenantSql}
+      SELECT TOP 1 s.user_obj_id, s.super_users, s.EMERGENCY_CONTACTS, s.team_id, s.team_name,
+        s.FILTER_ENABLED, s.INTEGRATION_CONFIGURE FROM (${settingsRowSql}) s;
+      IF COL_LENGTH(N'dbo.SosResponderRule', N'ScopeTeamId') IS NULL
+      BEGIN
+        ${rulesSql("")}
+      END
+      ELSE
+      BEGIN
+        EXEC sp_executesql N'${nq(rulesSql(" AND r.ScopeTeamId IS NULL"))}', N'@tid nvarchar(64)', @tid;
+      END
       SELECT TOP 1 country, city, department, DYNAMIC_LOCATION AS dynamicLocation
-        FROM dbo.vw_LegacyTeamsUser WHERE tenantid = @tid AND user_aadobject_id = N'${aad}';`;
+        FROM dbo.vw_LegacyTeamsUser WHERE tenantid = @tid AND user_aadobject_id = N'${aad}';
+      IF COL_LENGTH(N'dbo.SosResponderRule', N'ScopeTeamId') IS NULL
+      BEGIN
+        SELECT CAST(NULL AS nvarchar(255)) AS id WHERE 1 = 0;
+      END
+      ELSE
+      BEGIN
+        EXEC sp_executesql N'${nq(teamRespondersSql)}', N'@tid nvarchar(64), @aad nvarchar(255)', @tid, N'${aad}';
+      END`;
 
     const dataResult = await db.getDataFromDB(userSql, aadObjuserId, false);
     const settingsRow = dataResult?.[0]?.[0] || null;
-    const responderDetails = dataResult?.[1] || [];
+    // City/country rules apply only while location is on (same test as the Tab: the location filter is
+    // on, or locations come from users = "manual"). Location off: team rules, then emergency contacts,
+    // admins, installer. SOS_LOCATION_RULES_WHEN_LOCATION_OFF=use keeps the old behaviour (rules always apply).
+    const responderDetails =
+      settingsRow && !isSosLocationOn(settingsRow) && !useLocationRulesWhenLocationOff()
+        ? []
+        : dataResult?.[1] || [];
     const userDetail = dataResult?.[2]?.[0] || null;
+    // Team rules apply only while location is off (the Tab shows them only then).
+    // SOS_TEAM_RULES_WHEN_LOCATION_ON=use applies them with location on too (team rules + city/country rule).
+    const teamRulesActive = !!settingsRow && (!isSosLocationOn(settingsRow) || useTeamRulesWhenLocationOn());
+    const teamResponderIds = teamRulesActive ? (dataResult?.[3] || []).map((r) => r?.id).filter(Boolean) : [];
 
     let contactsArr = [];
     if (settingsRow) {
@@ -3011,10 +3086,18 @@ const getAdminsOrEmergencyContacts = async (aadObjuserId, TeamID) => {
         usercountry = (loc[1] || "").trim();
       }
       contactsArr = pickSosContactIds(settingsRow, responderDetails, usercity, usercountry);
+      // Team rules: the user is in a team that has its own responders. Send to those plus the
+      // matching city/country rule's responders (each person once). The All row, emergency contacts,
+      // admins and the installer stay fallbacks: used only when no team rule applies (contactsArr above).
+      if (teamResponderIds.length > 0) {
+        const locationIds = matchLocationRuleIds(responderDetails, usercity, usercountry);
+        contactsArr = [...new Set([...teamResponderIds, ...locationIds].map((c) => String(c).trim()).filter(Boolean))];
+      }
     }
 
-    if (contactsArr.length > 0) {
-      const ids = contactsArr.map((c) => `N'${esc(String(c).trim())}'`).join(",");
+    // contact ids -> contact rows: active users of the tenant, never the sender
+    const loadContacts = async (list) => {
+      const ids = list.map((c) => `N'${esc(String(c).trim())}'`).join(",");
       const selectQuery = `${tenantSql}
         SELECT A.user_id, A.email, A.user_aadobject_id, A.conversationId, A.LANGUAGE_ID, B.serviceUrl, B.SOS_NOTIFICATION,
           B.INTEGRATION_CONFIGURE, B.SHOW_SOS_BUTTON AS ALLOW_USERS_TO_SEND_SOS_REQUEST, B.created_date,
@@ -3025,12 +3108,30 @@ const getAdminsOrEmergencyContacts = async (aadObjuserId, TeamID) => {
               WHERE u.tenantid = @tid AND u.user_aadobject_id <> N'${aad}' AND u.user_aadobject_id IN (${ids})) A
         CROSS APPLY (${settingsRowSql}) B
         WHERE A.rn = 1 AND B.serviceUrl IS NOT NULL AND B.user_tenant_id IS NOT NULL;`;
-      let allTeamsContactsData = [];
       try {
         const result = await db.getDataFromDB(selectQuery, aadObjuserId);
-        if (result && result.length > 0) allTeamsContactsData = result;
+        return result && result.length > 0 ? result : [];
       } catch (err) {
         console.log(err);
+        return [];
+      }
+    };
+
+    if (contactsArr.length > 0) {
+      let allTeamsContactsData = await loadContacts(contactsArr);
+      // SOS always reaches someone: when nobody is left (the sender was the only contact, or the
+      // contacts are no longer active users), use the next fallback in the usual order:
+      // emergency contacts, then admins, then the installer. The sender is never a recipient.
+      if (allTeamsContactsData.length === 0 && settingsRow) {
+        const split = (v) => String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
+        const tried = new Set(contactsArr.map((c) => String(c).trim()));
+        for (const next of [split(settingsRow.EMERGENCY_CONTACTS), split(settingsRow.super_users), split(settingsRow.user_obj_id)]) {
+          const fresh = next.filter((id) => !tried.has(id));
+          fresh.forEach((id) => tried.add(id));
+          if (fresh.length === 0) continue;
+          allTeamsContactsData = await loadContacts(fresh);
+          if (allTeamsContactsData.length > 0) break;
+        }
       }
       const usersQuery = ` select * from vw_LegacyTeamsUser where user_aadobject_id = '${aadObjuserId}'; `;
       const userResult = await db.getDataFromDB(usersQuery, aadObjuserId);
@@ -5513,6 +5614,8 @@ module.exports = {
   getEmergencyContacts,
   getAdminsOrEmergencyContacts,
   pickSosContactIds,
+  matchLocationRuleIds,
+  isSosLocationOn,
   getSystemSosAdmins,
   getEmergencyContactsList,
   getUserInfoByTeamId,

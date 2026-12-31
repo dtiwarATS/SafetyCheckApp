@@ -2145,6 +2145,69 @@ const handlerForSafetyBotTab = (app) => {
     }
   });
 
+
+  // ---- SOS responder rules per team (migrations/tenant-v1/10-sos-team-rules.sql) ----
+  // Location rules keep using getSOSResponder / saveSOSResponder / deleteSOSResponder above.
+  const sosTeamRuleRepo = require("./db/repos/sosTeamRuleRepo");
+  const { resolveTenantId } = require("./db/repos/tenantRepo");
+  const cleanParam = (v) => (v && v !== "null" && v !== "undefined" ? String(v).trim() : null);
+  const sosTeamRuleContext = async (teamId, userId, needAdmin) => {
+    const tenantId = await resolveTenantId({ teamId: cleanParam(teamId), aad: cleanParam(userId) });
+    if (!tenantId) return { status: 400, error: "tenant not found" };
+    if (needAdmin) {
+      const who = await dbOperation.verifyAdminUserForDashboardTab(cleanParam(userId), cleanParam(teamId));
+      if (!who?.isAdmin) return { status: 403, error: "admin only" };
+    }
+    return { tenantId };
+  };
+
+  app.get("/areyousafetabhandler/getSosTeamRules", async (req, res) => {
+    const { teamId, userId } = req.query;
+    try {
+      const ctx = await sosTeamRuleContext(teamId, userId, false);
+      if (ctx.error) return res.status(ctx.status).json({ success: false, error: ctx.error });
+      // before script 10 the feature is off: the Tab keeps its old SOS responder screens
+      if (!(await sosTeamRuleRepo.isAvailable())) return res.json({ success: true, available: false, teams: [], rules: [] });
+      const data = await sosTeamRuleRepo.listTeamRules(ctx.tenantId);
+      res.json({ success: true, available: true, ...data });
+    } catch (err) {
+      processSafetyBotError(err, teamId, "", userId, "error in /areyousafetabhandler/getSosTeamRules");
+      res.status(500).json({ success: false, error: "failed" });
+    }
+  });
+
+  app.post("/areyousafetabhandler/saveSosTeamRule", async (req, res) => {
+    const { teamId, userId, ruleTeamId, responders } = req.body || {};
+    try {
+      if (!cleanParam(ruleTeamId) || !Array.isArray(responders) || !responders.length)
+        return res.status(400).json({ success: false, error: "ruleTeamId and responders are required" });
+      const ctx = await sosTeamRuleContext(teamId, userId, true);
+      if (ctx.error) return res.status(ctx.status).json({ success: false, error: ctx.error });
+      const r = await sosTeamRuleRepo.saveTeamRule(ctx.tenantId, cleanParam(ruleTeamId), responders, cleanParam(userId));
+      if (!r.ok) return res.status(400).json({ success: false, error: r.error });
+      res.json({ success: true, ruleId: r.ruleId });
+      void socketService.emitSosContactsUpdatedForTeam(cleanParam(ruleTeamId), "saveSosTeamRule");
+    } catch (err) {
+      processSafetyBotError(err, teamId, "", userId, "error in /areyousafetabhandler/saveSosTeamRule");
+      res.status(500).json({ success: false, error: "failed" });
+    }
+  });
+
+  app.post("/areyousafetabhandler/deleteSosTeamRule", async (req, res) => {
+    const { teamId, userId, ruleTeamId } = req.body || {};
+    try {
+      if (!cleanParam(ruleTeamId)) return res.status(400).json({ success: false, error: "ruleTeamId is required" });
+      const ctx = await sosTeamRuleContext(teamId, userId, true);
+      if (ctx.error) return res.status(ctx.status).json({ success: false, error: ctx.error });
+      const n = await sosTeamRuleRepo.deleteTeamRule(ctx.tenantId, cleanParam(ruleTeamId), cleanParam(userId));
+      res.json({ success: true, deleted: n });
+      void socketService.emitSosContactsUpdatedForTeam(cleanParam(ruleTeamId), "deleteSosTeamRule");
+    } catch (err) {
+      processSafetyBotError(err, teamId, "", userId, "error in /areyousafetabhandler/deleteSosTeamRule");
+      res.status(500).json({ success: false, error: "failed" });
+    }
+  });
+
   app.post("/areyousafetabhandler/setSendSMS", async (req, res) => {
     const teamId = req.query.teamId;
     const sendSMS = req.query.sendSMS;

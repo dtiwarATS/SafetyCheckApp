@@ -5283,5 +5283,45 @@
     "AttributeName": "consentPendingRequestedOnDate",
     "TranslatedAttribute": "Pending, requested on {date}",
     "Language": "English"
+  },
+  "sosTeamColumn": {
+    "AttributeName": "sosTeamColumn",
+    "TranslatedAttribute": "Team",
+    "Language": "English"
+  },
+  "sosSearchTeamRules": {
+    "AttributeName": "sosSearchTeamRules",
+    "TranslatedAttribute": "Search the table by team or contact",
+    "Language": "English"
+  },
+  "sosSelectTeamForRule": {
+    "AttributeName": "sosSelectTeamForRule",
+    "TranslatedAttribute": "Select a team",
+    "Language": "English"
+  },
+  "sosSelectAtLeastOneResponder": {
+    "AttributeName": "sosSelectAtLeastOneResponder",
+    "TranslatedAttribute": "Select at least one responder.",
+    "Language": "English"
+  },
+  "sosTeamNotInstalled": {
+    "AttributeName": "sosTeamNotInstalled",
+    "TranslatedAttribute": "app removed from this team: rule not used",
+    "Language": "English"
+  },
+  "sosTeamRuleSaveFailed": {
+    "AttributeName": "sosTeamRuleSaveFailed",
+    "TranslatedAttribute": "Could not save the change. Please try again.",
+    "Language": "English"
+  },
+  "sosAllTeams": {
+    "AttributeName": "sosAllTeams",
+    "TranslatedAttribute": "All teams",
+    "Language": "English"
+  },
+  "sosTeamAlreadyAdded": {
+    "AttributeName": "sosTeamAlreadyAdded",
+    "TranslatedAttribute": "Already added. Use edit in the table.",
+    "Language": "English"
   }
 }
